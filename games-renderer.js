@@ -3,6 +3,20 @@
 
   const homepageFeatures = Object.freeze([
     Object.freeze({
+      id: 'herb-cutting-journal',
+      grades: Object.freeze([]),
+      gradeLabel: '探索天地',
+      category: 'explore',
+      subject: 'science',
+      icon: 'fas fa-seedling',
+      title: '香草扦插觀察日記',
+      description: '記錄艾草、薄荷和芳香萬壽菊的居家種植，並排比較不同日期的照片。',
+      url: 'herb-cutting-journal/',
+      actionLabel: '開啟觀察日記',
+      actionIcon: 'fas fa-camera',
+      publishedAt: '2026-11-30T00:00:00+08:00'
+    }),
+    Object.freeze({
       id: 'qingxi-earth-atlas',
       grades: Object.freeze([]),
       gradeLabel: '探索天地',
