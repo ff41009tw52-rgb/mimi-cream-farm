@@ -32,3 +32,9 @@
 .mailbox-access[open] .field{margin-top:.6rem}
 #mailbox-code{font-family:ui-monospace,monospace;font-size:.84rem}
 @media(max-width:720px){.letter-layout{grid-template-columns:minmax(0,1fr)}}
+
+#reply-notice:not(:empty){margin:0 0 14px}
+#reply-notice .button{background:#f8ebc0;border-color:#e2c882;color:#4f3a14}
+#reply-notice .button:hover{background:#f3df9e}
+.update-flag{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;margin-inline-start:.38rem;border-radius:50%;background:#f6d98e;color:#523a10;font-weight:850}
+.withdrawn-photo{display:inline-block;font-size:.86rem}

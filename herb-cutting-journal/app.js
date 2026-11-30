@@ -30,13 +30,13 @@ const notice=document.querySelector('#toast');
 let user,today='',records=[],students=[],detail=null,screen='home',plant='mugwort',day='';
 let first='',second='',search='',status='',accessMode='start',toastTimer,refreshTimer;
 let upload=null,previewUrl='',uploadJob=null;
-let mailboxCode='',mailboxSaved=true,mailboxRequest=0,pendingLetters=0;
+let mailboxCode='',mailboxSaved=true,mailboxRequest=0,replyNoticeRequest=0,pendingLetters=0,classRequest=0;
 const letterTime=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const date=value=>value ? value.replaceAll('-','/') : '—';
 const photo=id=>'/api/photos/'+encodeURIComponent(id);
 const photoSource=id=>`data-journal-photo="${esc(id)}"`;
-const photoFeedback='<span class="photo-feedback" role="status"></span><button class="photo-retry" type="button" data-action="retry-photo" hidden>重試</button>';
+const photoFeedback='<span class="photo-feedback" role="status"></span><button class="photo-retry" type="button" data-action="retry-photo" hidden>再試一次</button>';
 
 const label=key=>herbs[key];
 const options=(items,selected)=>items.map(([key,text,disabled])=>`<option value="${esc(key)}"${key===selected?' selected':''}${disabled?' disabled':''}>${esc(text)}</option>`).join('');
@@ -80,7 +80,7 @@ async function loadPhoto(image,signal) {
   signal.addEventListener('abort',abort,{once:true});
   const timeout=setTimeout(abort,15000);
   const current=()=>!signal.aborted && image.isConnected && image.dataset.journalPhoto===id;
-  message.textContent='載入照片中';
+  message.textContent='正在打開照片…';
   retry.hidden=true;
   try {
     const response=await apiFetch(photo(id),{signal:request.signal});
@@ -97,7 +97,7 @@ async function loadPhoto(image,signal) {
     message.textContent='';
   } catch {
     if (current()) {
-      message.textContent=request.signal.aborted ? '照片讀取較慢' : '照片載入失敗';
+      message.textContent=request.signal.aborted ? '這張照片等得有點久' : '這張照片沒能打開';
       retry.hidden=false;
     }
   } finally {
@@ -134,33 +134,33 @@ function top() {
 }
 function gate(errorMessage='',name='') {
   if (teacher) {
-    paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">查看觀察紀錄與回覆學生來信。</p>
-      <form id="teacher-form" class="gate-form"><label for="entry">教師登入密碼</label>
+    paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">看學生的觀察，也可以回信給他們。</p>
+      <form id="teacher-form" class="gate-form"><label for="entry">教師密碼</label>
       <div class="input-row"><input id="entry" name="entry" type="password" inputmode="numeric" required autocomplete="current-password">${submit('登入')}</div>${errorBox}</form></section>`);
     return;
   }
   const creating=accessMode==='start';
   const legacy=accessMode==='legacy';
   paint(`<section class="hero"><div class="hero-copy">
-    <h1>香草扦插<br>觀察日記</h1><p>每天幫帶回家的香草拍一張照。有了兩天的照片，就能放在一起，看看葉子和新芽有什麼變化。</p></div>
+    <h1>香草扦插<br>觀察日記</h1><p>幫你的香草拍張照。過幾天再比一比，看看哪裡冒出了新芽。</p></div>
     <figure class="hero-art" aria-hidden="true"><img src="${new URL('./garden.webp',import.meta.url).href}" alt="" fetchpriority="high"></figure></section>
     <section class="panel landing">
-      <h2>${creating?'第一次使用':legacy?'用舊紀錄碼登入':'登入日記'}</h2>
-      <form id="student-form" class="gate-form"><label for="entry">${legacy?'個人紀錄碼':'姓名'}</label>
+      <h2>${creating?'建立我的日記':legacy?'用舊紀錄碼登入':'打開我的日記'}</h2>
+      <form id="student-form" class="gate-form"><label for="entry">${legacy?'個人紀錄碼':'你的姓名'}</label>
       <div class="input-row"><input id="entry" name="entry" required maxlength="${legacy?34:24}"
       autocomplete="${legacy?'off':'nickname'}" value="${esc(legacy?'':name)}">${submit(creating?'建立日記':'登入')}</div>
       <p class="error" role="alert">${esc(errorMessage)}</p></form>
       <button type="button" class="text-button" data-action="gate" data-mode="${creating||legacy?'login':'start'}">
-        ${creating?'已有日記，用姓名登入':legacy?'返回姓名登入':'第一次使用，建立日記'}</button>
+        ${creating?'我已經有日記了':legacy?'回到姓名登入':'建立新日記'}</button>
     </section>`);
 }
 
 function title(kicker,heading,sub='',actions='') {
-  return `<div class="app-title"><div><span class="kicker">${kicker}</span><h1>${heading}</h1>${sub?'<p>'+sub+'</p>':''}</div><div class="row">${actions}</div></div>`;
+  return `<div class="app-title"><div>${kicker?'<span class="kicker">'+kicker+'</span>':''}<h1>${heading}</h1>${sub?'<p>'+sub+'</p>':''}</div>${actions?'<div class="row">'+actions+'</div>':''}</div>`;
 }
 function studentFrame(content) {
-  const tabs=[['home','我的日記'],['record','新增紀錄'],['compare','比較照片'],['letters','寫信問老師']];
-  paint(title('我的香草園',esc(user.name)+'的觀察日記',date(today))+
+  const tabs=[['home','我的日記'],['record','記一筆'],['compare','比照片'],['letters','寫信問老師']];
+  paint(title('',esc(user.name)+'的觀察日記',date(today))+
     `<nav class="tabs" aria-label="日記功能">${tabs.map(([key,text])=>`<button type="button" data-action="tab"
     data-screen="${key}"${screen===key?' aria-current="page"':''}>${text}</button>`).join('')}</nav>`+content);
 }
@@ -168,28 +168,31 @@ function details(item) {
   return esc([item.height==null?null:item.height+' 公分',item.leaves==null?null:item.leaves+' 片葉',item.condition,item.water].filter(Boolean).join(' · '));
 }
 function empty(heading,text,action='') {
-  return `<div class="empty"><strong>${heading}</strong><p>${text}</p>${action}</div>`;
+  return `<div class="empty"><strong>${heading}</strong>${text?'<p>'+text+'</p>':''}${action}</div>`;
 }
 function recordList(editable) {
-  if (!records.length) return empty('還沒有觀察紀錄',editable?'拍下植物剛到家的樣子。':'這位學生還沒有上傳照片。',
-    editable?button('新增第一筆','tab','data-screen="record"',true):'');
+  if (!records.length) return empty('還沒有紀錄',editable?'拍下香草剛到家的樣子吧！':'這位學生還沒寫下第一筆。',
+    editable?button('記下第一天','tab','data-screen="record"',true):'');
   return `<div class="list">${records.map(item=>`<article class="entry">
-    <div class="journal-photo"><a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的${label(item.species)}照片">
-    <img ${photoSource(item.id)} alt="" loading="lazy"></a>${photoFeedback}</div>
+    <div class="journal-photo">${item.photo_withdrawn
+      ? '<span class="muted withdrawn-photo">照片已撤回</span>'
+      : `<a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的${label(item.species)}照片">
+        <img ${photoSource(item.id)} alt="" loading="lazy"></a>${photoFeedback}`}</div>
     <div><strong>${label(item.species)} · ${date(item.day)}</strong>
     ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</div>
-    ${editable?button('修改','edit',`data-plant="${item.species}" data-day="${item.day}"`):''}</article>`).join('')}</div>`;
+    ${editable?button('改紀錄或照片','edit',`data-plant="${item.species}" data-day="${item.day}"`):''}</article>`).join('')}</div>`;
 }
+const hasPhoto=item=>!item.photo_withdrawn;
 function home() {
   const cards=Object.entries(herbs).map(([key,name])=>{
-    const count=records.filter(item=>item.species===key).length;
+    const entries=records.filter(item=>item.species===key);
     const thumbnail=new URL('./leaf-'+key+'.webp',import.meta.url).href;
     return `<article class="panel plant"><div class="row"><img class="plant-thumb" src="${thumbnail}" width="54" height="54" alt="" decoding="async">
-      <div><h3>${name}</h3><p>${count} 筆紀錄</p></div></div>
+      <div><h3>${name}</h3><p>${entries.length} 筆紀錄</p></div></div>
       <div class="row actions">${button('記錄','tab',`data-screen="record" data-plant="${key}"`)}
-      ${count>=2?button('比較','tab',`data-screen="compare" data-plant="${key}"`):''}</div></article>`;
+      ${entries.filter(hasPhoto).length>=2?button('比照片','tab',`data-screen="compare" data-plant="${key}"`):''}</div></article>`;
   }).join('');
-  return `<section class="cards" aria-label="植物種類">${cards}</section>
+  return `<div id="reply-notice" role="status"></div><section class="cards" aria-label="植物種類">${cards}</section>
     <section class="panel"><h2 class="section-title">觀察紀錄</h2>${recordList(true)}</section>`;
 }
 function clearUpload() {
@@ -198,29 +201,35 @@ function clearUpload() {
   upload=null;
   uploadJob=null;
 }
+function recordPhoto(item) {
+  const imageAttributes=previewUrl ? `src="${esc(previewUrl)}"` : item&&hasPhoto(item) ? photoSource(item.id) : 'hidden';
+  const photoAction=item?button(item.photo_withdrawn?'恢復原照片':'撤回照片','toggle-photo',
+    `data-id="${esc(item.id)}" data-version="${item.photo_version}" data-withdrawn="${item.photo_withdrawn}"`):'';
+  return `<div class="upload wide"><div><strong>植物照片</strong>
+      <p class="muted">${item?.photo_withdrawn?'照片已撤回。你可以補拍或恢復原照片。':item?'拍錯了？可以重拍、換一張，或先撤回。':'和上次從同一面拍，會更容易看出變化。'}</p><div class="row">
+      <label class="button light file-button">${item?'重拍':'拍一張'}<input type="file" accept="image/*" capture="environment" aria-label="${item?'重拍植物照片':'拍植物照片'}"></label>
+      <label class="button light file-button">${item?'換一張':'從相簿選'}<input type="file" accept="image/*" aria-label="從相簿選照片"></label>${photoAction}</div></div>
+      <div class="journal-photo"><img id="preview" ${imageAttributes} alt="植物照片預覽">${photoFeedback}</div></div>`;
+}
+
 function recordForm() {
   const item=records.find(record=>record.species===plant && record.day===(day||today));
   const choices=(values,selected)=>options([['','選填'],...values.map(value=>[value,value])],selected??'');
-  const imageAttributes=previewUrl ? `src="${esc(previewUrl)}"` : item ? photoSource(item.id) : 'hidden';
-  return `<section class="panel"><div class="section-title"><h2>${item?'修改這一天的紀錄':'新增觀察紀錄'}</h2>
-    <p class="subtitle">同一種香草每天留一筆，也可以補記以前的觀察。</p></div>
+  return `<section class="panel"><div class="section-title"><h2>${item?'改一改這天的紀錄':'記下新的發現'}</h2>
+    ${item?'':'<p class="subtitle">每種香草一天記一筆。也可以選以前的日期補記。</p>'}</div>
     <form id="record-form" class="fields">
       <label class="field">植物<select name="species">${herbsOptions(plant)}</select></label>
       <label class="field">觀察日期<input name="day" type="date" value="${day||today}" min="2020-01-01" max="${today}" required></label>
-      <div class="upload wide"><div><strong>植物照片</strong>
-      <p class="muted">${item?'可以保留原照片，也能換一張。':'從同一面拍，之後更容易比較。'}</p><div class="row">
-      <label class="button light file-button">拍一張<input type="file" accept="image/*" capture="environment" aria-label="拍攝植物照片"></label>
-      <label class="button light file-button">從相簿選<input type="file" accept="image/*" aria-label="從相簿選照片"></label></div></div>
-      <div class="journal-photo"><img id="preview" ${imageAttributes} alt="植物照片預覽">${photoFeedback}</div></div>
+      ${recordPhoto(item)}
       <label class="field">高度（公分）<input type="number" name="height" min="0" max="300" step=".1" value="${esc(item?.height)}" placeholder="選填"></label>
-      <label class="field">可數到的葉片數<input type="number" name="leaves" min="0" max="999" value="${esc(item?.leaves)}" placeholder="選填"></label>
-      <label class="field">植物今天的樣子<select name="condition">${choices(conditions,item?.condition)}</select></label>
-      <label class="field">澆水或換水情況<select name="water">${choices(waters,item?.water)}</select></label>
+      <label class="field">數得到的葉片<input type="number" name="leaves" min="0" max="999" value="${esc(item?.leaves)}" placeholder="選填"></label>
+      <label class="field">今天長什麼樣子？<select name="condition">${choices(conditions,item?.condition)}</select></label>
+      <label class="field">有澆水或換水嗎？<select name="water">${choices(waters,item?.water)}</select></label>
       <label class="field wide">我發現<textarea name="note" maxlength="500" rows="3" placeholder="例如頂端冒出兩片小葉子。">${esc(item?.note)}</textarea></label>
-      <div class="wide">${errorBox}${submit(item?'儲存修改':'儲存觀察')}</div>
+      <div class="wide">${errorBox}${submit('存到日記')}</div>
     </form></section>`;
 }
-const getDays=()=>records.filter(item=>item.species===plant);
+const getDays=(type=plant)=>records.filter(item=>item.species===type&&hasPhoto(item));
 function compared(item,caption) {
   return `<figure class="photo-card"><div class="journal-photo"><a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的照片">
     <img ${photoSource(item.id)} alt="${date(item.day)} 的${label(item.species)}"></a>${photoFeedback}</div>
@@ -242,14 +251,14 @@ function compare() {
     const value=Number((b[key]-a[key]).toFixed(1));
     return name+(value===0?'相同':(value>0?'增加 ':'減少 ')+Math.abs(value)+' '+unit);
   }):[];
-  return `<section class="panel"><div class="section-title"><h2>比較照片</h2>
-    <p class="subtitle">選同一種香草的兩個日期，找找看有什麼變化。</p></div><div class="compare-controls">
+  return `<section class="panel"><div class="section-title"><h2>比一比照片</h2>
+    <p class="subtitle">選兩天的照片，找找看葉子或新芽有什麼變化。</p></div><div class="compare-controls">
     <label class="field">植物<select id="compare-plant">${herbsOptions(plant)}</select></label>
     ${ready?`<label class="field">第一張日期<select id="compare-first">${dayOptions(first,second)}</select></label>
       <label class="field">第二張日期<select id="compare-second">${dayOptions(second,first)}</select></label>`:''}</div>
     ${ready?`<div class="compare">${compared(a,'第一張')}${compared(b,'第二張')}</div>
-      ${deltas.length?`<div class="delta"><strong>第二張相較於第一張</strong><p>${deltas.join(' · ')}</p></div>`:''}`:
-      empty('再多記錄幾天，就能比較照片',label(plant)+'目前有 '+items.length+' 天的照片，需要至少兩天。',
+      ${deltas.length?`<div class="delta"><strong>這兩天有什麼變化？</strong><p>${deltas.join(' · ')}</p></div>`:''}`:
+      empty('有兩天的照片，就能比一比',items.length?'再替'+label(plant)+'拍一天的照片。':label(plant)+'還沒有照片。',
       teacher?'':button('記錄這種香草','tab',`data-screen="record" data-plant="${plant}"`,true))}</section>`;
 }
 const mailboxKey=()=>sessionKey+'.mailbox.'+user.id;
@@ -263,11 +272,13 @@ function saveMailbox(code) {
   } catch { mailboxSaved=false; }
 }
 
-function getMailbox() {
+function getMailbox(create=true) {
   if (mailboxCode) return mailboxCode;
   try { mailboxCode=localStorage.getItem(mailboxKey())||''; }
   catch {}
   if (!/^[0-9a-f]{32}$/.test(mailboxCode)) {
+    mailboxCode='';
+    if (!create) return '';
     const random=crypto.getRandomValues(new Uint8Array(16));
     saveMailbox(Array.from(random,value=>value.toString(16).padStart(2,'0')).join(''));
   }
@@ -281,7 +292,8 @@ function showMailboxCode() {
 
 function letterCard(letter,forTeacher=false,open=false) {
   const replied=letter.replied_at!==null;
-  const state=replied?'已回覆':forTeacher?'待回覆':'等老師回覆';
+  const unread=!forTeacher&&letter.reply_unread;
+  const state=unread?'新回覆':replied?'已回覆':forTeacher?'待回覆':'等老師回信';
   const time=value=>`<time datetime="${esc(value)}">${letterTime.format(new Date(value))}</time>`;
   const reply=forTeacher
     ? `<form class="letter-form" data-reply-id="${esc(letter.id)}">
@@ -292,10 +304,10 @@ function letterCard(letter,forTeacher=false,open=false) {
       ? `<div class="letter-reply"><h3>老師的回覆</h3><p class="letter-body">${esc(letter.reply)}</p>
           <p class="muted">${time(letter.replied_at)}</p></div>`
       : '';
-  return `<details class="letter-card"${open?' open':''}><summary>
+  return `<details class="letter-card"${forTeacher?'':` id="letter-${esc(letter.id)}"${unread?` data-unread-version="${letter.reply_version}"`:''}`}${open?' open':''}><summary>
     <span class="letter-summary"><strong>${esc(letter.subject)}</strong>
       <span class="muted">${forTeacher?esc(letter.name)+' · ':''}${time(letter.created_at)}</span></span>
-    <span class="letter-status${replied?' replied':''}">${state}</span></summary>
+    <span class="letter-status${replied&&!unread?' replied':''}">${state}</span></summary>
     <div class="letter-content"><p class="letter-body">${esc(letter.message)}</p>${reply}</div></details>`;
 }
 
@@ -303,18 +315,18 @@ function writeLetterView() {
   return `<div class="letter-layout">
     <section class="panel"><h2>寫信問老師</h2>
       <form id="letter-form" class="letter-form">
-        <label class="field">主旨<input name="subject" required maxlength="80" placeholder="例如：薄荷的葉子變黃了" autocomplete="off"></label>
-        <label class="field">想問老師什麼？<textarea name="message" required maxlength="800" rows="5"></textarea></label>
-        ${errorBox}<div>${submit('把信送給老師')}</div>
+        <label class="field">信的標題<input name="subject" required maxlength="80" placeholder="例如：薄荷的葉子變黃了" autocomplete="off"></label>
+        <label class="field">你想問老師什麼？<textarea name="message" required maxlength="800" rows="5"></textarea></label>
+        ${errorBox}<div>${submit('寄給老師')}</div>
       </form>
     </section>
     <section class="panel" aria-labelledby="inbox-heading">
-      <div class="letter-heading"><h2 id="inbox-heading">老師的回覆</h2>${button('重新整理','refresh-mailbox')}</div>
+      <div class="letter-heading"><h2 id="inbox-heading">老師的回信</h2>${button('查看新回信','refresh-mailbox')}</div>
       <div id="student-inbox" class="letter-list"></div>
       <details class="mailbox-access"><summary>換裝置查看信件</summary>
-        <p class="muted">先記下自己的信箱代碼。換手機或電腦後，用同一個姓名登入，再輸入代碼，就能打開原本的信箱。</p>
+        <p class="muted">換手機或電腦時，用同一個姓名登入，再填這組代碼，就能找到原本的信。</p>
         <label class="field">我的信箱代碼<input id="mailbox-code" readonly spellcheck="false"></label>
-        <p id="mailbox-storage" class="error" hidden>這個瀏覽器無法保留代碼，請先記下來。</p>
+        <p id="mailbox-storage" class="error" hidden>這個瀏覽器記不住代碼，可以先抄下來。</p>
         <form id="mailbox-form" class="letter-form">
           <label class="field">輸入原本的信箱代碼<input name="code" autocomplete="off" spellcheck="false" maxlength="64" required></label>
           ${errorBox}<div>${submit('開啟原本的信箱')}</div>
@@ -323,19 +335,26 @@ function writeLetterView() {
     </section></div>`;
 }
 
-function showStudentLetters(list,letters) {
-  list.innerHTML=letters.length ? letters.map(item=>letterCard(item,false,Boolean(item.reply))).join('')
-    : '<p class="muted">寄信後，可以在這裡查看老師的回覆。</p>';
+function showStudentLetters(list,letters,openId='') {
+  list.innerHTML=letters.length ? letters.map(item=>letterCard(item,false,item.id===openId)).join('')
+    : '<p class="muted">寄信後，回來這裡看老師的回信。</p>';
+  if (openId&&list.isConnected) {
+    const letter=document.getElementById('letter-'+openId);
+    if (letter) {
+      letter.querySelector('summary').focus();
+      markReplyRead(letter);
+    }
+  }
 }
 
-async function loadMailbox() {
+async function loadMailbox(openId='') {
   const list=document.querySelector('#student-inbox');
   const code=getMailbox();
   const request=++mailboxRequest;
   list.setAttribute('aria-busy','true');
   try {
     const {letters}=await post('/letters/inbox',{code});
-    if (code===mailboxCode&&request===mailboxRequest) showStudentLetters(list,letters);
+    if (code===mailboxCode&&request===mailboxRequest) showStudentLetters(list,letters,openId);
   } catch (failure) {
     if (code!==mailboxCode||request!==mailboxRequest) return;
     if (!list.hasChildNodes()) list.innerHTML=`<p class="error" role="alert">${esc(failure.message)}</p>`;
@@ -343,23 +362,42 @@ async function loadMailbox() {
   } finally { if (request===mailboxRequest) list.setAttribute('aria-busy','false'); }
 }
 
-function studentView() {
+async function refreshReplyNotice() {
+  const box=document.querySelector('#reply-notice');
+  if (!box || document.hidden) return;
+  const code=getMailbox(false);
+  if (!code) return;
+  const request=++replyNoticeRequest;
+  try {
+    const {unreadId}=await post('/letters/status',{code});
+    if (request!==replyNoticeRequest || mailboxCode!==code || !box.isConnected || box.dataset.unread===(unreadId??'')) return;
+    box.dataset.unread=unreadId??'';
+    box.innerHTML=unreadId?button('老師有新回覆','open-reply',`data-id="${esc(unreadId)}"`,true):'';
+  } catch {}
+}
+
+function studentView(openId='') {
   if (screen==='letters') {
     studentFrame(writeLetterView());
     showMailboxCode();
-    return loadMailbox();
+    return loadMailbox(openId);
   }
   studentFrame(screen==='record'?recordForm():screen==='compare'?compare():home());
+  if (screen==='home') {
+    refreshReplyNotice();
+    refreshTimer ||= setInterval(refreshReplyNotice,20000);
+  }
 }
 const short=id=>id.slice(0,5).toUpperCase();
 function classRows() {
   const term=search.trim().toLowerCase();
   const result=students.filter(item=>(item.name.toLowerCase().includes(term)||short(item.id).toLowerCase().includes(term)) &&
-    (!status || (status==='today'&&item.today) || (status==='empty'&&!item.count)));
-  if (!result.length) return students.length?empty('找不到符合條件的學生','試試其他姓名或紀錄狀態。'):
-    empty('還沒有學生建立日記','學生一輸入姓名，就會出現在這裡。');
+    (!status || (status==='today'&&item.today) || (status==='empty'&&!item.count) || (status==='updated'&&item.has_update)));
+  if (!result.length) return students.length
+    ? status==='updated'&&!term?empty('目前沒有待看的更新',''):empty('沒有找到學生','試試其他姓名或篩選條件。')
+    : empty('還沒有學生建立日記','');
   return `<div class="table-wrap"><table><thead><tr><th scope="col">學生</th><th scope="col">觀察紀錄</th><th scope="col">最近觀察</th><th scope="col">操作</th></tr></thead><tbody>
-    ${result.map(item=>`<tr><td><strong>${esc(item.name)}</strong><small>編號 ${short(item.id)}</small></td><td>${item.count} 筆 · ${item.plants} 種</td>
+    ${result.map(item=>`<tr data-student="${esc(item.id)}"><td><strong>${esc(item.name)}</strong><span class="update-flag" role="img" aria-label="有新紀錄或修改" title="有新紀錄或修改"${item.has_update?'':' hidden'}>!</span><small>編號 ${short(item.id)}</small></td><td>${item.count} 筆 · ${item.plants} 種</td>
     <td>${item.today?'<strong>今天已記錄</strong>':date(item.last_day)}</td>
     <td>${button('查看','student',`data-id="${item.id}" aria-label="查看${esc(item.name)}的日記"`)}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -369,12 +407,12 @@ function metrics() {
     .map(([name,value])=>`<div class="metric panel"><p>${name}</p><strong>${value}</strong></div>`).join('');
 }
 function classView() {
-  paint(title('民安國小香草園','教師儀表板',date(today)+' · 名單每 20 秒更新',
+  paint(title('','教師儀表板',date(today),
     button(teacherInboxLabel(),'teacher-letters','id="teacher-inbox-button"',true)+button('重新整理','refresh'))+
     `<section class="metrics" id="metrics" aria-label="班級概況">${metrics()}</section>
     <section class="panel"><h2 class="section-title">學生觀察進度</h2><div class="filters">
       <label class="field">搜尋姓名或編號<input id="search" type="search" placeholder="輸入姓名或編號" value="${esc(search)}"></label>
-      <label class="field">紀錄狀態<select id="status">${options([['','全部學生'],['today','今天已記錄'],['empty','尚未上傳']],status)}</select></label>
+      <label class="field">看哪些紀錄？<select id="status">${options([['','全部學生'],['updated','有更新'],['today','今天已記錄'],['empty','還沒記錄']],status)}</select></label>
     </div><div id="class-rows">${classRows()}</div></section>`);
 }
 const teacherInboxLabel=()=>pendingLetters ? `學生來信（${pendingLetters} 封待回覆）` : '學生來信';
@@ -389,11 +427,13 @@ async function openTeacherLetters() {
 function detailView() {
   paint(title('教師儀表板',esc(detail.name)+'的觀察日記','學生編號 '+short(detail.id)+' · '+records.length+' 筆紀錄',
     button('回學生名單','back')+button('更新紀錄','refresh-student'))+compare()+
-    `<section class="panel detail-list"><h2 class="section-title">所有觀察紀錄</h2>${recordList(false)}</section>`);
+    `<section class="panel detail-list"><h2 class="section-title">觀察紀錄</h2>${recordList(false)}</section>`);
 }
 async function loadRecords() { records=(await api('/observations')).observations; }
 async function loadClass() {
+  const request=++classRequest;
   const result=await api('/classroom');
+  if (request!==classRequest) return;
   today=result.today;
   students=result.students;
   pendingLetters=result.pendingLetters||0;
@@ -403,10 +443,14 @@ async function loadStudent(id,reset) {
   detail=data.student;
   records=data.observations;
   if (reset) {
-    plant=Object.keys(herbs).find(key=>records.filter(item=>item.species===key).length>=2)||records[0]?.species||'mugwort';
+    plant=Object.keys(herbs).find(key=>getDays(key).length>=2)||records[0]?.species||'mugwort';
     first=second='';
   }
   detailView();
+  if (detail.revision) {
+    await post('/classroom/'+encodeURIComponent(id)+'/seen',{revision:detail.revision})
+      .catch(()=>toast('還沒能更新查看狀態，請等一下再試。'));
+  }
 }
 function pollClass() {
   if (refreshTimer) return;
@@ -415,8 +459,13 @@ function pollClass() {
     try {
       await loadClass();
       const list=document.querySelector('#class-rows');
-      if (list&&!list.contains(document.activeElement)) {
-        list.innerHTML=classRows();
+      if (list) {
+        if (list.contains(document.activeElement)) {
+          const updates=new Set(students.filter(item=>item.has_update).map(item=>item.id));
+          for (const row of list.querySelectorAll('tr[data-student]')) {
+            row.querySelector('.update-flag').hidden=!updates.has(row.dataset.student);
+          }
+        } else list.innerHTML=classRows();
         document.querySelector('#metrics').innerHTML=metrics();
         document.querySelector('#teacher-inbox-button').textContent=teacherInboxLabel();
       }
@@ -430,7 +479,7 @@ async function compress(file) {
     const image=new Image();
     image.src=url;
     try { await image.decode(); }
-    catch { throw new Error('這張照片格式無法讀取，請直接拍照或選擇 JPG、PNG 照片。'); }
+    catch { throw new Error('這張照片打不開。可以重拍，或從相簿選一張 JPG 或 PNG。'); }
     const canvas=document.createElement('canvas');
     const context=canvas.getContext('2d',{alpha:false});
     if (!context) throw new Error('目前無法處理照片，請換一張照片再試。');
@@ -448,6 +497,46 @@ async function compress(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+async function toggleStudentPhoto(control) {
+  const form=control.form;
+  const submitButton=form.querySelector('button[type=submit]');
+  if (submitButton.disabled) return;
+  const {id,version,withdrawn}=control.dataset;
+  const hide=withdrawn==='0';
+  if (hide&&!confirm('要撤回這張照片嗎？文字紀錄會留著，你也可以補拍或恢復照片。')) return;
+  submitButton.disabled=true;
+  try {
+    const changed=await post('/observations/'+encodeURIComponent(id)+'/photo',{version:Number(version),withdrawn:hide});
+    const item=records.find(record=>record.id===id);
+    if (item&&item.photo_version<=changed.photo_version) Object.assign(item,changed);
+    if (control.isConnected&&item) {
+      control.closest('.upload').outerHTML=recordPhoto(item);
+      const next=form.querySelector('[data-action=toggle-photo]');
+      next.focus({preventScroll:true});
+      const image=form.querySelector('#preview');
+      if (image.dataset.journalPhoto) loadPhoto(image,photoRequests.signal);
+    }
+    toast(hide?'照片已撤回。':'原照片放回日記了。');
+  } finally { submitButton.disabled=false; }
+}
+
+async function markReplyRead(letter) {
+  const version=letter.dataset.unreadVersion;
+  if (!letter.open || !letter.isConnected || !version) return;
+  delete letter.dataset.unreadVersion;
+  try {
+    const {seen}=await post('/letters/seen',{id:letter.id.slice('letter-'.length),code:getMailbox(),version:Number(version)});
+    if (seen) {
+      const badge=letter.querySelector('.letter-status');
+      badge.textContent='已回覆';
+      badge.classList.add('replied');
+      return;
+    }
+  } catch {}
+  letter.dataset.unreadVersion=version;
+}
+document.addEventListener('toggle',event=>markReplyRead(event.target),true);
+
 document.addEventListener('submit',async event=>{
   const form=event.target;
   const replyId=form.dataset.replyId;
@@ -460,9 +549,11 @@ document.addEventListener('submit',async event=>{
   const switchAccess=main.querySelector('[data-action=gate]');
   const otherLetterForm=form.id==='letter-form'?'mailbox-form':form.id==='mailbox-form'?'letter-form':'';
   const otherSend=otherLetterForm&&main.querySelector(`#${otherLetterForm} button[type=submit]`);
+  const photoAction=form.querySelector('[data-action=toggle-photo]');
   send.disabled=true;
   if (switchAccess) switchAccess.disabled=true;
   if (otherSend) otherSend.disabled=true;
+  if (photoAction) photoAction.disabled=true;
   error.textContent='';
   try {
     if (form.id==='student-form') {
@@ -490,7 +581,7 @@ document.addEventListener('submit',async event=>{
       await post('/letters',{id:form.dataset.letterId,code:getMailbox(),subject,message});
       form.reset();
       delete form.dataset.draft;
-      toast('信已送給老師。');
+      toast('信已經寄給老師了。');
       if (form.isConnected) await loadMailbox().catch(failure=>{ error.textContent=failure.message; });
     } else if (form.id==='mailbox-form') {
       const code=normalizeCode(data.get('code'));
@@ -502,14 +593,14 @@ document.addEventListener('submit',async event=>{
         showStudentLetters(main.querySelector('#student-inbox'),letters);
         form.reset();
       }
-      toast('已開啟原本的信箱。');
+      toast('找到原本的信箱了。');
     } else if (replyId) {
       await post('/teacher/letters/'+encodeURIComponent(replyId),{reply:data.get('reply')});
       const badge=form.closest('.letter-card').querySelector('.letter-status');
       badge.textContent='已回覆';
       badge.classList.add('replied');
       send.textContent='更新回覆';
-      toast('已儲存回覆，學生可以在日記裡查看。');
+      toast('回信已送出，學生可以在日記裡看到。');
     } else {
       if (uploadJob) upload=await uploadJob;
       if (upload) data.set('photo',upload,'observation.jpg');
@@ -518,7 +609,7 @@ document.addEventListener('submit',async event=>{
       clearUpload();
       screen='home';
       studentView();
-      toast('已儲存這一天的觀察。');
+      toast('這天的觀察存好了。');
     }
   } catch (failure) {
     if (form.id==='student-form' && failure.status===409 && accessMode!=='legacy') {
@@ -533,6 +624,7 @@ document.addEventListener('submit',async event=>{
     send.disabled=false;
     if (switchAccess) switchAccess.disabled=false;
     if (otherSend) otherSend.disabled=false;
+    if (photoAction) photoAction.disabled=false;
   }
 });
 document.addEventListener('input',event=>{
@@ -602,12 +694,15 @@ document.addEventListener('click',async event=>{
       clearUpload();
       screen=action==='edit'?'record':target;
       plant=key||plant;
-      if (screen==='compare'&&!key&&getDays().length<2) {
-        plant=Object.keys(herbs).find(type=>records.filter(item=>item.species===type).length>=2)||plant;
-      }
+      if (screen==='compare'&&!key&&getDays().length<2) plant=Object.keys(herbs).find(type=>getDays(type).length>=2)||plant;
       day=edit||'';
       first=second='';
       await studentView();
+    } else if (action==='toggle-photo') {
+      await toggleStudentPhoto(actionButton);
+    } else if (action==='open-reply') {
+      screen='letters';
+      await studentView(id);
     } else if (action==='refresh-mailbox') {
       await loadMailbox();
     } else if (action==='teacher-letters') {
@@ -638,5 +733,5 @@ try {
     studentView();
   } else gate();
 } catch (error) {
-  paint(`<section class="panel gate"><h1>暫時無法開啟</h1><p class="subtitle">${esc(error.message)}</p><p><a href="${teacher ? teacherPage : studentPage}">重新整理</a></p></section>`);
+  paint(`<section class="panel gate"><h1>日記暫時打不開</h1><p class="subtitle">${esc(error.message)}</p><p><a href="${teacher ? teacherPage : studentPage}">再試一次</a></p></section>`);
 }
