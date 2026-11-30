@@ -28,9 +28,9 @@ const main=document.querySelector('#main');
 const nav=document.querySelector('#top-nav');
 const notice=document.querySelector('#toast');
 let user,today='',records=[],students=[],detail=null,screen='home',plant='mugwort',day='';
-let first='',second='',search='',status='',accessMode='start',toastTimer,refreshTimer;
+let first='',second='',search='',status='',toastTimer,refreshTimer;
 let upload=null,previewUrl='',uploadJob=null;
-let mailboxCode='',mailboxSaved=true,mailboxRequest=0,replyNoticeRequest=0,pendingLetters=0,classRequest=0;
+let mailboxCode='',mailboxSaved=true,mailboxRequest=0,replyNoticeRequest=0,pendingLetters=0,pendingPhotos=0,classRequest=0;
 const letterTime=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const date=value=>value ? value.replaceAll('-','/') : '—';
@@ -132,26 +132,33 @@ function top() {
   else if (user?.role==='student') nav.innerHTML=button('登出','logout');
   else nav.innerHTML=`<a class="button light" href="${teacherPage}">教師儀表板</a>`;
 }
-function gate(errorMessage='',name='') {
+function gate() {
   if (teacher) {
     paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">看學生的觀察，也可以回信給他們。</p>
       <form id="teacher-form" class="gate-form"><label for="entry">教師密碼</label>
       <div class="input-row"><input id="entry" name="entry" type="password" inputmode="numeric" required autocomplete="current-password">${submit('登入')}</div>${errorBox}</form></section>`);
     return;
   }
-  const creating=accessMode==='start';
-  const legacy=accessMode==='legacy';
   paint(`<section class="hero"><div class="hero-copy">
     <h1>香草扦插<br>觀察日記</h1><p>幫你的香草拍張照。過幾天再比一比，看看哪裡冒出了新芽。</p></div>
     <figure class="hero-art" aria-hidden="true"><img src="${new URL('./garden.webp',import.meta.url).href}" alt="" fetchpriority="high"></figure></section>
     <section class="panel landing">
-      <h2>${creating?'建立我的日記':legacy?'用舊紀錄碼登入':'打開我的日記'}</h2>
-      <form id="student-form" class="gate-form"><label for="entry">${legacy?'個人紀錄碼':'你的姓名'}</label>
-      <div class="input-row"><input id="entry" name="entry" required maxlength="${legacy?34:24}"
-      autocomplete="${legacy?'off':'nickname'}" value="${esc(legacy?'':name)}">${submit(creating?'建立日記':'登入')}</div>
-      <p class="error" role="alert">${esc(errorMessage)}</p></form>
-      <button type="button" class="text-button" data-action="gate" data-mode="${creating||legacy?'login':'start'}">
-        ${creating?'我已經有日記了':legacy?'回到姓名登入':'建立新日記'}</button>
+      <h2>我的觀察日記</h2>
+      <form id="student-form" class="gate-form">
+        <label for="entry">你的姓名</label>
+        <input id="entry" name="entry" required maxlength="24" autocomplete="nickname">
+        <div class="row access-actions">
+          <button type="submit" class="button" name="action" value="login">登入日記</button>
+          <button type="submit" class="button light" name="action" value="start">建立新日記</button>
+        </div>${errorBox}
+      </form>
+      <details id="legacy-access" hidden><summary>用舊紀錄碼登入</summary>
+        <form id="legacy-form" class="gate-form">
+          <label for="legacy-entry">個人紀錄碼</label>
+          <div class="input-row"><input id="legacy-entry" name="entry" required maxlength="34" autocomplete="off">${submit('登入')}</div>
+          ${errorBox}
+        </form>
+      </details>
     </section>`);
 }
 
@@ -406,10 +413,12 @@ function metrics() {
     ['累計觀察',students.reduce((total,item)=>total+item.count,0)]]
     .map(([name,value])=>`<div class="metric panel"><p>${name}</p><strong>${value}</strong></div>`).join('');
 }
+const photoCleanupMessage=()=>pendingPhotos ? `還有 ${pendingPhotos} 張舊照片正在移除，名單更新時會繼續處理。` : '';
 function classView() {
   paint(title('','教師儀表板',date(today),
     button(teacherInboxLabel(),'teacher-letters','id="teacher-inbox-button"',true)+button('重新整理','refresh'))+
     `<section class="metrics" id="metrics" aria-label="班級概況">${metrics()}</section>
+    <p id="photo-cleanup" class="muted" role="status">${photoCleanupMessage()}</p>
     <section class="panel"><h2 class="section-title">學生觀察進度</h2><div class="filters">
       <label class="field">搜尋姓名或編號<input id="search" type="search" placeholder="輸入姓名或編號" value="${esc(search)}"></label>
       <label class="field">看哪些紀錄？<select id="status">${options([['','全部學生'],['updated','有更新'],['today','今天已記錄'],['empty','還沒記錄']],status)}</select></label>
@@ -426,8 +435,19 @@ async function openTeacherLetters() {
 }
 function detailView() {
   paint(title('教師儀表板',esc(detail.name)+'的觀察日記','學生編號 '+short(detail.id)+' · '+records.length+' 筆紀錄',
-    button('回學生名單','back')+button('更新紀錄','refresh-student'))+compare()+
-    `<section class="panel detail-list"><h2 class="section-title">觀察紀錄</h2>${recordList(false)}</section>`);
+    button('回學生名單','back')+button('更新紀錄','refresh-student')+button('刪除學生資料','delete-student'))+compare()+
+    `<section class="panel detail-list"><h2 class="section-title">觀察紀錄</h2>${recordList(false)}</section>
+    <dialog id="delete-student-dialog" aria-labelledby="delete-student-title" aria-describedby="delete-student-explanation">
+      <form id="delete-student-form" class="gate-form" data-id="${esc(detail.id)}">
+        <h2 id="delete-student-title">刪除學生資料</h2>
+        <p id="delete-student-explanation">將刪除 <strong>${esc(detail.name)}</strong>（編號 ${short(detail.id)}）的日記帳號、觀察紀錄、照片，以及和老師的往來信件。網站上的資料刪除後無法復原。</p>
+        <label class="field">請輸入學生姓名確認<input name="confirmName" type="text" required autocomplete="off"></label>
+        ${errorBox}<div class="row">
+          ${button('取消','cancel-student-delete')}
+          <button type="submit" class="button danger">確認刪除</button>
+        </div>
+      </form>
+    </dialog>`);
 }
 async function loadRecords() { records=(await api('/observations')).observations; }
 async function loadClass() {
@@ -437,6 +457,7 @@ async function loadClass() {
   today=result.today;
   students=result.students;
   pendingLetters=result.pendingLetters||0;
+  pendingPhotos=result.pendingPhotos||0;
 }
 async function loadStudent(id,reset) {
   const data=await api('/classroom/'+encodeURIComponent(id));
@@ -468,6 +489,7 @@ function pollClass() {
         } else list.innerHTML=classRows();
         document.querySelector('#metrics').innerHTML=metrics();
         document.querySelector('#teacher-inbox-button').textContent=teacherInboxLabel();
+        document.querySelector('#photo-cleanup').textContent=photoCleanupMessage();
       }
     } catch {}
   },20000);
@@ -537,29 +559,33 @@ async function markReplyRead(letter) {
 }
 document.addEventListener('toggle',event=>markReplyRead(event.target),true);
 
+document.addEventListener('cancel',event=>{
+  if (event.target.id==='delete-student-dialog' && event.target.querySelector('button[type=submit]').disabled) {
+    event.preventDefault();
+  }
+},true);
+
 document.addEventListener('submit',async event=>{
   const form=event.target;
   const replyId=form.dataset.replyId;
-  if (!replyId&&!['student-form','teacher-form','record-form','letter-form','mailbox-form'].includes(form.id)) return;
+  if (!replyId&&!['student-form','legacy-form','teacher-form','record-form','letter-form','mailbox-form','delete-student-form'].includes(form.id)) return;
   event.preventDefault();
-  const send=form.querySelector('button[type=submit]');
-  if (send.disabled) return;
+  const send=event.submitter||form.querySelector('button[type=submit]');
+  if (send.disabled || form.getAttribute('aria-busy')==='true') return;
   const error=form.querySelector('.error');
   const data=new FormData(form);
-  const switchAccess=main.querySelector('[data-action=gate]');
-  const otherLetterForm=form.id==='letter-form'?'mailbox-form':form.id==='mailbox-form'?'letter-form':'';
-  const otherSend=otherLetterForm&&main.querySelector(`#${otherLetterForm} button[type=submit]`);
-  const photoAction=form.querySelector('[data-action=toggle-photo]');
-  send.disabled=true;
-  if (switchAccess) switchAccess.disabled=true;
-  if (otherSend) otherSend.disabled=true;
-  if (photoAction) photoAction.disabled=true;
+  const controls=form.querySelectorAll('button');
+  const pairedForm={'letter-form':'mailbox-form','mailbox-form':'letter-form','student-form':'legacy-form','legacy-form':'student-form'}[form.id];
+  const pairedControls=pairedForm ? main.querySelectorAll(`#${pairedForm} button[type=submit]`) : [];
+  form.setAttribute('aria-busy','true');
+  controls.forEach(control=>control.disabled=true);
+  pairedControls.forEach(control=>control.disabled=true);
   error.textContent='';
   try {
-    if (form.id==='student-form') {
+    if (form.id==='student-form'||form.id==='legacy-form') {
       const entry=data.get('entry');
-      const endpoint=accessMode==='start'?'/student/start':'/student/login';
-      const credentials=accessMode==='legacy'?{code:entry}:{name:entry};
+      const endpoint=send.value==='start'?'/student/start':'/student/login';
+      const credentials=form.id==='legacy-form'?{code:entry}:{name:entry};
       user=await post(endpoint,credentials);
       await loadRecords();
       top();
@@ -570,6 +596,18 @@ document.addEventListener('submit',async event=>{
       top();
       classView();
       pollClass();
+    } else if (form.id==='delete-student-form') {
+      const id=form.dataset.id;
+      const result=await post('/classroom/'+encodeURIComponent(id)+'/delete',{name:data.get('confirmName')});
+      students=students.filter(student=>student.id!==id);
+      pendingPhotos+=result.photosQueued;
+      detail=null;
+      records=[];
+      form.closest('dialog').close();
+      classView();
+      toast('已刪除這位學生的資料。');
+      const list=document.querySelector('#class-rows');
+      await loadClass().then(()=>{ if (list.isConnected) classView(); }).catch(()=>{});
     } else if (form.id==='letter-form') {
       const subject=data.get('subject').trim();
       const message=data.get('message').trim();
@@ -612,19 +650,17 @@ document.addEventListener('submit',async event=>{
       toast('這天的觀察存好了。');
     }
   } catch (failure) {
-    if (form.id==='student-form' && failure.status===409 && accessMode!=='legacy') {
-      const creating=accessMode==='start';
-      accessMode=creating?'login':'legacy';
-      gate(failure.message,creating?data.get('entry'):'');
-      document.querySelector('#entry').focus();
-    } else {
-      error.textContent=failure.message;
+    error.textContent=failure.message;
+    if (form.id==='student-form' && failure.status===409 && send.value!=='start') {
+      const legacy=document.querySelector('#legacy-access');
+      legacy.hidden=false;
+      legacy.open=true;
+      legacy.querySelector('input').focus();
     }
   } finally {
-    send.disabled=false;
-    if (switchAccess) switchAccess.disabled=false;
-    if (otherSend) otherSend.disabled=false;
-    if (photoAction) photoAction.disabled=false;
+    form.setAttribute('aria-busy','false');
+    controls.forEach(control=>control.disabled=false);
+    pairedControls.forEach(control=>control.disabled=false);
   }
 });
 document.addEventListener('input',event=>{
@@ -681,8 +717,12 @@ document.addEventListener('click',async event=>{
   const {action,screen:target,plant:key,day:edit,id}=actionButton.dataset;
   actionButton.disabled=true;
   try {
-    if (action==='gate') { accessMode=actionButton.dataset.mode; gate(); document.querySelector('#entry').focus(); }
-    else if (action==='retry-photo') {
+    if (action==='delete-student') {
+      document.querySelector('#delete-student-dialog').showModal();
+      document.querySelector('#delete-student-form input').focus();
+    } else if (action==='cancel-student-delete') {
+      actionButton.closest('dialog').close();
+    } else if (action==='retry-photo') {
       const image=actionButton.closest('.journal-photo').querySelector('img');
       await loadPhoto(image,photoRequests.signal);
     } else if (action==='logout') {

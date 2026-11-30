@@ -38,3 +38,14 @@
 #reply-notice .button:hover{background:#f3df9e}
 .update-flag{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;margin-inline-start:.38rem;border-radius:50%;background:#f6d98e;color:#523a10;font-weight:850}
 .withdrawn-photo{display:inline-block;font-size:.86rem}
+
+.access-actions{margin-top:.25rem}
+.button[data-action=delete-student]{color:#872e23;background:#f8eee6;border-color:#e8cfc0}
+.button[data-action=delete-student]:hover{background:#f2dfd4}
+#delete-student-dialog{width:min(31rem,calc(100% - 28px));max-height:90vh;border:1px solid var(--line);border-radius:16px;padding:1.25rem;background:var(--white);color:var(--ink)}
+#delete-student-dialog::backdrop{background:#152b22aa}
+#delete-student-form{margin:0;gap:.8rem}
+.button.danger{background:#902e23;color:#fff}
+.button.danger:hover{background:#76251b}
+#photo-cleanup{margin:0 0 .7rem}
+#photo-cleanup:empty{display:none}
