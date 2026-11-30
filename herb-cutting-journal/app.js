@@ -30,6 +30,8 @@ const notice=document.querySelector('#toast');
 let user,today='',records=[],students=[],detail=null,screen='home',plant='mugwort',day='';
 let first='',second='',search='',status='',accessMode='start',toastTimer,refreshTimer;
 let upload=null,previewUrl='',uploadJob=null;
+let mailboxCode='',mailboxSaved=true,mailboxRequest=0,pendingLetters=0;
+const letterTime=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const date=value=>value ? value.replaceAll('-','/') : '—';
 const photo=id=>'/api/photos/'+encodeURIComponent(id);
@@ -132,7 +134,7 @@ function top() {
 }
 function gate(errorMessage='',name='') {
   if (teacher) {
-    paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">登入後可查看學生的觀察進度與照片。</p>
+    paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">查看觀察紀錄與回覆學生來信。</p>
       <form id="teacher-form" class="gate-form"><label for="entry">教師登入密碼</label>
       <div class="input-row"><input id="entry" name="entry" type="password" inputmode="numeric" required autocomplete="current-password">${submit('登入')}</div>${errorBox}</form></section>`);
     return;
@@ -157,7 +159,7 @@ function title(kicker,heading,sub='',actions='') {
   return `<div class="app-title"><div><span class="kicker">${kicker}</span><h1>${heading}</h1>${sub?'<p>'+sub+'</p>':''}</div><div class="row">${actions}</div></div>`;
 }
 function studentFrame(content) {
-  const tabs=[['home','我的日記'],['record','新增紀錄'],['compare','比較照片']];
+  const tabs=[['home','我的日記'],['record','新增紀錄'],['compare','比較照片'],['letters','寫信問老師']];
   paint(title('我的香草園',esc(user.name)+'的觀察日記',date(today))+
     `<nav class="tabs" aria-label="日記功能">${tabs.map(([key,text])=>`<button type="button" data-action="tab"
     data-screen="${key}"${screen===key?' aria-current="page"':''}>${text}</button>`).join('')}</nav>`+content);
@@ -250,7 +252,103 @@ function compare() {
       empty('再多記錄幾天，就能比較照片',label(plant)+'目前有 '+items.length+' 天的照片，需要至少兩天。',
       teacher?'':button('記錄這種香草','tab',`data-screen="record" data-plant="${plant}"`,true))}</section>`;
 }
+const mailboxKey=()=>sessionKey+'.mailbox.'+user.id;
+const normalizeCode=value=>value.replace(/[\s-]/g,'').toLowerCase();
+
+function saveMailbox(code) {
+  mailboxCode=code;
+  try {
+    localStorage.setItem(mailboxKey(),code);
+    mailboxSaved=true;
+  } catch { mailboxSaved=false; }
+}
+
+function getMailbox() {
+  if (mailboxCode) return mailboxCode;
+  try { mailboxCode=localStorage.getItem(mailboxKey())||''; }
+  catch {}
+  if (!/^[0-9a-f]{32}$/.test(mailboxCode)) {
+    const random=crypto.getRandomValues(new Uint8Array(16));
+    saveMailbox(Array.from(random,value=>value.toString(16).padStart(2,'0')).join(''));
+  }
+  return mailboxCode;
+}
+
+function showMailboxCode() {
+  document.querySelector('#mailbox-code').value=getMailbox().toUpperCase().match(/.{8}/g).join('-');
+  document.querySelector('#mailbox-storage').hidden=mailboxSaved;
+}
+
+function letterCard(letter,forTeacher=false,open=false) {
+  const replied=letter.replied_at!==null;
+  const state=replied?'已回覆':forTeacher?'待回覆':'等老師回覆';
+  const time=value=>`<time datetime="${esc(value)}">${letterTime.format(new Date(value))}</time>`;
+  const reply=forTeacher
+    ? `<form class="letter-form" data-reply-id="${esc(letter.id)}">
+        <label class="field">老師的回覆<textarea name="reply" maxlength="1000" rows="3" required>${esc(letter.reply)}</textarea></label>
+        ${errorBox}<div>${submit(replied?'更新回覆':'送出回覆')}</div>
+      </form>`
+    : replied
+      ? `<div class="letter-reply"><h3>老師的回覆</h3><p class="letter-body">${esc(letter.reply)}</p>
+          <p class="muted">${time(letter.replied_at)}</p></div>`
+      : '';
+  return `<details class="letter-card"${open?' open':''}><summary>
+    <span class="letter-summary"><strong>${esc(letter.subject)}</strong>
+      <span class="muted">${forTeacher?esc(letter.name)+' · ':''}${time(letter.created_at)}</span></span>
+    <span class="letter-status${replied?' replied':''}">${state}</span></summary>
+    <div class="letter-content"><p class="letter-body">${esc(letter.message)}</p>${reply}</div></details>`;
+}
+
+function writeLetterView() {
+  return `<div class="letter-layout">
+    <section class="panel"><h2>寫信問老師</h2>
+      <form id="letter-form" class="letter-form">
+        <label class="field">主旨<input name="subject" required maxlength="80" placeholder="例如：薄荷的葉子變黃了" autocomplete="off"></label>
+        <label class="field">想問老師什麼？<textarea name="message" required maxlength="800" rows="5"></textarea></label>
+        ${errorBox}<div>${submit('把信送給老師')}</div>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="inbox-heading">
+      <div class="letter-heading"><h2 id="inbox-heading">老師的回覆</h2>${button('重新整理','refresh-mailbox')}</div>
+      <div id="student-inbox" class="letter-list"></div>
+      <details class="mailbox-access"><summary>換裝置查看信件</summary>
+        <p class="muted">先記下自己的信箱代碼。換手機或電腦後，用同一個姓名登入，再輸入代碼，就能打開原本的信箱。</p>
+        <label class="field">我的信箱代碼<input id="mailbox-code" readonly spellcheck="false"></label>
+        <p id="mailbox-storage" class="error" hidden>這個瀏覽器無法保留代碼，請先記下來。</p>
+        <form id="mailbox-form" class="letter-form">
+          <label class="field">輸入原本的信箱代碼<input name="code" autocomplete="off" spellcheck="false" maxlength="64" required></label>
+          ${errorBox}<div>${submit('開啟原本的信箱')}</div>
+        </form>
+      </details>
+    </section></div>`;
+}
+
+function showStudentLetters(list,letters) {
+  list.innerHTML=letters.length ? letters.map(item=>letterCard(item,false,Boolean(item.reply))).join('')
+    : '<p class="muted">寄信後，可以在這裡查看老師的回覆。</p>';
+}
+
+async function loadMailbox() {
+  const list=document.querySelector('#student-inbox');
+  const code=getMailbox();
+  const request=++mailboxRequest;
+  list.setAttribute('aria-busy','true');
+  try {
+    const {letters}=await post('/letters/inbox',{code});
+    if (code===mailboxCode&&request===mailboxRequest) showStudentLetters(list,letters);
+  } catch (failure) {
+    if (code!==mailboxCode||request!==mailboxRequest) return;
+    if (!list.hasChildNodes()) list.innerHTML=`<p class="error" role="alert">${esc(failure.message)}</p>`;
+    else throw failure;
+  } finally { if (request===mailboxRequest) list.setAttribute('aria-busy','false'); }
+}
+
 function studentView() {
+  if (screen==='letters') {
+    studentFrame(writeLetterView());
+    showMailboxCode();
+    return loadMailbox();
+  }
   studentFrame(screen==='record'?recordForm():screen==='compare'?compare():home());
 }
 const short=id=>id.slice(0,5).toUpperCase();
@@ -271,12 +369,22 @@ function metrics() {
     .map(([name,value])=>`<div class="metric panel"><p>${name}</p><strong>${value}</strong></div>`).join('');
 }
 function classView() {
-  paint(title('民安國小香草園','教師儀表板',date(today)+' · 名單每 20 秒更新',button('重新整理','refresh'))+
+  paint(title('民安國小香草園','教師儀表板',date(today)+' · 名單每 20 秒更新',
+    button(teacherInboxLabel(),'teacher-letters','id="teacher-inbox-button"',true)+button('重新整理','refresh'))+
     `<section class="metrics" id="metrics" aria-label="班級概況">${metrics()}</section>
     <section class="panel"><h2 class="section-title">學生觀察進度</h2><div class="filters">
       <label class="field">搜尋姓名或編號<input id="search" type="search" placeholder="輸入姓名或編號" value="${esc(search)}"></label>
       <label class="field">紀錄狀態<select id="status">${options([['','全部學生'],['today','今天已記錄'],['empty','尚未上傳']],status)}</select></label>
     </div><div id="class-rows">${classRows()}</div></section>`);
+}
+const teacherInboxLabel=()=>pendingLetters ? `學生來信（${pendingLetters} 封待回覆）` : '學生來信';
+
+async function openTeacherLetters() {
+  const {letters}=await api('/teacher/letters');
+  paint(title('教師儀表板','學生來信','',button('回學生名單','back')+button('重新整理','teacher-letters'))+
+    `<section class="panel letter-list" aria-label="學生來信">${letters.length
+      ? letters.map(item=>letterCard(item,true)).join('')
+      : '<p class="muted">目前沒有學生來信。</p>'}</section>`);
 }
 function detailView() {
   paint(title('教師儀表板',esc(detail.name)+'的觀察日記','學生編號 '+short(detail.id)+' · '+records.length+' 筆紀錄',
@@ -288,6 +396,7 @@ async function loadClass() {
   const result=await api('/classroom');
   today=result.today;
   students=result.students;
+  pendingLetters=result.pendingLetters||0;
 }
 async function loadStudent(id,reset) {
   const data=await api('/classroom/'+encodeURIComponent(id));
@@ -302,13 +411,14 @@ async function loadStudent(id,reset) {
 function pollClass() {
   if (refreshTimer) return;
   refreshTimer=setInterval(async()=>{
-    if (document.hidden||detail) return;
+    if (document.hidden||detail||!document.querySelector('#class-rows')) return;
     try {
       await loadClass();
       const list=document.querySelector('#class-rows');
       if (list&&!list.contains(document.activeElement)) {
         list.innerHTML=classRows();
         document.querySelector('#metrics').innerHTML=metrics();
+        document.querySelector('#teacher-inbox-button').textContent=teacherInboxLabel();
       }
     } catch {}
   },20000);
@@ -340,14 +450,19 @@ async function compress(file) {
 
 document.addEventListener('submit',async event=>{
   const form=event.target;
-  if (!['student-form','teacher-form','record-form'].includes(form.id)) return;
+  const replyId=form.dataset.replyId;
+  if (!replyId&&!['student-form','teacher-form','record-form','letter-form','mailbox-form'].includes(form.id)) return;
   event.preventDefault();
   const send=form.querySelector('button[type=submit]');
+  if (send.disabled) return;
   const error=form.querySelector('.error');
   const data=new FormData(form);
   const switchAccess=main.querySelector('[data-action=gate]');
+  const otherLetterForm=form.id==='letter-form'?'mailbox-form':form.id==='mailbox-form'?'letter-form':'';
+  const otherSend=otherLetterForm&&main.querySelector(`#${otherLetterForm} button[type=submit]`);
   send.disabled=true;
   if (switchAccess) switchAccess.disabled=true;
+  if (otherSend) otherSend.disabled=true;
   error.textContent='';
   try {
     if (form.id==='student-form') {
@@ -364,6 +479,37 @@ document.addEventListener('submit',async event=>{
       top();
       classView();
       pollClass();
+    } else if (form.id==='letter-form') {
+      const subject=data.get('subject').trim();
+      const message=data.get('message').trim();
+      const draft=JSON.stringify([subject,message]);
+      if (form.dataset.draft!==draft) {
+        form.dataset.draft=draft;
+        form.dataset.letterId=crypto.randomUUID();
+      }
+      await post('/letters',{id:form.dataset.letterId,code:getMailbox(),subject,message});
+      form.reset();
+      delete form.dataset.draft;
+      toast('信已送給老師。');
+      if (form.isConnected) await loadMailbox().catch(failure=>{ error.textContent=failure.message; });
+    } else if (form.id==='mailbox-form') {
+      const code=normalizeCode(data.get('code'));
+      const {letters}=await post('/letters/inbox',{code});
+      if (!letters.length) throw new Error('找不到這個信箱的信件，請再確認代碼。');
+      saveMailbox(code);
+      if (form.isConnected) {
+        showMailboxCode();
+        showStudentLetters(main.querySelector('#student-inbox'),letters);
+        form.reset();
+      }
+      toast('已開啟原本的信箱。');
+    } else if (replyId) {
+      await post('/teacher/letters/'+encodeURIComponent(replyId),{reply:data.get('reply')});
+      const badge=form.closest('.letter-card').querySelector('.letter-status');
+      badge.textContent='已回覆';
+      badge.classList.add('replied');
+      send.textContent='更新回覆';
+      toast('已儲存回覆，學生可以在日記裡查看。');
     } else {
       if (uploadJob) upload=await uploadJob;
       if (upload) data.set('photo',upload,'observation.jpg');
@@ -386,6 +532,7 @@ document.addEventListener('submit',async event=>{
   } finally {
     send.disabled=false;
     if (switchAccess) switchAccess.disabled=false;
+    if (otherSend) otherSend.disabled=false;
   }
 });
 document.addEventListener('input',event=>{
@@ -460,7 +607,11 @@ document.addEventListener('click',async event=>{
       }
       day=edit||'';
       first=second='';
-      studentView();
+      await studentView();
+    } else if (action==='refresh-mailbox') {
+      await loadMailbox();
+    } else if (action==='teacher-letters') {
+      await openTeacherLetters();
     } else if (action==='refresh'||action==='back') {
       await loadClass();
       detail=null;
