@@ -28,7 +28,7 @@ const main=document.querySelector('#main');
 const nav=document.querySelector('#top-nav');
 const notice=document.querySelector('#toast');
 let user,today='',records=[],students=[],detail=null,screen='home',plant='mugwort',day='';
-let first='',second='',search='',status='',recover='',recoveryMode=false,toastTimer,refreshTimer;
+let first='',second='',search='',status='',accessMode='start',toastTimer,refreshTimer;
 let upload=null,previewUrl='',uploadJob=null;
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const date=value=>value ? value.replaceAll('-','/') : '—';
@@ -50,7 +50,9 @@ function apiFetch(path,options={}) {
 async function api(path,options={}) {
   const response=await apiFetch('/api'+path,options);
   const result=await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(result.error||'連線失敗，請稍後再試。');
+  if (!response.ok) {
+    throw Object.assign(new Error(result.error||'連線失敗，請稍後再試。'),{status:response.status});
+  }
   if (pages && typeof result.sessionToken==='string') {
     updateToken(result.sessionToken);
     delete result.sessionToken;
@@ -110,37 +112,35 @@ function top() {
   else if (user?.role==='student') nav.innerHTML=button('登出','logout');
   else nav.innerHTML=`<a class="button light" href="${teacherPage}">教師儀表板</a>`;
 }
-function gate() {
+function gate(errorMessage='',name='') {
   if (teacher) {
     paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">登入後可查看學生的觀察進度與照片。</p>
       <form id="teacher-form" class="gate-form"><label for="entry">教師登入碼</label>
       <div class="input-row"><input id="entry" name="entry" type="password" required autocomplete="current-password">${submit('登入')}</div>${errorBox}</form></section>`);
     return;
   }
+  const creating=accessMode==='start';
+  const legacy=accessMode==='legacy';
   paint(`<section class="hero"><div class="hero-copy">
     <h1>香草扦插<br>觀察日記</h1><p>每天拍照記錄艾草、薄荷或芳香萬壽菊，累積兩天後就能比較照片。</p></div>
     <figure class="hero-art" aria-hidden="true"><img src="${new URL('./garden.webp',import.meta.url).href}" alt="" fetchpriority="high"></figure></section>
-    <div class="landing"><section class="panel">
-      <h2>${recoveryMode?'用紀錄碼接續':'開啟我的日記'}</h2>
-      <p>${recoveryMode?'輸入第一次建立日記時拿到的個人紀錄碼。':'第一次使用？填上名字，就能開始觀察。'}</p>
-      <form id="student-form" class="gate-form"><label for="entry">${recoveryMode?'個人紀錄碼':'姓名'}</label>
-      <div class="input-row"><input id="entry" name="entry" required maxlength="${recoveryMode?34:24}"
-      autocomplete="${recoveryMode?'off':'nickname'}" placeholder="${recoveryMode?'輸入完整紀錄碼':'輸入你的姓名'}">${submit(recoveryMode?'回到日記':'開始觀察')}</div>${errorBox}</form>
-      <button type="button" class="text-button" data-action="gate">${recoveryMode?'第一次使用，建立日記':'已有日記，用紀錄碼登入'}</button>
-    </section><section class="panel"><h2>每天怎麼記？</h2><ul class="steps">
-      <li><span class="badge" aria-hidden="true">🌿</span><div><strong>選一種香草</strong><p>艾草、薄荷或芳香萬壽菊。</p></div></li>
-      <li><span class="badge" aria-hidden="true">📷</span><div><strong>拍照，記下一個變化</strong><p>盡量從同一個角度拍，只拍植物和盆器。</p></div></li>
-      <li><span class="badge gold" aria-hidden="true">🔎</span><div><strong>選兩天，比比看</strong><p>找出哪裡長高、變色或冒出新芽。</p></div></li>
-    </ul></section></div>`);
+    <section class="panel landing">
+      <h2>${creating?'第一次使用':legacy?'用舊紀錄碼登入':'登入日記'}</h2>
+      <form id="student-form" class="gate-form"><label for="entry">${legacy?'個人紀錄碼':'姓名'}</label>
+      <div class="input-row"><input id="entry" name="entry" required maxlength="${legacy?34:24}"
+      autocomplete="${legacy?'off':'nickname'}" value="${esc(legacy?'':name)}">${submit(creating?'建立日記':'登入')}</div>
+      <p class="error" role="alert">${esc(errorMessage)}</p></form>
+      <button type="button" class="text-button" data-action="gate" data-mode="${creating||legacy?'login':'start'}">
+        ${creating?'已有日記，用姓名登入':legacy?'返回姓名登入':'第一次使用，建立日記'}</button>
+    </section>`);
 }
+
 function title(kicker,heading,sub='',actions='') {
   return `<div class="app-title"><div><span class="kicker">${kicker}</span><h1>${heading}</h1>${sub?'<p>'+sub+'</p>':''}</div><div class="row">${actions}</div></div>`;
 }
 function studentFrame(content) {
   const tabs=[['home','我的日記'],['record','新增紀錄'],['compare','比較照片']];
   paint(title('我的香草園',esc(user.name)+'的觀察日記',date(today))+
-    (recover?`<aside class="recovery"><strong>請存下你的個人紀錄碼</strong><p>換裝置時，用這組碼就能接續原本的日記。</p>
-    <div class="row"><code>${esc(recover)}</code>${button('複製','copy')}${button('我收好了','dismiss')}</div></aside>`:'')+
     `<nav class="tabs" aria-label="日記功能">${tabs.map(([key,text])=>`<button type="button" data-action="tab"
     data-screen="${key}"${screen===key?' aria-current="page"':''}>${text}</button>`).join('')}</nav>`+content);
 }
@@ -326,13 +326,16 @@ document.addEventListener('submit',async event=>{
   const send=form.querySelector('button[type=submit]');
   const error=form.querySelector('.error');
   const data=new FormData(form);
+  const switchAccess=main.querySelector('[data-action=gate]');
   send.disabled=true;
+  if (switchAccess) switchAccess.disabled=true;
   error.textContent='';
   try {
     if (form.id==='student-form') {
       const entry=data.get('entry');
-      user=await (recoveryMode?post('/student/login',{code:entry}):post('/student/start',{name:entry}));
-      recover=user.code??'';
+      const endpoint=accessMode==='start'?'/student/start':'/student/login';
+      const credentials=accessMode==='legacy'?{code:entry}:{name:entry};
+      user=await post(endpoint,credentials);
       await loadRecords();
       top();
       studentView();
@@ -352,8 +355,19 @@ document.addEventListener('submit',async event=>{
       studentView();
       toast('已儲存這一天的觀察。');
     }
-  } catch (failure) { error.textContent=failure.message; }
-  finally { send.disabled=false; }
+  } catch (failure) {
+    if (form.id==='student-form' && failure.status===409 && accessMode!=='legacy') {
+      const creating=accessMode==='start';
+      accessMode=creating?'login':'legacy';
+      gate(failure.message,creating?data.get('entry'):'');
+      document.querySelector('#entry').focus();
+    } else {
+      error.textContent=failure.message;
+    }
+  } finally {
+    send.disabled=false;
+    if (switchAccess) switchAccess.disabled=false;
+  }
 });
 document.addEventListener('input',event=>{
   if (event.target.id!=='search') return;
@@ -406,14 +420,12 @@ document.addEventListener('click',async event=>{
   const {action,screen:target,plant:key,day:edit,id}=actionButton.dataset;
   actionButton.disabled=true;
   try {
-    if (action==='gate') { recoveryMode=!recoveryMode; gate(); document.querySelector('#entry').focus(); }
+    if (action==='gate') { accessMode=actionButton.dataset.mode; gate(); document.querySelector('#entry').focus(); }
     else if (action==='logout') {
       if (pages) updateToken('');
       else await post('/logout',{});
       location.reload();
     }
-    else if (action==='copy') { await navigator.clipboard.writeText(recover); toast('已複製個人紀錄碼。'); }
-    else if (action==='dismiss') { recover=''; document.querySelector('.recovery').remove(); }
     else if (action==='edit'||action==='tab') {
       clearUpload();
       screen=action==='edit'?'record':target;
