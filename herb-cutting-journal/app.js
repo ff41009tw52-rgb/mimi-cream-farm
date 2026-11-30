@@ -33,8 +33,9 @@ let upload=null,previewUrl='',uploadJob=null;
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const date=value=>value ? value.replaceAll('-','/') : '—';
 const photo=id=>'/api/photos/'+encodeURIComponent(id);
-const photoSource=id=>pages ? `data-journal-photo="${esc(id)}"` : `src="${photo(id)}"`;
-const photoLink=id=>pages ? '' : `href="${photo(id)}"`;
+const photoSource=id=>`data-journal-photo="${esc(id)}"`;
+const photoFeedback='<span class="photo-feedback" role="status"></span><button class="photo-retry" type="button" data-action="retry-photo" hidden>重試</button>';
+
 const label=key=>herbs[key][0];
 const options=(items,selected)=>items.map(([key,text,disabled])=>`<option value="${esc(key)}"${key===selected?' selected':''}${disabled?' disabled':''}>${esc(text)}</option>`).join('');
 const herbsOptions=selected=>options(Object.entries(herbs).map(([key,info])=>[key,info[0]]),selected);
@@ -68,20 +69,38 @@ function toast(message) {
 }
 async function loadPhoto(image,signal) {
   const id=image.dataset.journalPhoto;
+  const frame=image.closest('.journal-photo');
+  const message=frame.querySelector('.photo-feedback');
+  const retry=frame.querySelector('.photo-retry');
+  const request=new AbortController();
+  const abort=()=>request.abort();
+  if (signal.aborted || !id) return;
+  signal.addEventListener('abort',abort,{once:true});
+  const timeout=setTimeout(abort,15000);
+  const current=()=>!signal.aborted && image.isConnected && image.dataset.journalPhoto===id;
+  message.textContent='載入照片中';
+  retry.hidden=true;
   try {
-    const response=await apiFetch(photo(id),{signal});
-    if (!response.ok) throw new Error('無法載入照片。');
+    const response=await apiFetch(photo(id),{signal:request.signal});
+    if (!response.ok || response.headers.get('Content-Type')?.split(';')[0]!=='image/jpeg') {
+      throw new Error('無法載入照片。');
+    }
     const blob=await response.blob();
-    if (signal.aborted || !image.isConnected || image.dataset.journalPhoto!==id) return;
+    if (!current()) return;
     const url=URL.createObjectURL(blob);
     displayedPhotos.add(url);
     image.src=url;
     const link=image.closest('a[data-journal-zoom]');
     if (link) link.href=url;
+    message.textContent='';
   } catch {
-    if (!signal.aborted && image.isConnected && image.dataset.journalPhoto===id) {
-      image.alt=(image.alt ? image.alt+' · ' : '')+'無法載入照片';
+    if (current()) {
+      message.textContent=request.signal.aborted ? '照片讀取較慢' : '照片載入失敗';
+      retry.hidden=false;
     }
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort',abort);
   }
 }
 function paint(html) {
@@ -91,7 +110,6 @@ function paint(html) {
   displayedPhotos.clear();
   main.innerHTML=html;
   main.setAttribute('aria-busy','false');
-  if (!pages) return;
   const signal=(photoRequests=new AbortController()).signal;
   const photos=main.querySelectorAll('img[data-journal-photo]');
   photoObserver=new IntersectionObserver(entries=>{
@@ -100,7 +118,7 @@ function paint(html) {
       photoObserver.unobserve(entry.target);
       loadPhoto(entry.target,signal);
     }
-  },{rootMargin:'240px'});
+  },{rootMargin:'150px'});
   for (const image of photos) {
     if (image.loading==='lazy') photoObserver.observe(image);
     else loadPhoto(image,signal);
@@ -154,8 +172,8 @@ function recordList(editable) {
   if (!records.length) return empty('還沒有觀察紀錄',editable?'拍下植物剛到家的樣子。':'這位學生還沒有上傳照片。',
     editable?button('新增第一筆','tab','data-screen="record"',true):'');
   return `<div class="list">${records.map(item=>`<article class="entry">
-    <a ${photoLink(item.id)} data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的${label(item.species)}照片">
-    <img ${photoSource(item.id)} alt="" loading="lazy"></a>
+    <div class="journal-photo"><a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的${label(item.species)}照片">
+    <img ${photoSource(item.id)} alt="" loading="lazy"></a>${photoFeedback}</div>
     <div><strong>${label(item.species)} · ${date(item.day)}</strong>
     ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</div>
     ${editable?button('修改','edit',`data-plant="${item.species}" data-day="${item.day}"`):''}</article>`).join('')}</div>`;
@@ -190,7 +208,7 @@ function recordForm() {
       <p class="muted">${item?'可以保留原照片，也能換一張。':'從同一面拍，之後更容易比較。'}</p><div class="row">
       <label class="button light file-button">拍一張<input type="file" accept="image/*" capture="environment" aria-label="拍攝植物照片"></label>
       <label class="button light file-button">從相簿選<input type="file" accept="image/*" aria-label="從相簿選照片"></label></div></div>
-      <img id="preview" ${imageAttributes} alt="植物照片預覽"></div>
+      <div class="journal-photo"><img id="preview" ${imageAttributes} alt="植物照片預覽">${photoFeedback}</div></div>
       <label class="field">高度（公分）<input type="number" name="height" min="0" max="300" step=".1" value="${esc(item?.height)}" placeholder="選填"></label>
       <label class="field">可數到的葉片數<input type="number" name="leaves" min="0" max="999" value="${esc(item?.leaves)}" placeholder="選填"></label>
       <label class="field">植物今天的樣子<select name="condition">${choices(conditions,item?.condition)}</select></label>
@@ -201,8 +219,8 @@ function recordForm() {
 }
 const getDays=()=>records.filter(item=>item.species===plant);
 function compared(item,caption) {
-  return `<figure class="photo-card"><a ${photoLink(item.id)} data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的照片">
-    <img ${photoSource(item.id)} alt="${date(item.day)} 的${label(item.species)}"></a>
+  return `<figure class="photo-card"><div class="journal-photo"><a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的照片">
+    <img ${photoSource(item.id)} alt="${date(item.day)} 的${label(item.species)}"></a>${photoFeedback}</div>
     <figcaption><small>${caption}</small><h3>${date(item.day)}</h3>
     ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</figcaption></figure>`;
 }
@@ -391,6 +409,9 @@ document.addEventListener('change',async event=>{
       previewUrl=URL.createObjectURL(blob);
       const image=form.querySelector('#preview');
       delete image.dataset.journalPhoto;
+      const frame=image.closest('.journal-photo');
+      frame.querySelector('.photo-feedback').textContent='';
+      frame.querySelector('.photo-retry').hidden=true;
       image.src=previewUrl;
       image.hidden=false;
     } catch (failure) { if (job===uploadJob) error.textContent=failure.message; }
@@ -421,7 +442,10 @@ document.addEventListener('click',async event=>{
   actionButton.disabled=true;
   try {
     if (action==='gate') { accessMode=actionButton.dataset.mode; gate(); document.querySelector('#entry').focus(); }
-    else if (action==='logout') {
+    else if (action==='retry-photo') {
+      const image=actionButton.closest('.journal-photo').querySelector('img');
+      await loadPhoto(image,photoRequests.signal);
+    } else if (action==='logout') {
       if (pages) updateToken('');
       else await post('/logout',{});
       location.reload();
