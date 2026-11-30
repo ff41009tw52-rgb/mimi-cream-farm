@@ -115,14 +115,14 @@ function top() {
 function gate(errorMessage='',name='') {
   if (teacher) {
     paint(`<section class="panel gate"><h1>教師儀表板</h1><p class="subtitle">登入後可查看學生的觀察進度與照片。</p>
-      <form id="teacher-form" class="gate-form"><label for="entry">教師登入碼</label>
-      <div class="input-row"><input id="entry" name="entry" type="password" required autocomplete="current-password">${submit('登入')}</div>${errorBox}</form></section>`);
+      <form id="teacher-form" class="gate-form"><label for="entry">教師登入密碼</label>
+      <div class="input-row"><input id="entry" name="entry" type="password" inputmode="numeric" required autocomplete="current-password">${submit('登入')}</div>${errorBox}</form></section>`);
     return;
   }
   const creating=accessMode==='start';
   const legacy=accessMode==='legacy';
   paint(`<section class="hero"><div class="hero-copy">
-    <h1>香草扦插<br>觀察日記</h1><p>每天拍照記錄艾草、薄荷或芳香萬壽菊，累積兩天後就能比較照片。</p></div>
+    <h1>香草扦插<br>觀察日記</h1><p>每天幫帶回家的香草拍一張照。有了兩天的照片，就能放在一起，看看葉子和新芽有什麼變化。</p></div>
     <figure class="hero-art" aria-hidden="true"><img src="${new URL('./garden.webp',import.meta.url).href}" alt="" fetchpriority="high"></figure></section>
     <section class="panel landing">
       <h2>${creating?'第一次使用':legacy?'用舊紀錄碼登入':'登入日記'}</h2>
