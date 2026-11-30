@@ -92,14 +92,51 @@ export function routeWire(a, b, size, obstacles = [], adjustment = null) {
   return best;
 }
 
+function appendCurve(points, a, controlA, controlB, b) {
+  // Sampling also gives hit testing the same path the player sees.
+  for (let step = 1; step <= 24; step += 1) {
+    const t = step / 24;
+    const rest = 1 - t;
+    const blend = (axis) => rest ** 3 * a[axis] + 3 * rest ** 2 * t * controlA[axis]
+      + 3 * rest * t ** 2 * controlB[axis] + t ** 3 * b[axis];
+    points.push({ x: blend('x'), y: blend('y') });
+  }
+}
+
+export function routeCurve(a, b, size, obstacles = [], waypoint = null) {
+  const guide = waypoint ?? routeWire(a, b, size, obstacles).handle;
+  const bounded = (x, y) => ({
+    x: clamp(x, EDGE, size.width - EDGE),
+    y: clamp(y, EDGE, size.height - EDGE)
+  });
+  const handle = bounded(guide.x, guide.y);
+  const chord = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const tangent = { x: (b.x - a.x) / chord, y: (b.y - a.y) / chord };
+  const startLength = Math.hypot(handle.x - a.x, handle.y - a.y);
+  const endLength = Math.hypot(handle.x - b.x, handle.y - b.y);
+  const reach = Math.min(90, startLength * 0.4, endLength * 0.4);
+  const curveControl = (end, length) => {
+    const lead = clamp(length * 0.65, LEAD, 110);
+    return bounded(end.x + (end.dx ?? 0) * lead, end.y + (end.dy ?? 0) * lead);
+  };
+  const before = bounded(handle.x - tangent.x * reach, handle.y - tangent.y * reach);
+  const after = bounded(handle.x + tangent.x * reach, handle.y + tangent.y * reach);
+  const points = [a];
+  appendCurve(points, a, curveControl(a, startLength), before, handle);
+  appendCurve(points, handle, after, curveControl(b, endLength), b);
+  return { points, handle, axis: 'both' };
+}
+
 export function distanceToWire(point, points) {
   let distance = Infinity;
   for (let i = 1; i < points.length; i += 1) {
     const a = points[i - 1];
     const b = points[i];
-    const x = clamp(point.x, Math.min(a.x, b.x), Math.max(a.x, b.x));
-    const y = clamp(point.y, Math.min(a.y, b.y), Math.max(a.y, b.y));
-    distance = Math.min(distance, Math.hypot(point.x - x, point.y - y));
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const squareLength = dx ** 2 + dy ** 2;
+    const t = squareLength ? clamp(((point.x - a.x) * dx + (point.y - a.y) * dy) / squareLength, 0, 1) : 0;
+    distance = Math.min(distance, Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy));
   }
   return distance;
 }

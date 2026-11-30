@@ -7,12 +7,12 @@ const components = [
 
 const connections = [
   {
-    red: ['neg', 'tip', 'M159 297 C81 289 48 235 91 199 C128 168 254 167 317 197'],
+    red: ['neg', 'tip', 'M155 297 C81 289 48 235 91 199 C128 168 254 167 317 197'],
     black: ['pos', 'tip', 'M503 297 C581 289 612 235 571 199 C539 167 411 166 343 197'],
     reason: '兩條電線都接在燈泡底部的同一個接點，燈泡側邊沒接上，電流不會通過燈絲。'
   },
   {
-    red: ['neg', 'tip', 'M159 297 C81 289 48 235 91 199 C128 168 254 167 317 197'],
+    red: ['neg', 'tip', 'M155 297 C81 289 48 235 91 199 C128 168 254 167 317 197'],
     black: ['pos', 'thread', 'M503 297 C579 285 604 233 571 195 C531 151 432 142 355 150'],
     reason: '電池的正、負極分別接到燈泡側邊和底部，形成通過燈絲的完整通路。'
   },
@@ -57,9 +57,9 @@ export function mountWorkbook(section) {
         <path class="workbook-wire-red" stroke="#b83235"/>
       </g>
       <g aria-hidden="true">
-        <rect x="153" y="284" width="30" height="26" rx="6" fill="url(#workbook-metal)" stroke="#56606a" stroke-width="2"/>
         <rect x="480" y="282" width="33" height="30" rx="8" fill="url(#workbook-metal)" stroke="#56606a" stroke-width="2"/>
-        <rect x="166" y="269" width="331" height="56" rx="13" fill="url(#workbook-battery)" stroke="#174666" stroke-width="2"/>
+        <rect x="155" y="269" width="342" height="56" rx="10" fill="url(#workbook-battery)" stroke="#174666" stroke-width="2"/>
+        <path d="M173 269h-8a10 10 0 0 0-10 10v36a10 10 0 0 0 10 10h8z" fill="url(#workbook-metal)" stroke="#56606a" stroke-width="2"/>
         <path d="M454 269h29q14 0 14 14v28q0 14-14 14h-29z" fill="#efbf5a" stroke="#987027" stroke-width="2"/>
         <path d="M183 278h255" stroke="#e1f5ff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
         <circle cx="200" cy="297" r="16" fill="#f4f7f9"/>

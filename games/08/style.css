@@ -83,6 +83,20 @@
 
 .circuit-toolbar { margin-bottom: 10px; }
 
+.circuit-wire-styles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.circuit-wire-scope {
+  margin-inline: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 .circuit-workbook {
   max-width: 900px;
   margin: 14px auto 0;
@@ -174,6 +188,9 @@
   user-select: none;
 }
 
+.circuit-board--free { touch-action: none; }
+.circuit-board.can-grab-wire { cursor: grab; }
+
 .circuit-board canvas, .circuit-bends, .circuit-parts {
   position: absolute;
   inset: 0;
@@ -240,10 +257,10 @@
 }
 
 .circuit-battery::before {
-  top: 13px;
+  top: 19px;
   right: 100%;
   width: 8px;
-  height: 32px;
+  height: 18px;
   border: 1px solid #4b5563;
   border-right: 0;
   border-radius: 3px 0 0 3px;
@@ -252,12 +269,10 @@
 
 .circuit-battery-negative {
   position: absolute;
-  top: 19px;
-  left: 100%;
-  width: 5px;
-  height: 18px;
-  border-radius: 0 2px 2px 0;
-  background: #939da5;
+  inset: 0 0 0 auto;
+  width: 8px;
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(#bdc7cf, #75818c 48%, #aeb9c1);
 }
 
 .circuit-battery::after {
@@ -416,6 +431,8 @@
 }
 
 .circuit-game .circuit-wire-handle[data-axis="x"] { cursor: ew-resize; }
+.circuit-game .circuit-board--free .circuit-wire-handle { width: 44px; height: 44px; }
+.circuit-game .circuit-wire-handle[data-axis="both"] { cursor: move; }
 
 .circuit-board.hide-aux :is(.circuit-terminal, .circuit-wire-handle, .circuit-rotate, .circuit-remove-part) {
   visibility: hidden;

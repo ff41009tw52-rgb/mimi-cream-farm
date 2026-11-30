@@ -1,6 +1,6 @@
 import { evaluateCircuit } from './circuit.js';
-import { distanceToWire, routeWire } from './wire-route.js';
-import { mountWorkbook } from './workbook.js';
+import { distanceToWire, routeCurve, routeWire } from './wire-route.js?v=20261130-wire-shape';
+import { mountWorkbook } from './workbook.js?v=20261130-wire-shape';
 
 const LABELS = {
   battery: '電池',
@@ -12,13 +12,23 @@ const LABELS = {
 };
 // The wire ends and the centres of the tappable marks share the metal contacts.
 const POINTS = {
-  battery: { pos: [-74, 0, -1, 0], neg: [70, 0, 1, 0] },
+  battery: { pos: [-76, 0, -1, 0], neg: [70, 0, 1, 0] },
   bulb: { tip: [0, 50, 0, 1], thread: [-18, 16, -1, 0] }
+};
+const WIRE_DIRECTIONS = {
+  x: { label: '左右', symbol: '↔' },
+  y: { label: '上下', symbol: '↕' },
+  both: { label: '上下左右', symbol: '✥' }
+};
+const ARROW_STEPS = {
+  ArrowLeft: [-8, 0], ArrowRight: [8, 0],
+  ArrowUp: [0, -8], ArrowDown: [0, 8]
 };
 const samePoint = (a, b) => a?.compId === b?.compId && a?.pointType === b?.pointType;
 const boardState = () => ({
   components: ['battery', 'bulb'].map((type) => ({ id: type + '-1', type, number: 1, slot: type === 'battery' ? 0 : 1, rotation: 0 })),
   wires: [],
+  wireStyle: 'square',
   nextId: 2,
   powered: false,
   sawLight: false
@@ -27,7 +37,7 @@ const boardState = () => ({
 export async function mount(root, context = {}) {
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('./style.css?v=20261130-workbook', import.meta.url).href;
+  stylesheet.href = new URL('./style.css?v=20261130-wire-shape', import.meta.url).href;
   const stylesheetReady = new Promise((resolve, reject) => {
     stylesheet.addEventListener('load', resolve, { once: true });
     stylesheet.addEventListener('error', () => reject(new Error('電路介面樣式載入失敗')), { once: true });
@@ -54,6 +64,11 @@ export async function mount(root, context = {}) {
           <button type="button" data-tool="bulb" hidden>＋ <span>燈泡</span></button>
           <button type="button" data-tool="aux" aria-pressed="true">接點標記</button>
           <button type="button" data-tool="reset">重置</button>
+          <div class="circuit-wire-styles" role="group" aria-label="電線形狀" hidden>
+            <span class="circuit-wire-scope">全部電線</span>
+            <button type="button" data-wire-style="square" aria-pressed="true">方正</button>
+            <button type="button" data-wire-style="curve" aria-pressed="false">弧線</button>
+          </div>
           <button type="button" data-tool="power" aria-pressed="false">開啟電源</button>
         </div>
         <div class="circuit-board" role="group" aria-label="接線區">
@@ -81,6 +96,8 @@ export async function mount(root, context = {}) {
   const powerButton = find('[data-tool="power"]');
   const status = find('.circuit-status');
   const instruction = find('.circuit-instruction');
+  const wireStyles = find('.circuit-wire-styles');
+  const wireScope = find('.circuit-wire-scope');
   const experiment = find('.circuit-experiment');
   const workbook = find('.circuit-workbook');
   const hideWorkbookResult = mountWorkbook(workbook);
@@ -100,6 +117,7 @@ export async function mount(root, context = {}) {
   const routes = new Map();
 
   const componentFor = (id) => state.components.find((component) => component.id === id);
+  const wireFor = (id) => state.wires.find((wire) => wire.id === id);
   const endpointName = ({ compId, pointType }) => {
     const { type, number } = componentFor(compId);
     const count = state.components.filter((item) => item.type === type).length;
@@ -202,7 +220,11 @@ export async function mount(root, context = {}) {
     const contact = (endpoint) => ({ ...pointFor(endpoint), box: boxes.get(endpoint.compId) });
     routes.clear();
     for (const wire of state.wires) {
-      const route = routeWire(contact(wire.start), contact(wire.end), size, obstacles, wire.adjustment);
+      const a = contact(wire.start);
+      const b = contact(wire.end);
+      const route = wire.style === 'curve'
+        ? routeCurve(a, b, size, obstacles, wire.waypoint)
+        : routeWire(a, b, size, obstacles, wire.adjustment);
       routes.set(wire.id, route);
       drawWire(route.points, false, showAux && wire.id === activeWire);
     }
@@ -212,17 +234,17 @@ export async function mount(root, context = {}) {
       handle.style.left = activeRoute.handle.x + 'px';
       handle.style.top = activeRoute.handle.y + 'px';
       handle.dataset.axis = activeRoute.axis;
-      const direction = activeRoute.axis === 'x' ? '左右' : '上下';
-      handle.textContent = activeRoute.axis === 'x' ? '↔' : '↕';
-      handle.title = direction + '拖曳電線';
-      handle.setAttribute('aria-label', direction + '移動電線');
+      const { label, symbol } = WIRE_DIRECTIONS[activeRoute.axis];
+      handle.textContent = symbol;
+      handle.title = label + '拖曳電線';
+      handle.setAttribute('aria-label', label + '移動電線');
     }
     for (const button of root.querySelectorAll('[data-select-wire]')) {
       button.setAttribute('aria-pressed', String(button.dataset.selectWire === activeWire && showAux));
     }
     if (preview && selected) {
-      const a = contact(selected);
-      drawWire(routeWire(a, preview, size, obstacles).points, true);
+      const routePreview = state.wireStyle === 'curve' ? routeCurve : routeWire;
+      drawWire(routePreview(contact(selected), preview, size, obstacles).points, true);
     }
     for (const component of state.components) {
       const entry = elementById.get(component.id);
@@ -336,7 +358,7 @@ export async function mount(root, context = {}) {
               : '點兩個接點或拖曳接線。用兩條電線，把電池的兩端分別接到燈泡的底部和側邊。';
       find('.circuit-next').hidden = !isBreak;
     } else {
-      instruction.textContent = '點兩個接點或拖曳接線。電池和燈泡各使用相同規格，以一顆電池接一顆燈泡作為亮度基準。';
+      instruction.textContent = '點兩個接點或拖曳接線。可直接拖動電線，點選一條電線可單獨改線形。以一顆電池接一顆燈泡作為亮度基準。';
       find('.circuit-next').hidden = true;
     }
 
@@ -358,13 +380,20 @@ export async function mount(root, context = {}) {
     } else {
       status.textContent = '燈泡沒有發光。請檢查電線是否接成完整通路。';
     }
-    if (showAux && activeWire && !selected) {
-      const axis = routes.get(activeWire)?.axis;
-      if (axis) status.textContent += axis === 'x' ? ' 可左右拖動把手。' : ' 可上下拖動把手。';
-    }
     powerButton.textContent = state.powered ? '關閉電源' : '開啟電源';
     powerButton.setAttribute('aria-pressed', String(state.powered));
     paint();
+    const active = wireFor(activeWire);
+    if (!guided) {
+      wireScope.textContent = active ? '選取的電線' : '全部電線';
+      for (const button of wireStyles.querySelectorAll('[data-wire-style]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.wireStyle === (active?.style ?? state.wireStyle)));
+      }
+    }
+    const route = routes.get(activeWire);
+    if (showAux && route && !selected) {
+      status.textContent += ' 可' + WIRE_DIRECTIONS[route.axis].label + '拖動電線。';
+    }
   }
 
   function render() {
@@ -374,6 +403,8 @@ export async function mount(root, context = {}) {
     workbook.hidden = mode !== 'workbook';
     experiment.hidden = !workbook.hidden;
     if (mode === 'workbook') return;
+    wireStyles.hidden = mode !== 'free';
+    board.classList.toggle('circuit-board--free', mode === 'free');
     for (const type of ['battery', 'bulb']) {
       const button = find('[data-tool="' + type + '"]');
       button.hidden = mode === 'guided';
@@ -426,7 +457,7 @@ export async function mount(root, context = {}) {
       status.textContent = '這兩個接點已經有一條電線。';
       return;
     }
-    state.wires.push({ id: 'w-' + state.nextId++, start: selected, end: endpoint });
+    state.wires.push({ id: 'w-' + state.nextId++, start: selected, end: endpoint, style: state.wireStyle });
     editWiring();
     elementById.get(endpoint.compId)?.querySelector('[data-point-type="' + endpoint.pointType + '"]')?.focus({ preventScroll: true });
   }
@@ -450,9 +481,9 @@ export async function mount(root, context = {}) {
     updateStatus();
   }
 
-  function wireNear(position) {
+  function wireNear(position, tolerance = 12) {
     let closest = null;
-    let best = 11;
+    let best = tolerance;
     for (const [id, { points }] of routes) {
       const distance = distanceToWire(position, points);
       if (distance <= best) {
@@ -463,38 +494,53 @@ export async function mount(root, context = {}) {
     return closest;
   }
 
+  function moveWire(wire, route, dx, dy) {
+    if (route.axis === 'both') {
+      wire.waypoint = { x: route.handle.x + dx, y: route.handle.y + dy };
+    } else {
+      wire.adjustment = { axis: route.axis, track: route.track + (route.axis === 'x' ? dx : dy) };
+    }
+  }
+
   board.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     const position = boardPoint(event);
     const terminal = endpointOf(event.target);
     const move = event.target.closest('[data-move-part]');
     const rotate = event.target.closest('[data-rotate-part]');
-    const route = routes.get(activeWire);
     if (terminal) drag = { kind: 'terminal', terminal, position };
     else if (move || rotate) {
       const component = componentFor(move?.dataset.movePart || rotate.dataset.rotatePart);
       drag = { kind: rotate ? 'rotate' : 'move', component, position, x: component.x, y: component.y };
-    } else if (event.target.closest('.circuit-wire-handle') && route) {
-      const wire = state.wires.find(({ id }) => id === activeWire);
-      drag = { kind: 'shift-wire', axis: route.axis, track: route.track, wire, position };
     } else {
-      const id = wireNear(position);
-      if (id) selectWire(id);
-      else if (activeWire) selectWire(null);
-      return;
+      if (!showAux) return;
+      const usingHandle = Boolean(event.target.closest('.circuit-wire-handle'));
+      const id = usingHandle ? activeWire : wireNear(position, event.pointerType === 'touch' ? 20 : 12);
+      if (!id) {
+        if (activeWire) selectWire(null);
+        return;
+      }
+      selectWire(id);
+      const route = routes.get(id);
+      if (!route || (!usingHandle && mode !== 'free')) return;
+      drag = { kind: 'shift-wire', wire: wireFor(id), route, position };
     }
     drag.pointerId = event.pointerId;
     board.setPointerCapture(event.pointerId);
   });
 
   board.addEventListener('pointermove', (event) => {
-    if (drag?.pointerId !== event.pointerId) return;
+    if (drag?.pointerId !== event.pointerId) {
+      if (mode === 'free' && event.pointerType === 'mouse' && event.target === board) {
+        board.classList.toggle('can-grab-wire', showAux && Boolean(wireNear(boardPoint(event))));
+      }
+      return;
+    }
     const { x, y } = boardPoint(event);
     const dx = x - drag.position.x;
     const dy = y - drag.position.y;
-    const distance = drag.kind === 'shift-wire'
-      ? Math.abs(drag.axis === 'x' ? dx : dy)
-      : Math.hypot(dx, dy);
+    const axis = drag.route?.axis;
+    const distance = axis === 'x' ? Math.abs(dx) : axis === 'y' ? Math.abs(dy) : Math.hypot(dx, dy);
     drag.moved ||= distance >= 6;
     if (!drag.moved) return;
     if (drag.kind === 'terminal') {
@@ -506,8 +552,7 @@ export async function mount(root, context = {}) {
     } else if (drag.kind === 'rotate') {
       drag.component.rotation = Math.atan2(y - drag.component.y, x - drag.component.x) * 180 / Math.PI + 90;
     } else {
-      const { axis, track, wire } = drag;
-      wire.adjustment = { axis, track: track + (axis === 'x' ? dx : dy) };
+      moveWire(drag.wire, drag.route, dx, dy);
     }
     paint();
   });
@@ -543,12 +588,21 @@ export async function mount(root, context = {}) {
   root.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button || (mode === 'workbook' && !button.dataset.mode)) return;
-    const { tool, mode: targetMode, selectWire: wireId, removeWire, removePart, rotatePart } = button.dataset;
+    const { tool, mode: targetMode, selectWire: wireId, removeWire, removePart, rotatePart, wireStyle } = button.dataset;
     if (targetMode || button.matches('.circuit-next')) {
       switchMode(targetMode || 'free');
     } else if (wireId) {
       selectWire(activeWire === wireId ? null : wireId);
       if (activeWire) handle.focus({ preventScroll: true });
+    } else if (wireStyle && mode === 'free') {
+      const active = wireFor(activeWire);
+      if (active) {
+        active.style = wireStyle;
+      } else {
+        state.wireStyle = wireStyle;
+        for (const wire of state.wires) wire.style = wireStyle;
+      }
+      updateStatus();
     } else if (tool === 'reset') {
       state = boards[mode] = boardState();
       showAux = true;
@@ -597,11 +651,10 @@ export async function mount(root, context = {}) {
     }
     const route = routes.get(activeWire);
     if (event.target !== handle || !route) return;
-    const [decrease, increase] = route.axis === 'x' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
-    if (event.key !== decrease && event.key !== increase) return;
+    const step = ARROW_STEPS[event.key];
+    if (!step || (route.axis === 'x' && !step[0]) || (route.axis === 'y' && !step[1])) return;
     event.preventDefault();
-    const wire = state.wires.find(({ id }) => id === activeWire);
-    wire.adjustment = { axis: route.axis, track: route.track + (event.key === decrease ? -8 : 8) };
+    moveWire(wireFor(activeWire), route, ...step);
     paint();
   });
 
