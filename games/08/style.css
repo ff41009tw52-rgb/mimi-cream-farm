@@ -83,6 +83,71 @@
 
 .circuit-toolbar { margin-bottom: 10px; }
 
+.circuit-workbook {
+  max-width: 900px;
+  margin: 14px auto 0;
+}
+
+.workbook-controls, .workbook-cases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.workbook-controls {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.workbook-controls button {
+  min-height: 44px;
+  font-size: clamp(1rem, 2.4vw, 1.2rem);
+}
+
+.workbook-controls .workbook-reveal {
+  border-color: #14644e;
+  background: #14644e;
+  color: #fff;
+}
+
+.workbook-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: clamp(170px, 54svh, 520px);
+  border: 1px solid #d7c8ae;
+  border-radius: 14px;
+  background: #fbf6ea;
+}
+
+.workbook-glass { fill: #dfebf1; stroke: #536974; }
+.workbook-halo, .workbook-question { visibility: hidden; }
+.circuit-workbook[data-state="predict"] .workbook-question,
+.circuit-workbook[data-state="lit"] .workbook-halo { visibility: visible; }
+.circuit-workbook[data-state="lit"] .workbook-glass { fill: #ffe387; stroke: #a46916; }
+
+.workbook-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-inline-start: 4px solid #d68b37;
+  border-radius: 4px 10px 10px 4px;
+  background: #fff4db;
+  font-size: clamp(1.125rem, 2.4vw, 1.4rem);
+  line-height: 1.5;
+}
+
+.workbook-result span:empty { display: none; }
+
+.circuit-workbook[data-state="lit"] .workbook-result {
+  border-inline-start-color: #14644e;
+  background: #e9f4eb;
+}
+
 .circuit-toolbar [data-tool="power"] {
   margin-left: auto;
   border-color: #14644e;

@@ -1,5 +1,6 @@
 import { evaluateCircuit } from './circuit.js';
 import { distanceToWire, routeWire } from './wire-route.js';
+import { mountWorkbook } from './workbook.js';
 
 const LABELS = {
   battery: '電池',
@@ -26,7 +27,7 @@ const boardState = () => ({
 export async function mount(root, context = {}) {
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('./style.css?v=20261121-lamp-brightness', import.meta.url).href;
+  stylesheet.href = new URL('./style.css?v=20261130-workbook', import.meta.url).href;
   const stylesheetReady = new Promise((resolve, reject) => {
     stylesheet.addEventListener('load', resolve, { once: true });
     stylesheet.addEventListener('error', () => reject(new Error('電路介面樣式載入失敗')), { once: true });
@@ -41,27 +42,31 @@ export async function mount(root, context = {}) {
       <div class="circuit-modes" role="group" aria-label="實驗模式">
         <button type="button" data-mode="guided" aria-pressed="true">跟著做</button>
         <button type="button" data-mode="free" aria-pressed="false">自由實驗</button>
+        <button type="button" data-mode="workbook" aria-pressed="false">習作示範</button>
       </div>
-      <div class="circuit-guide">
-        <p class="circuit-instruction"></p>
-        <button type="button" class="circuit-next" hidden>進入自由實驗</button>
-      </div>
-      <div class="circuit-toolbar" role="group" aria-label="電路工具">
-        <button type="button" data-tool="battery" hidden>＋ <span>電池</span></button>
-        <button type="button" data-tool="bulb" hidden>＋ <span>燈泡</span></button>
-        <button type="button" data-tool="aux" aria-pressed="true">接點標記</button>
-        <button type="button" data-tool="reset">重置</button>
-        <button type="button" data-tool="power" aria-pressed="false">開啟電源</button>
-      </div>
-      <div class="circuit-board" role="group" aria-label="接線區">
-        <canvas aria-hidden="true"></canvas>
-        <div class="circuit-bends">
-          <button type="button" class="circuit-wire-handle" hidden></button>
+      <div class="circuit-experiment">
+        <div class="circuit-guide">
+          <p class="circuit-instruction"></p>
+          <button type="button" class="circuit-next" hidden>進入自由實驗</button>
         </div>
-        <div class="circuit-parts"></div>
+        <div class="circuit-toolbar" role="group" aria-label="電路工具">
+          <button type="button" data-tool="battery" hidden>＋ <span>電池</span></button>
+          <button type="button" data-tool="bulb" hidden>＋ <span>燈泡</span></button>
+          <button type="button" data-tool="aux" aria-pressed="true">接點標記</button>
+          <button type="button" data-tool="reset">重置</button>
+          <button type="button" data-tool="power" aria-pressed="false">開啟電源</button>
+        </div>
+        <div class="circuit-board" role="group" aria-label="接線區">
+          <canvas aria-hidden="true"></canvas>
+          <div class="circuit-bends">
+            <button type="button" class="circuit-wire-handle" hidden></button>
+          </div>
+          <div class="circuit-parts"></div>
+        </div>
+        <p class="circuit-status" role="status"></p>
+        <div class="circuit-wires" aria-label="已接的電線"></div>
       </div>
-      <p class="circuit-status" role="status"></p>
-      <div class="circuit-wires" aria-label="已接的電線"></div>
+      <section class="circuit-workbook" aria-label="習作示範" hidden></section>
     </div>`;
   root.prepend(stylesheet);
   await stylesheetReady;
@@ -76,10 +81,13 @@ export async function mount(root, context = {}) {
   const powerButton = find('[data-tool="power"]');
   const status = find('.circuit-status');
   const instruction = find('.circuit-instruction');
+  const experiment = find('.circuit-experiment');
+  const workbook = find('.circuit-workbook');
+  const hideWorkbookResult = mountWorkbook(workbook);
   find('.circuit-home').href = context.homeUrl || new URL('../../index.html', import.meta.url).href;
 
   const boards = { guided: boardState(), free: boardState() };
-  let mode = 'guided';
+  let mode = new URLSearchParams(window.location.search).get('mode') === 'workbook' ? 'workbook' : 'guided';
   let state = boards.guided;
   let selected = null;
   let drag = null;
@@ -363,6 +371,9 @@ export async function mount(root, context = {}) {
     for (const button of root.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     }
+    workbook.hidden = mode !== 'workbook';
+    experiment.hidden = !workbook.hidden;
+    if (mode === 'workbook') return;
     for (const type of ['battery', 'bulb']) {
       const button = find('[data-tool="' + type + '"]');
       button.hidden = mode === 'guided';
@@ -378,6 +389,11 @@ export async function mount(root, context = {}) {
     if (nextMode === mode) return;
     state.powered = false;
     mode = nextMode;
+    if (mode === 'workbook') {
+      hideWorkbookResult();
+      render();
+      return;
+    }
     state = boards[mode];
     activeWire = null;
     selected = null;
@@ -526,7 +542,7 @@ export async function mount(root, context = {}) {
 
   root.addEventListener('click', (event) => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || (mode === 'workbook' && !button.dataset.mode)) return;
     const { tool, mode: targetMode, selectWire: wireId, removeWire, removePart, rotatePart } = button.dataset;
     if (targetMode || button.matches('.circuit-next')) {
       switchMode(targetMode || 'free');
