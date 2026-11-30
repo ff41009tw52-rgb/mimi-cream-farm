@@ -1,4 +1,4 @@
-const herbs={mugwort:['艾草','🌿'],mint:['薄荷','🌱'],marigold:['芳香萬壽菊','🌼']};
+const herbs={mugwort:'艾草',mint:'薄荷',marigold:'芳香萬壽菊'};
 const conditions=['挺立','冒新芽','有點萎垂','部分葉片變黃','其他'];
 const waters=['有澆水','有換水','沒有澆水或換水'];
 const apiOrigin=document.querySelector('meta[name="journal-api-origin"]')?.content ?? '';
@@ -36,9 +36,9 @@ const photo=id=>'/api/photos/'+encodeURIComponent(id);
 const photoSource=id=>`data-journal-photo="${esc(id)}"`;
 const photoFeedback='<span class="photo-feedback" role="status"></span><button class="photo-retry" type="button" data-action="retry-photo" hidden>重試</button>';
 
-const label=key=>herbs[key][0];
+const label=key=>herbs[key];
 const options=(items,selected)=>items.map(([key,text,disabled])=>`<option value="${esc(key)}"${key===selected?' selected':''}${disabled?' disabled':''}>${esc(text)}</option>`).join('');
-const herbsOptions=selected=>options(Object.entries(herbs).map(([key,info])=>[key,info[0]]),selected);
+const herbsOptions=selected=>options(Object.entries(herbs),selected);
 const button=(text,action,extra='',primary=false)=>`<button type="button" class="button${primary?'':' light'}" data-action="${action}" ${extra}>${text}</button>`;
 const submit=text=>`<button type="submit" class="button">${text}</button>`;
 const errorBox='<p class="error" role="alert"></p>';
@@ -179,9 +179,10 @@ function recordList(editable) {
     ${editable?button('修改','edit',`data-plant="${item.species}" data-day="${item.day}"`):''}</article>`).join('')}</div>`;
 }
 function home() {
-  const cards=Object.entries(herbs).map(([key,[name,icon]])=>{
+  const cards=Object.entries(herbs).map(([key,name])=>{
     const count=records.filter(item=>item.species===key).length;
-    return `<article class="panel plant"><div class="row"><span aria-hidden="true" class="badge${key==='marigold'?' gold':''}">${icon}</span>
+    const thumbnail=new URL('./leaf-'+key+'.webp',import.meta.url).href;
+    return `<article class="panel plant"><div class="row"><img class="plant-thumb" src="${thumbnail}" width="54" height="54" alt="" decoding="async">
       <div><h3>${name}</h3><p>${count} 筆紀錄</p></div></div>
       <div class="row actions">${button('記錄','tab',`data-screen="record" data-plant="${key}"`)}
       ${count>=2?button('比較','tab',`data-screen="compare" data-plant="${key}"`):''}</div></article>`;
