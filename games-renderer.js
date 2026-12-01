@@ -4,9 +4,8 @@
   const homepageFeatures = Object.freeze([
     Object.freeze({
       id: 'air-and-combustion',
-      grades: Object.freeze([]),
-      gradeLabel: '探索天地',
-      category: 'explore',
+      grades: Object.freeze(['5']),
+      gradeLabel: '五年級',
       subject: 'science',
       icon: 'fas fa-fire',
       title: '空氣與燃燒',
