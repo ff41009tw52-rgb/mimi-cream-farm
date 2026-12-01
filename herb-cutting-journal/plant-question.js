@@ -1,4 +1,4 @@
-import {topics, sources} from './plant-knowledge.js?v=20261201';
+import {topics, sources} from './plant-knowledge.js?v=20261201-species';
 
 const variations = [
   [/阡插|芊插|仟插|插枝|枝條繁殖/g,'扦插'],
