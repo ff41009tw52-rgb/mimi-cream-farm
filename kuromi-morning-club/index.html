@@ -342,6 +342,7 @@
   (() => {
     'use strict';
 
+    const API_URL = 'https://kuromi-morning-club.ff41009tw52.chatgpt.site/api/club';
     const TZ = 'Asia/Taipei';
     const REWARD_COST = 20;
     const DAY_MS = 86400000;
@@ -413,11 +414,27 @@
     }
 
     function accept(data) {
-      if (!data.state || data.revision < revision) return;
-      state = data.state;
-      revision = data.revision;
-      mayImport = data.canImport;
-      clockOffset = Date.parse(data.serverTime) - Date.now();
+      if (!data?.state || !Number.isSafeInteger(data.revision)) return false;
+      const serverTime = Date.parse(data.serverTime);
+      if (!Number.isFinite(serverTime)) return false;
+      if (data.revision >= revision) {
+        state = data.state;
+        revision = data.revision;
+        mayImport = data.canImport;
+        clockOffset = serverTime - Date.now();
+      }
+      return true;
+    }
+
+    async function requestClub(options, timeout) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(API_URL, { credentials: 'omit', ...options, signal: controller.signal });
+        return { response, data: await response.json() };
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function refresh() {
@@ -425,12 +442,22 @@
       reading = true;
       $('refreshCloud').disabled = true;
       try {
-        const response = await fetch('https://kuromi-morning-club.ff41009tw52.chatgpt.site/api/club', { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(12000) });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error);
-        accept(data);
-        connected = true;
-      } catch {
+        // Retry reads once after a connection error. Writes are never replayed here.
+        for (const timeout of [8000, 12000]) {
+          try {
+            const { response, data } = await requestClub({ cache: 'no-store' }, timeout);
+            if (response.ok && accept(data)) {
+              connected = true;
+              return;
+            }
+            if (!response.ok && response.status < 500 && response.status !== 408) break;
+          } catch {
+            // A canceled request or incomplete response can succeed on the next attempt.
+          }
+          if (timeout === 12000 || document.hidden || navigator.onLine === false) break;
+          await new Promise(resolve => setTimeout(resolve, 500));
+          if (writing) return;
+        }
         connected = false;
       } finally {
         reading = false;
@@ -444,18 +471,18 @@
       writing = true;
       paint();
       try {
-        const response = await fetch('https://kuromi-morning-club.ff41009tw52.chatgpt.site/api/club', { credentials: 'omit',
+        const { response, data: updated } = await requestClub({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data, action, revision }),
-          signal: AbortSignal.timeout(15000)
-        });
-        const updated = await response.json();
-        accept(updated);
+          body: JSON.stringify({ ...data, action, revision })
+        }, 15000);
         if (!response.ok) {
-          toast(updated.error || '寫入失敗，請重新整理後再試。');
+          accept(updated);
+          toast(updated?.error || '寫入失敗，請重新整理後再試。');
           return null;
         }
+        if (!accept(updated)) throw new Error('Invalid club response');
+        connected = true;
         return updated;
       } catch {
         connected = false;
@@ -787,6 +814,8 @@
 
     $('refreshCloud').addEventListener('click', refresh);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    window.addEventListener('online', refresh);
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
     motion.addEventListener('change', renderStickers);
     setInterval(tick, 1000);
     setInterval(() => { if (!document.hidden) refresh(); }, 15000);
