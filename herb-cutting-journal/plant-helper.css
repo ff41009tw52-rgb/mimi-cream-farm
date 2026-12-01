@@ -116,3 +116,13 @@ textarea::placeholder {color:var(--muted)}
   .brand {font-size:.9rem}
   .brand img {width:33px;height:33px}
 }
+
+.in-plant-dock {overscroll-behavior-y:contain}
+.in-plant-dock .top-bar,.in-plant-dock .intro,.in-plant-dock .skip {display:none}
+.in-plant-dock .wrap {width:auto;margin:0}
+.in-plant-dock .layout {display:flex;flex-direction:column;align-items:stretch;padding:.65rem;gap:.55rem}
+.in-plant-dock .panel {padding:.72rem;border-radius:12px}
+.in-plant-dock .panel h2 {font-size:1rem;margin-bottom:.4rem}
+.in-plant-dock .sample-list {display:flex;flex-wrap:wrap;gap:.28rem}
+.in-plant-dock .sample-list button {font-size:.875rem;min-height:40px;padding:.3rem .48rem}
+.in-plant-dock textarea {min-height:70px;padding:.55rem .6rem}

@@ -1,5 +1,9 @@
 import {answerQuestion} from './plant-question.js?v=20261201-species';
 
+if (window.parent!==window && new URLSearchParams(location.search).get('dock')==='1') {
+  document.documentElement.classList.add('in-plant-dock');
+}
+
 const form=document.querySelector('#plant-form');
 const field=document.querySelector('#question');
 const results=document.querySelector('#answers');
