@@ -23,3 +23,4 @@
 ## 專案發布
 
 - 完成並驗證本網站的更新後，直接同步到 GitHub，並確認 GitHub Pages 已發布可用的版本。
+- 「香草扦插觀察日記」透過 GitHub Pages 發布，後端沿用既有的 Google Apps Script，日記資料與照片存於教師的私人 Google Drive。日記的新版後端不使用 ChatGPT Sites。
