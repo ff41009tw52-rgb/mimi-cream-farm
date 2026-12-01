@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7ee">
+  <meta name="description" content="和橘咪咪、白奶油一起解答澆水、扦插和種植問題。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>植物小幫手｜香草扦插觀察日記</title>
+  <link rel="stylesheet" href="./plant-helper.css?v=20261201">
+  <script type="module" src="./plant-helper.js?v=20261201"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到內容</a>
+  <header class="top-bar">
+    <div class="wrap top">
+      <a class="brand" href="./"><img src="./mint-icon.webp" alt="" width="42" height="42">香草扦插觀察日記</a>
+      <a class="button secondary" href="./">回觀察日記</a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="intro">
+      <div><h1>植物小幫手</h1><p>想問澆水、扦插，還是種植物時遇到的問題？</p></div>
+      <div class="guides" aria-label="植物導覽員">
+        <figure><img src="../ai-assistant/assets/mimi-avatar.jpg" alt="" width="58" height="58"><figcaption>橘咪咪</figcaption></figure>
+        <figure><img src="../ai-assistant/assets/cream-avatar.jpg" alt="" width="58" height="58"><figcaption>白奶油</figcaption></figure>
+      </div>
+    </div>
+    <div class="layout">
+      <aside class="panel samples" aria-labelledby="sample-heading">
+        <h2 id="sample-heading">試問這幾題</h2>
+        <div class="sample-list">
+          <button type="button" data-question>薄荷每天都要澆水嗎？</button>
+          <button type="button" data-question>扦插要把葉子剪掉嗎？</button>
+          <button type="button" data-question>水插長根後怎麼換盆？</button>
+          <button type="button" data-question>為什麼葉子變黃了？</button>
+          <button type="button" data-question>播種前要準備什麼？</button>
+        </div>
+      </aside>
+      <section class="panel ask" aria-labelledby="ask-heading">
+        <h2 id="ask-heading">你想問什麼？</h2>
+        <form id="plant-form">
+          <label for="question" class="sr-only">你的植物問題</label>
+          <textarea id="question" name="question" maxlength="180" rows="3" required placeholder="例如：插在水裡的薄荷要多久換一次水？"></textarea>
+          <div class="form-actions">
+            <button class="button primary" type="submit">問問看</button>
+            <button class="button secondary" type="button" id="clear" hidden>清除問答</button>
+          </div>
+        </form>
+        <noscript><p>開啟 JavaScript 就能使用植物問答。</p></noscript>
+        <p class="sr-only" id="status" role="status"></p>
+        <div id="answers" aria-label="問答紀錄"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

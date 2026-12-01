@@ -3,6 +3,20 @@
 
   const homepageFeatures = Object.freeze([
     Object.freeze({
+      id: 'plant-helper',
+      grades: Object.freeze([]),
+      gradeLabel: '探索天地',
+      category: 'explore',
+      subject: 'science',
+      icon: 'fas fa-seedling',
+      title: '植物小幫手',
+      description: '和橘咪咪、白奶油一起問澆水、扦插和種植。',
+      url: 'herb-cutting-journal/plant-helper.html',
+      actionLabel: '問植物小幫手',
+      actionIcon: 'fas fa-comment',
+      publishedAt: '2026-12-01T00:00:00+08:00'
+    }),
+    Object.freeze({
       id: 'herb-cutting-journal',
       grades: Object.freeze([]),
       gradeLabel: '探索天地',
