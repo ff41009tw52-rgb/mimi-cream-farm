@@ -3,6 +3,20 @@
 
   const homepageFeatures = Object.freeze([
     Object.freeze({
+      id: 'air-and-combustion',
+      grades: Object.freeze([]),
+      gradeLabel: '探索天地',
+      category: 'explore',
+      subject: 'science',
+      icon: 'fas fa-fire',
+      title: '空氣與燃燒',
+      description: '搧風觀察炭火，再用三種大小的廣口瓶比較蠟燭熄滅的時間。',
+      url: 'air-and-combustion.html',
+      actionLabel: '開始實驗',
+      actionIcon: 'fas fa-flask',
+      publishedAt: '2026-12-01T16:00:00+08:00'
+    }),
+    Object.freeze({
       id: 'plant-helper',
       grades: Object.freeze([]),
       gradeLabel: '探索天地',

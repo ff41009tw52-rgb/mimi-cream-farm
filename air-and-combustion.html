@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>空氣與燃燒：互動科學實驗遊戲</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂遊戲字體與視覺風格 */
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fefce8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* 遊戲 3D 立體按鈕效果 */
+        .game-btn {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18), 0 8px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            top: 0;
+        }
+        .game-btn:hover:not(:disabled) {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+        .game-btn:active:not(:disabled) {
+            top: 4px;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .game-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1);
+            top: 3px;
+        }
+
+        /* 畫布容器與圓角 */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.08), 0 10px 25px -5px rgba(14, 116, 144, 0.15);
+            background: #1e293b;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none; /* 允許在畫布上順暢拖曳廣口瓶與搧風 */
+        }
+
+        /* 可愛機器人浮動動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.6s ease-in-out infinite;
+        }
+
+        /* 扇子搖動動畫 */
+        @keyframes fanWave {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-28deg); }
+        }
+        .fan-waving {
+            animation: fanWave 0.22s ease-in-out;
+        }
+
+        /* 徽章彈出動畫 */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-8">
+
+    <!-- 頂部導覽列與進度條 -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- 標題區 -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex flex-col items-center justify-center shadow-md shrink-0">
+                    <span class="text-[10px] leading-none font-bold opacity-90">活動</span>
+                    <span class="text-lg leading-none font-black">1</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-slate-800 tracking-tight leading-tight">
+                        空氣與燃燒有什麼關係？
+                    </h1>
+                    <p class="text-xs font-semibold text-teal-600">1-1 燃燒需要空氣・互動科學實驗室</p>
+                </div>
+            </div>
+
+            <!-- 關卡切換頁籤 + 音效開關 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200" aria-label="關卡切換">
+                    <button id="tab-stage1" onclick="switchStage(1)" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1 bg-white text-teal-700 shadow-sm">
+                        <span>🍖</span><span class="hidden sm:inline">1. 烤肉觀察</span><span class="sm:hidden">烤肉</span>
+                        <span id="check-1" class="hidden text-emerald-500">✓</span>
+                    </button>
+                    <button id="tab-stage2" onclick="switchStage(2)" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900">
+                        <span>🕯️</span><span class="hidden sm:inline">2. 蠟燭實驗</span><span class="sm:hidden">實驗</span>
+                        <span id="check-2" class="hidden text-emerald-500">✓</span>
+                    </button>
+                    <button id="tab-stage3" onclick="switchStage(3)" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900">
+                        <span>🎓</span><span class="hidden sm:inline">3. 結論挑戰</span><span class="sm:hidden">測驗</span>
+                        <span id="check-3" class="hidden text-emerald-500">✓</span>
+                    </button>
+                </nav>
+
+                <button id="btn-sound" onclick="toggleSound()" title="開關音效" class="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center transition-colors shrink-0">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要遊戲內容容器 -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 mt-4 space-y-4">
+
+        <!-- 可愛科學小機器人提示列 (對應課本右下角的小藍機器人) -->
+        <div class="bg-white/90 border-2 border-sky-200 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center gap-3 sm:gap-4">
+            <!-- 內嵌 SVG 小機器人 -->
+            <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 animate-float flex items-center justify-center">
+                <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-md">
+                    <rect x="12" y="14" width="40" height="32" rx="14" fill="#3b82f6"/>
+                    <rect x="17" y="20" width="30" height="18" rx="8" fill="#1e293b"/>
+                    <!-- 眼睛 -->
+                    <circle cx="26" cy="29" r="3.2" fill="#38bdf8"/>
+                    <circle cx="38" cy="29" r="3.2" fill="#38bdf8"/>
+                    <!-- 嘴巴 -->
+                    <path d="M29 33 Q32 36 35 33" stroke="#38bdf8" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <!-- 身體 -->
+                    <rect x="20" y="46" width="24" height="12" rx="6" fill="#2563eb"/>
+                    <!-- 天線 -->
+                    <line x1="32" y1="14" x2="32" y2="7" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="32" cy="6" r="3" fill="#38bdf8"/>
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                    <span id="mascot-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">科學小助教</span>
+                    <span id="stage-subtitle" class="text-xs font-bold text-slate-400">察覺現象：空氣對物質燃燒的影響</span>
+                </div>
+                <p id="mascot-text" class="text-sm sm:text-base font-bold text-slate-700 leading-snug">
+                    對著烤肉架的孔洞搧風，看看炭火怎麼變化。試著讓火力維持在綠色區間，把肉烤熟。
+                </p>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 關卡一：烤肉觀察 (察覺現象)                             -->
+        <!-- ======================================================= -->
+        <section id="stage-1" class="space-y-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-emerald-100">
+                <!-- 上方狀態儀表 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                    <!-- 火力計 -->
+                    <div class="sm:col-span-2 bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                        <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                            <span class="text-slate-700">🔥 炭火火力狀態</span>
+                            <span id="bbq-fire-status" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">小火（需要搧風）</span>
+                        </div>
+                        <div class="relative h-6 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                            <!-- 黃金烤肉區標記 (45% ~ 78%) -->
+                            <div class="absolute top-0 bottom-0 left-[45%] w-[33%] bg-emerald-200/80 border-x-2 border-emerald-500 z-10 flex items-center justify-center">
+                                <span class="text-[10px] font-black text-emerald-900">黃金烤肉區</span>
+                            </div>
+                            <!-- 危險燒焦區 (78% ~ 100%) -->
+                            <div class="absolute top-0 bottom-0 left-[78%] right-0 bg-red-200/70 z-10 flex items-center justify-center">
+                                <span class="text-[10px] font-black text-red-800">太旺!</span>
+                            </div>
+                            <!-- 火力進度條 -->
+                            <div id="bbq-heat-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-600 transition-all duration-100 rounded-full" style="width: 25%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- 烤肉完成進度 -->
+                    <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200 flex flex-col justify-center">
+                        <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-amber-900 mb-1">
+                            <span>🍖 烤肉熟度</span>
+                            <span id="bbq-progress-text" class="font-black text-amber-700">0%</span>
+                        </div>
+                        <div class="h-4 bg-amber-200/70 rounded-full overflow-hidden">
+                            <div id="bbq-cook-bar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-150 rounded-full" style="width: 0%;"></div>
+                        </div>
+                        <div class="text-[11px] text-amber-700/80 mt-1 font-medium text-right" id="bbq-hint-mini">保持在綠色區間烤熟！</div>
+                    </div>
+                </div>
+
+                <!-- 烤肉互動畫布 -->
+                <div class="canvas-wrapper h-[280px] sm:h-[340px]">
+                    <canvas id="bbqCanvas"></canvas>
+                    <!-- 畫面內浮動提示 -->
+                    <div id="bbq-overlay-badge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-extrabold text-sm shadow-lg z-20 transition-all"></div>
+                </div>
+
+                <!-- 畫布下方互動按鈕區 -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-fan" onclick="fanBBQ()" class="game-btn px-7 py-3.5 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-500 text-white font-black text-base sm:text-lg flex items-center gap-2.5 border-b-2 border-orange-600">
+                        <span id="fan-icon" class="text-2xl inline-block">🪭</span>
+                        <span>用力搧風！(加快空氣流通)</span>
+                    </button>
+
+                    <button onclick="resetBBQ()" class="game-btn px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base border border-slate-300">
+                        🔄 重新烤肉
+                    </button>
+
+                    <button id="btn-goto-stage2" onclick="switchStage(2)" class="hidden game-btn px-6 py-3.5 rounded-2xl bg-gradient-to-b from-teal-500 to-teal-600 text-white font-black text-sm sm:text-base animate-bounce">
+                        前往核心實驗：蠟燭與廣口瓶 ➡️
+                    </button>
+                </div>
+
+                <!-- 課本知識小卡 -->
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-start gap-2.5">
+                        <span class="text-xl">👦</span>
+                        <p class="text-slate-700 font-medium">「我發現<strong class="text-orange-600">搧風</strong>可以加快空氣流通，提供充足空氣，讓木炭燃燒更旺盛，肉快點熟！」</p>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-start gap-2.5">
+                        <span class="text-xl">👧</span>
+                        <p class="text-slate-700 font-medium">「當火太大時，我<strong class="text-sky-600">停止搧風</strong>，空氣流通變慢，火就會慢慢變小喔！」</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 關卡二：蠟燭與廣口瓶實驗 (核心實驗室)                   -->
+        <!-- ======================================================= -->
+        <section id="stage-2" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-teal-100">
+                <!-- 實驗頂部控制與設定列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-700">🧪 選擇廣口瓶大小：</span>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button onclick="selectJarSize('small')" id="jar-small" class="px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600">小瓶</button>
+                            <button onclick="selectJarSize('medium')" id="jar-medium" class="px-3 py-1 rounded-lg text-xs font-bold transition-all bg-teal-600 text-white shadow-sm">標準廣口瓶</button>
+                            <button onclick="selectJarSize('large')" id="jar-large" class="px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600">大瓶</button>
+                        </div>
+                    </div>
+
+                    <!-- 微觀空氣透視鏡開關 -->
+                    <label class="flex items-center gap-2 cursor-pointer bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-xl border border-sky-200 transition-colors">
+                        <input type="checkbox" id="toggle-xray" checked onchange="toggleXray(this.checked)" class="w-4 h-4 accent-sky-600 rounded">
+                        <span class="text-xs sm:text-sm font-bold text-sky-800">🔬 空氣微觀透視 (看氧氣消耗)</span>
+                    </label>
+                </div>
+
+                <!-- 實驗數據即時看板 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-3">
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                        <div class="text-[11px] font-bold text-slate-500">⏱️ 蓋上後經過時間</div>
+                        <div id="lab-timer" class="text-lg sm:text-xl font-black text-teal-700 font-mono">0.0 秒</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                        <div class="text-[11px] font-bold text-slate-500">🫧 瓶內助燃空氣</div>
+                        <div class="flex items-center justify-center gap-1.5 mt-0.5">
+                            <div class="w-16 sm:w-20 h-3 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="lab-o2-bar" class="h-full bg-sky-500 transition-all duration-100" style="width: 100%;"></div>
+                            </div>
+                            <span id="lab-o2-text" class="text-xs font-black text-sky-700">100%</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                        <div class="text-[11px] font-bold text-slate-500">🕯️ A組 (蓋廣口瓶)</div>
+                        <div id="lab-status-a" class="text-xs sm:text-sm font-black text-slate-400 mt-0.5">尚未點燃</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                        <div class="text-[11px] font-bold text-slate-500">🕯️ B組 (無蓋對照)</div>
+                        <div id="lab-status-b" class="text-xs sm:text-sm font-black text-slate-400 mt-0.5">尚未點燃</div>
+                    </div>
+                </div>
+
+                <!-- 實驗互動畫布 -->
+                <div class="canvas-wrapper h-[320px] sm:h-[380px]">
+                    <canvas id="labCanvas"></canvas>
+                    <!-- 安全警告浮動條 -->
+                    <div id="lab-toast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 max-w-[92%] px-4 py-2 rounded-2xl bg-rose-600/95 text-white font-bold text-xs sm:text-sm shadow-xl border-2 border-rose-300 z-20 text-center">
+                    </div>
+                </div>
+
+                <!-- 實驗操作按鈕列 (畫布外下方) -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                    <button id="btn-light" onclick="lightCandles()" class="game-btn px-5 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-white font-black text-sm sm:text-base flex items-center gap-2">
+                        <span>🔥</span> 1. 點燃兩支蠟燭
+                    </button>
+
+                    <button id="btn-cover" onclick="autoCoverJar()" disabled class="game-btn px-5 py-3 rounded-2xl bg-gradient-to-b from-sky-500 to-blue-600 text-white font-black text-sm sm:text-base flex items-center gap-2">
+                        <span>🫙</span> 2. 正上方蓋住 A 蠟燭
+                    </button>
+
+                    <button id="btn-lift" onclick="autoLiftJar()" disabled class="game-btn px-5 py-3 rounded-2xl bg-gradient-to-b from-teal-500 to-emerald-600 text-white font-black text-sm sm:text-base flex items-center gap-2">
+                        <span>⬆️</span> 從瓶底拿起廣口瓶
+                    </button>
+
+                    <button onclick="resetLab()" class="game-btn px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-300">
+                        🔄 重置實驗
+                    </button>
+                </div>
+
+                <p class="text-center text-xs text-slate-500 mt-2.5 font-medium">
+                    💡 小技巧：除了按按鈕，你也可以直接用<strong>滑鼠或手指拖曳廣口瓶</strong>！記得要<strong>從正上方垂直往下蓋</strong>，才不會撞倒蠟燭喔！
+                </p>
+
+                <!-- 下方：課本安全注意事項 + 實驗紀錄表 -->
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 課本「注意」紅框 -->
+                    <div class="bg-rose-50/80 border-2 border-rose-200 rounded-2xl p-3.5">
+                        <div class="inline-flex items-center gap-1.5 bg-rose-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full mb-2">
+                            <span>!</span> 注意（安全操作規範）
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm font-medium text-rose-950">
+                            <li>蠟燭須固定好在玻璃片上，避免傾倒。</li>
+                            <li>廣口瓶放下時，要<strong class="text-rose-600 underline decoration-2">從正上方往下蓋</strong>，拿起時要<strong class="text-rose-600 underline decoration-2">從瓶底拿起</strong>，避免撞到蠟燭使其傾倒。</li>
+                        </ol>
+                    </div>
+
+                    <!-- 實驗觀察紀錄表 -->
+                    <div class="bg-teal-50/70 border-2 border-teal-200 rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-black text-teal-800">📝 我的實驗紀錄表</span>
+                            <button id="btn-goto-stage3" onclick="switchStage(3)" class="hidden text-xs font-black bg-teal-600 hover:bg-teal-700 text-white px-3 py-1 rounded-full shadow-sm animate-pulse">
+                                去挑戰結論測驗 ➡️
+                            </button>
+                        </div>
+                        <div id="lab-log-list" class="space-y-1.5 max-h-28 overflow-y-auto text-xs text-slate-700">
+                            <div class="text-slate-400 italic">尚未完成任何一次實驗紀錄，快點燃蠟燭並蓋上廣口瓶觀察吧！</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 關卡三：結論與互動測驗 (討論與結論)                     -->
+        <!-- ======================================================= -->
+        <section id="stage-3" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-indigo-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg sm:text-xl font-black text-indigo-900 flex items-center gap-2">
+                        <span>🎓</span> 科學小博士：實驗分析與結論
+                    </h2>
+                    <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs sm:text-sm">
+                        得分：0 / 3
+                    </span>
+                </div>
+
+                <!-- 題目容器 -->
+                <div id="quiz-container" class="space-y-4">
+                    <!-- 由 JavaScript 動態產生 -->
+                </div>
+
+                <!-- 全部答對後的課本總結論與徽章 -->
+                <div id="victory-card" class="hidden mt-6 bg-gradient-to-br from-teal-50 via-sky-50 to-amber-50 border-2 border-teal-300 rounded-3xl p-5 sm:p-6 text-center animate-pop">
+                    <div class="text-5xl sm:text-6xl mb-2">🏆</div>
+                    <h3 class="text-xl sm:text-2xl font-black text-teal-800 mb-2">結論測驗完成</h3>
+                    <div class="max-w-xl mx-auto bg-white/90 rounded-2xl p-4 border border-teal-200 shadow-sm text-left sm:text-center mb-4">
+                        <span class="inline-block text-xs font-black bg-teal-600 text-white px-2.5 py-0.5 rounded-full mb-1.5">課本核心結論</span>
+                        <p class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                            當空氣不流通、沒有充足空氣時，物質無法持續燃燒，
+                            <span class="text-rose-600 font-black underline decoration-wavy decoration-rose-400">物質燃燒需要空氣</span>。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="switchStage(2)" class="game-btn px-5 py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">
+                            🔬 再回實驗室試試不同大小的瓶子
+                        </button>
+                        <button onclick="restartAll()" class="game-btn px-5 py-2.5 rounded-xl bg-amber-400 text-amber-950 font-bold text-sm">
+                            🔄 重新玩一次全部關卡
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================================
+           1. 音效合成器 (Web Audio API - 無須外部音檔，確保完全離線與穩定播放)
+           ========================================================================= */
+        const SoundFX = {
+            ctx: null,
+            enabled: true,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            // 搧風呼呼聲
+            playWhoosh() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const bufferSize = this.ctx.sampleRate * 0.18;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+                    }
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(300, this.ctx.currentTime);
+                    filter.frequency.exponentialRampToValueAtTime(900, this.ctx.currentTime + 0.15);
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.18);
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start();
+                } catch (e) {}
+            },
+            // 點火聲
+            playIgnite() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(680, this.ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.15);
+                } catch (e) {}
+            },
+            // 玻璃瓶輕碰聲
+            playGlassClink() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1180, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(920, this.ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.16);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.16);
+                } catch (e) {}
+            },
+            // 蠟燭熄滅嘶聲
+            playExtinguish() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const bufferSize = this.ctx.sampleRate * 0.35;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+                    }
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'highpass';
+                    filter.frequency.value = 1800;
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start();
+                } catch (e) {}
+            },
+            // 警告音效
+            playWarning() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+                    osc.frequency.setValueAtTime(160, this.ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.22);
+                } catch (e) {}
+            },
+            // 成功/答對和弦
+            playSuccess() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        const t = this.ctx.currentTime + idx * 0.08;
+                        gain.gain.setValueAtTime(0.12, t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.28);
+                    });
+                } catch (e) {}
+            }
+        };
+
+        function toggleSound() {
+            SoundFX.enabled = !SoundFX.enabled;
+            document.getElementById('sound-icon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+        }
+
+        /* =========================================================================
+           2. 全域狀態與關卡切換管理
+           ========================================================================= */
+        let currentStage = 1;
+        const completedStages = { 1: false, 2: false, 3: false };
+
+        function setMascotMessage(text, subtitle = null) {
+            document.getElementById('mascot-text').textContent = text;
+            if (subtitle) {
+                document.getElementById('stage-subtitle').textContent = subtitle;
+            }
+        }
+
+        function markStageComplete(stageNum) {
+            completedStages[stageNum] = true;
+            const checkEl = document.getElementById(`check-${stageNum}`);
+            if (checkEl) checkEl.classList.remove('hidden');
+        }
+
+        function switchStage(stageNum) {
+            currentStage = stageNum;
+            [1, 2, 3].forEach(num => {
+                const sec = document.getElementById(`stage-${num}`);
+                const tab = document.getElementById(`tab-stage${num}`);
+                if (num === stageNum) {
+                    sec.classList.remove('hidden');
+                    tab.classList.add('bg-white', 'text-teal-700', 'shadow-sm');
+                    tab.classList.remove('text-slate-600');
+                } else {
+                    sec.classList.add('hidden');
+                    tab.classList.remove('bg-white', 'text-teal-700', 'shadow-sm');
+                    tab.classList.add('text-slate-600');
+                }
+            });
+
+            if (stageNum === 1) {
+                setMascotMessage(
+                    '烤肉時，對著烤肉架的孔洞搧風，木炭會燃燒更旺盛！保持火力在「黃金烤肉區」，火太大時要停止搧風喔！',
+                    '察覺現象：空氣對物質燃燒的影響'
+                );
+                resizeBBQCanvas();
+            } else if (stageNum === 2) {
+                setMascotMessage(
+                    '步驟 1：先點燃兩支蠟燭。步驟 2：將廣口瓶從「正上方」往下完全蓋住 A 蠟燭，觀察兩支蠟燭有什麼不同！',
+                    '核心實驗：燃燒需要空氣嗎？'
+                );
+                resizeLabCanvas();
+            } else if (stageNum === 3) {
+                setMascotMessage(
+                    '太棒了！結合剛剛烤肉與蠟燭實驗的觀察結果，一起來回答這 3 個科學問題並歸納結論吧！',
+                    '討論與結論：驗證假設'
+                );
+                renderQuiz();
+            }
+        }
+
+        /* =========================================================================
+           3. 關卡一：烤肉搧風遊戲 (Canvas 物理粒子與火力模擬)
+           ========================================================================= */
+        const bbqCanvas = document.getElementById('bbqCanvas');
+        const bbqCtx = bbqCanvas.getContext('2d');
+
+        const bbqState = {
+            width: 600,
+            height: 300,
+            heat: 25,           // 0 ~ 100
+            cookProgress: 0,    // 0 ~ 100
+            done: false,
+            fanAnim: 0,
+            windParticles: [],
+            flameParticles: [],
+            smokeParticles: [],
+            lastTime: 0
+        };
+
+        function resizeBBQCanvas() {
+            const rect = bbqCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            bbqState.width = rect.width;
+            bbqState.height = rect.height;
+            bbqCanvas.width = rect.width * dpr;
+            bbqCanvas.height = rect.height * dpr;
+            bbqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function fanBBQ() {
+            if (bbqState.done) return;
+            SoundFX.playWhoosh();
+            bbqState.heat = Math.min(100, bbqState.heat + 12);
+            bbqState.fanAnim = 1.0;
+
+            // 按鈕扇子動畫
+            const icon = document.getElementById('fan-icon');
+            icon.classList.remove('fan-waving');
+            void icon.offsetWidth;
+            icon.classList.add('fan-waving');
+
+            // 產生吹向烤肉架孔洞的空氣粒子
+            const w = bbqState.width;
+            const h = bbqState.height;
+            for (let i = 0; i < 10; i++) {
+                bbqState.windParticles.push({
+                    x: w * 0.85 + Math.random() * 30,
+                    y: h * 0.56 + (Math.random() - 0.5) * 45,
+                    vx: -(4.5 + Math.random() * 3.5),
+                    vy: (Math.random() - 0.5) * 0.6,
+                    life: 1.0,
+                    size: 14 + Math.random() * 14
+                });
+            }
+        }
+
+        function resetBBQ() {
+            bbqState.heat = 25;
+            bbqState.cookProgress = 0;
+            bbqState.done = false;
+            bbqState.windParticles = [];
+            bbqState.smokeParticles = [];
+            document.getElementById('btn-goto-stage2').classList.add('hidden');
+            document.getElementById('bbq-overlay-badge').classList.add('hidden');
+            setMascotMessage('再試一次！點「用力搧風」提供充足空氣，讓炭火維持在綠色的黃金烤肉區！');
+        }
+
+        function updateBBQ(dt) {
+            if (currentStage !== 1) return;
+
+            // 停止搧風時，火力自然下降
+            if (!bbqState.done) {
+                bbqState.heat = Math.max(12, bbqState.heat - dt * 11.5);
+            }
+
+            // 計算烤肉熟度與狀態提示
+            const statusEl = document.getElementById('bbq-fire-status');
+            const badgeEl = document.getElementById('bbq-overlay-badge');
+
+            if (!bbqState.done) {
+                if (bbqState.heat >= 45 && bbqState.heat <= 78) {
+                    // 黃金烤肉區
+                    bbqState.cookProgress = Math.min(100, bbqState.cookProgress + dt * 22);
+                    statusEl.textContent = '✨ 黃金中火（空氣流通剛剛好！）';
+                    statusEl.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                    badgeEl.classList.add('hidden');
+                } else if (bbqState.heat > 78) {
+                    // 火太大
+                    bbqState.cookProgress = Math.max(0, bbqState.cookProgress - dt * 8);
+                    statusEl.textContent = '🔥 火太大啦！快停止搧風！';
+                    statusEl.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 animate-pulse';
+                    badgeEl.textContent = '⚠️ 火太旺快烤焦了！請停止搧風！';
+                    badgeEl.className = 'absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-extrabold text-xs sm:text-sm shadow-lg z-20 bg-rose-600 text-white';
+                } else {
+                    // 火太小
+                    bbqState.cookProgress = Math.min(100, bbqState.cookProgress + dt * 2.5);
+                    statusEl.textContent = '💨 火太小（請多搧風增加空氣）';
+                    statusEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                    badgeEl.classList.add('hidden');
+                }
+
+                // 檢查是否烤熟完成
+                if (bbqState.cookProgress >= 100) {
+                    bbqState.done = true;
+                    SoundFX.playSuccess();
+                    markStageComplete(1);
+                    document.getElementById('btn-goto-stage2').classList.remove('hidden');
+                    badgeEl.textContent = '🎉 烤肉大成功！香噴噴剛剛好！';
+                    badgeEl.className = 'absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-extrabold text-sm shadow-lg z-20 bg-emerald-600 text-white';
+                    setMascotMessage('太棒了！你發現了嗎？搧風能提供充足空氣讓火變旺，停止搧風火就變小。快去「2. 蠟燭實驗」驗證假設吧！');
+                }
+            }
+
+            // 更新 UI 進度條
+            document.getElementById('bbq-heat-bar').style.width = `${bbqState.heat}%`;
+            document.getElementById('bbq-cook-bar').style.width = `${bbqState.cookProgress}%`;
+            document.getElementById('bbq-progress-text').textContent = `${Math.round(bbqState.cookProgress)}%`;
+
+            // 扇子動畫衰減
+            if (bbqState.fanAnim > 0) bbqState.fanAnim = Math.max(0, bbqState.fanAnim - dt * 3.5);
+
+            // 更新風粒子
+            for (let i = bbqState.windParticles.length - 1; i >= 0; i--) {
+                const p = bbqState.windParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 1.4;
+                if (p.life <= 0 || p.x < bbqState.width * 0.35) {
+                    bbqState.windParticles.splice(i, 1);
+                }
+            }
+
+            // 產生炭火火焰粒子
+            const flameSpawnCount = Math.floor(bbqState.heat / 18) + 1;
+            const grillLeft = bbqState.width * 0.25;
+            const grillWidth = bbqState.width * 0.45;
+            const grillTop = bbqState.height * 0.50;
+
+            for (let i = 0; i < flameSpawnCount; i++) {
+                if (Math.random() < 0.7) {
+                    bbqState.flameParticles.push({
+                        x: grillLeft + 20 + Math.random() * (grillWidth - 40),
+                        y: grillTop + 12,
+                        vx: (Math.random() - 0.5) * 0.8,
+                        vy: -(1.0 + (bbqState.heat / 100) * 3.2 + Math.random()),
+                        size: 5 + (bbqState.heat / 100) * 14,
+                        life: 1.0,
+                        hue: 15 + Math.random() * 35
+                    });
+                }
+            }
+
+            for (let i = bbqState.flameParticles.length - 1; i >= 0; i--) {
+                const p = bbqState.flameParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                p.size *= 0.96;
+                if (p.life <= 0) bbqState.flameParticles.splice(i, 1);
+            }
+
+            // 火太大時產生黑煙
+            if (bbqState.heat > 78 && Math.random() < 0.35) {
+                bbqState.smokeParticles.push({
+                    x: grillLeft + 30 + Math.random() * (grillWidth - 60),
+                    y: grillTop - 15,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    vy: -1.5 - Math.random(),
+                    size: 10 + Math.random() * 10,
+                    life: 1.0
+                });
+            }
+            for (let i = bbqState.smokeParticles.length - 1; i >= 0; i--) {
+                const p = bbqState.smokeParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.size += 0.25;
+                p.life -= dt * 0.9;
+                if (p.life <= 0) bbqState.smokeParticles.splice(i, 1);
+            }
+        }
+
+        function drawBBQ() {
+            if (currentStage !== 1) return;
+            const ctx = bbqCtx;
+            const w = bbqState.width;
+            const h = bbqState.height;
+
+            // 1. 戶外露營天空與草地背景 (還原課本插畫氛圍)
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+            skyGrad.addColorStop(0, '#bae6fd');
+            skyGrad.addColorStop(1, '#e0f2fe');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // 遠方山丘與草地
+            ctx.fillStyle = '#a3e635';
+            ctx.beginPath();
+            ctx.ellipse(w * 0.3, h * 0.85, w * 0.6, h * 0.35, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#84cc16';
+            ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+            // 遠方小帳篷裝飾
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.12, h * 0.72);
+            ctx.lineTo(w * 0.19, h * 0.52);
+            ctx.lineTo(w * 0.26, h * 0.72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#7c2d12';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.17, h * 0.72);
+            ctx.lineTo(w * 0.19, h * 0.60);
+            ctx.lineTo(w * 0.21, h * 0.72);
+            ctx.closePath();
+            ctx.fill();
+
+            // 2. 烤肉架
+            const gx = w * 0.24;
+            const gw = w * 0.46;
+            const gy = h * 0.50;
+            const gh = h * 0.20;
+
+            // 烤肉架四支腳
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(gx + 14, gy + gh); ctx.lineTo(gx + 6, h * 0.92);
+            ctx.moveTo(gx + gw - 14, gy + gh); ctx.lineTo(gx + gw - 6, h * 0.92);
+            ctx.stroke();
+
+            // 烤肉架金屬盒身
+            const metalGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+            metalGrad.addColorStop(0, '#94a3b8');
+            metalGrad.addColorStop(1, '#475569');
+            ctx.fillStyle = metalGrad;
+            ctx.beginPath();
+            ctx.roundRect(gx, gy, gw, gh, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 烤肉架側邊「空氣流通孔洞」(課本重點！)
+            const holeCount = 6;
+            for (let i = 0; i < holeCount; i++) {
+                const hx = gx + (gw / (holeCount + 1)) * (i + 1);
+                const hy = gy + gh * 0.55;
+                // 孔洞內部透出炭火紅光
+                const glowAlpha = Math.min(1, bbqState.heat / 90);
+                ctx.fillStyle = `rgba(255, ${Math.floor(140 - bbqState.heat)}, 20, ${0.3 + glowAlpha * 0.7})`;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // 標註孔洞文字
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⬆️ 空氣流通孔洞', gx + gw * 0.5, gy + gh - 5);
+
+            // 3. 炭火層與火焰
+            ctx.fillStyle = '#27272a';
+            ctx.fillRect(gx + 6, gy - 4, gw - 12, 10);
+
+            // 發紅木炭塊
+            const glowRatio = bbqState.heat / 100;
+            for (let i = 0; i < 8; i++) {
+                const cx = gx + 18 + (gw - 36) * (i / 7);
+                ctx.fillStyle = `rgb(${Math.floor(90 + glowRatio * 165)}, ${Math.floor(30 + glowRatio * 75)}, 20)`;
+                ctx.beginPath();
+                ctx.ellipse(cx, gy + 1, 13, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 繪製火焰粒子
+            bbqState.flameParticles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
+                grad.addColorStop(0, '#fef08a');
+                grad.addColorStop(0.5, `hsl(${p.hue}, 100%, 55%)`);
+                grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 4. 烤網與烤肉 (隨熟度變色！)
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(gx - 4, gy - 6);
+            ctx.lineTo(gx + gw + 4, gy - 6);
+            ctx.stroke();
+
+            // 繪製 3 塊美味肉排
+            const cookRatio = bbqState.cookProgress / 100;
+            // 從生肉粉紅 -> 熟肉焦香金棕
+            const r = Math.floor(235 - cookRatio * 95);
+            const g = Math.floor(130 - cookRatio * 55);
+            const b = Math.floor(130 - cookRatio * 90);
+            const meatColor = `rgb(${r}, ${g}, ${b})`;
+
+            for (let i = 0; i < 3; i++) {
+                const mx = gx + gw * (0.22 + i * 0.28);
+                const my = gy - 14;
+                ctx.fillStyle = meatColor;
+                ctx.beginPath();
+                ctx.ellipse(mx, my, 24, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                // 烤痕
+                if (cookRatio > 0.35) {
+                    ctx.strokeStyle = `rgba(69, 26, 3, ${cookRatio * 0.8})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(mx - 10, my - 5); ctx.lineTo(mx - 4, my + 5);
+                    ctx.moveTo(mx + 2, my - 6); ctx.lineTo(mx + 8, my + 5);
+                    ctx.stroke();
+                }
+            }
+
+            // 繪製黑煙
+            bbqState.smokeParticles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life * 0.55);
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 5. 右側互動大扇子
+            ctx.save();
+            const fanX = w * 0.84;
+            const fanY = h * 0.62;
+            ctx.translate(fanX, fanY);
+            ctx.rotate(-0.3 - bbqState.fanAnim * 0.55);
+            // 扇柄
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(0, 34);
+            ctx.stroke();
+            // 扇面
+            ctx.fillStyle = '#fbbf24';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, -18, 28, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#92400e';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('搧風', 0, -14);
+            ctx.restore();
+
+            // 繪製空氣氣流線
+            bbqState.windParticles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life * 0.85);
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p.x + p.size, p.y);
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        // 點擊烤肉畫布右側也可以搧風
+        bbqCanvas.addEventListener('pointerdown', () => {
+            if (currentStage === 1) fanBBQ();
+        });
+
+        /* =========================================================================
+           4. 關卡二：蠟燭與廣口瓶實驗室 (核心模擬、拖曳與安全偵測)
+           ========================================================================= */
+        const labCanvas = document.getElementById('labCanvas');
+        const labCtx = labCanvas.getContext('2d');
+        const WICK_HEIGHT = 8;
+
+        const JAR_SPECS = {
+            small:  { name: '小廣口瓶', width: 76,  height: 138, capacity: 4.5 },
+            medium: { name: '標準廣口瓶', width: 96,  height: 158, capacity: 7.5 },
+            large:  { name: '大廣口瓶', width: 122, height: 178, capacity: 11.5 }
+        };
+
+        const labState = {
+            width: 680,
+            height: 360,
+            jarSizeKey: 'medium',
+            xrayEnabled: true,
+            // 蠟燭狀態
+            candleA: { lit: false, flameScale: 0, wobble: 0, smoke: [] },
+            candleB: { lit: false, flameScale: 0, wobble: 0 },
+            // 廣口瓶位置與狀態 (相對於畫布座標)
+            jar: {
+                x: 160,
+                y: 65,
+                state: 'parked', // 'parked' | 'dragging' | 'lowering' | 'covered' | 'lifting'
+                targetX: 160,
+                targetY: 65,
+                fogAlpha: 0
+            },
+            oxygen: 100,        // 0 ~ 100 (%)
+            elapsedTime: 0,     // 蓋上後的秒數
+            recordedThisRun: false,
+            logs: [],
+            airParticles: [],
+            dragOffsetX: 0,
+            dragOffsetY: 0,
+            toastTimer: null
+        };
+
+        function getLabLayout() {
+            const w = labState.width;
+            const h = labState.height;
+            const tableY = h * 0.80;
+            const candleAX = w * 0.30;
+            const candleBX = w * 0.72;
+            const candleHeight = 84;
+            const wickY = tableY - 4 - candleHeight - WICK_HEIGHT;
+            const jarSpec = JAR_SPECS[labState.jarSizeKey];
+            const parkedX = w * 0.30;
+            const parkedY = Math.max(14, tableY - candleHeight - jarSpec.height - 26);
+            const coveredY = tableY - jarSpec.height - 4;
+            return { w, h, tableY, candleAX, candleBX, candleHeight, wickY, jarSpec, parkedX, parkedY, coveredY };
+        }
+
+        function resizeLabCanvas() {
+            const rect = labCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            labState.width = rect.width;
+            labState.height = rect.height;
+            labCanvas.width = rect.width * dpr;
+            labCanvas.height = rect.height * dpr;
+            labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 重新對齊廣口瓶位置
+            const L = getLabLayout();
+            if (labState.jar.state === 'parked') {
+                labState.jar.x = L.parkedX;
+                labState.jar.y = L.parkedY;
+            } else if (labState.jar.state === 'covered') {
+                labState.jar.x = L.candleAX;
+                labState.jar.y = L.coveredY;
+            }
+            initAirParticles();
+        }
+
+        function initAirParticles() {
+            labState.airParticles = [];
+            const L = getLabLayout();
+            // 產生分佈在 A 組與 B 組周圍的氧氣粒子
+            for (let i = 0; i < 42; i++) {
+                const isSideA = i < 22;
+                const centerX = isSideA ? L.candleAX : L.candleBX;
+                labState.airParticles.push({
+                    side: isSideA ? 'A' : 'B',
+                    x: centerX + (Math.random() - 0.5) * 110,
+                    y: L.tableY - 20 - Math.random() * 140,
+                    vx: (Math.random() - 0.5) * 0.9,
+                    vy: (Math.random() - 0.5) * 0.9,
+                    type: 'O2' // 'O2' (藍色助燃) | 'CO2' (暗灰已消耗)
+                });
+            }
+        }
+
+        function showLabToast(msg, isError = true) {
+            const el = document.getElementById('lab-toast');
+            el.textContent = msg;
+            el.className = `absolute top-3 left-1/2 -translate-x-1/2 max-w-[92%] px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm shadow-xl border-2 z-20 text-center ${
+                isError ? 'bg-rose-600/95 text-white border-rose-300' : 'bg-teal-600/95 text-white border-teal-300'
+            }`;
+            el.classList.remove('hidden');
+            if (labState.toastTimer) clearTimeout(labState.toastTimer);
+            labState.toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 3200);
+        }
+
+        function selectJarSize(sizeKey) {
+            if (labState.jar.state === 'covered' || labState.jar.state === 'lowering') {
+                showLabToast('請先「從瓶底拿起廣口瓶」，再更換不同大小的瓶子喔！', false);
+                return;
+            }
+            labState.jarSizeKey = sizeKey;
+            ['small', 'medium', 'large'].forEach(k => {
+                const btn = document.getElementById(`jar-${k}`);
+                if (k === sizeKey) {
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition-all bg-teal-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600';
+                }
+            });
+            const L = getLabLayout();
+            labState.jar.x = L.parkedX;
+            labState.jar.y = L.parkedY;
+            SoundFX.playGlassClink();
+            setMascotMessage(`已更換為「${JAR_SPECS[sizeKey].name}」！猜猜看，瓶子變大或變小，蠟燭燃燒的時間會有什麼變化？`);
+        }
+
+        function toggleXray(checked) {
+            labState.xrayEnabled = checked;
+        }
+
+        function lightCandles() {
+            if (labState.jar.state === 'covered') {
+                showLabToast('廣口瓶還蓋著喔！請先「從瓶底拿起廣口瓶」才能重新點燃蠟燭！', true);
+                return;
+            }
+            SoundFX.playIgnite();
+            labState.candleA.lit = true;
+            labState.candleA.flameScale = 1.0;
+            labState.candleA.smoke = [];
+            labState.candleB.lit = true;
+            labState.candleB.flameScale = 1.0;
+            labState.oxygen = 100;
+            labState.elapsedTime = 0;
+            labState.recordedThisRun = false;
+            labState.jar.fogAlpha = 0;
+            initAirParticles();
+            updateLabButtons();
+            setMascotMessage('兩支蠟燭都點燃了！現在按下「正上方蓋住 A 蠟燭」或直接把廣口瓶從正上方垂直往下拉蓋住它吧！');
+        }
+
+        function autoCoverJar() {
+            if (!labState.candleA.lit) {
+                showLabToast('請先點燃兩支蠟燭再蓋上廣口瓶喔！', true);
+                return;
+            }
+            const L = getLabLayout();
+            labState.jar.state = 'lowering';
+            labState.jar.targetX = L.candleAX;
+            labState.jar.targetY = L.coveredY;
+            updateLabButtons();
+        }
+
+        function autoLiftJar() {
+            const L = getLabLayout();
+            labState.jar.state = 'lifting';
+            labState.jar.targetX = L.parkedX;
+            labState.jar.targetY = L.parkedY;
+            SoundFX.playGlassClink();
+            updateLabButtons();
+        }
+
+        function resetLab() {
+            const L = getLabLayout();
+            labState.candleA = { lit: false, flameScale: 0, wobble: 0, smoke: [] };
+            labState.candleB = { lit: false, flameScale: 0, wobble: 0 };
+            labState.jar.state = 'parked';
+            labState.jar.x = L.parkedX;
+            labState.jar.y = L.parkedY;
+            labState.jar.fogAlpha = 0;
+            labState.oxygen = 100;
+            labState.elapsedTime = 0;
+            labState.recordedThisRun = false;
+            initAirParticles();
+            updateLabButtons();
+            setMascotMessage('實驗已重置！按下「1. 點燃兩支蠟燭」重新開始觀察吧！');
+        }
+
+        function updateLabButtons() {
+            const btnLight = document.getElementById('btn-light');
+            const btnCover = document.getElementById('btn-cover');
+            const btnLift = document.getElementById('btn-lift');
+
+            btnLight.disabled = (labState.jar.state === 'covered' || labState.jar.state === 'lowering');
+            btnCover.disabled = !(labState.candleA.lit && labState.jar.state === 'parked');
+            btnLift.disabled = !(labState.jar.state === 'covered');
+        }
+
+        function addLabLog(jarName, duration) {
+            labState.logs.unshift({
+                id: labState.logs.length + 1,
+                jarName,
+                duration: duration.toFixed(1)
+            });
+            const listEl = document.getElementById('lab-log-list');
+            listEl.innerHTML = labState.logs.map(item => `
+                <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-teal-100 shadow-sm">
+                    <span class="font-bold text-teal-900">#${item.id} ${item.jarName}</span>
+                    <span class="text-rose-600 font-extrabold">A 蠟燭約 ${item.duration} 秒後熄滅</span>
+                    <span class="text-emerald-600 font-bold hidden sm:inline">B 蠟燭持續燃燒</span>
+                </div>
+            `).join('');
+
+            // 至少完成一次完整實驗即解鎖關卡二打勾與前往測驗按鈕
+            markStageComplete(2);
+            document.getElementById('btn-goto-stage3').classList.remove('hidden');
+        }
+
+        // 實驗室滑鼠/觸控拖曳廣口瓶互動
+        function getCanvasPointerPos(e, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        labCanvas.addEventListener('pointerdown', (e) => {
+            if (currentStage !== 2) return;
+            const pos = getCanvasPointerPos(e, labCanvas);
+            const L = getLabLayout();
+            const jw = L.jarSpec.width;
+            const jh = L.jarSpec.height;
+
+            // 檢查是否點在廣口瓶範圍內
+            if (
+                pos.x >= labState.jar.x - jw / 2 - 10 &&
+                pos.x <= labState.jar.x + jw / 2 + 10 &&
+                pos.y >= labState.jar.y - 10 &&
+                pos.y <= labState.jar.y + jh + 10
+            ) {
+                if (labState.jar.state === 'parked' || labState.jar.state === 'covered') {
+                    labState.jar.state = 'dragging';
+                    labState.dragOffsetX = pos.x - labState.jar.x;
+                    labState.dragOffsetY = pos.y - labState.jar.y;
+                    labCanvas.setPointerCapture(e.pointerId);
+                }
+            }
+        });
+
+        labCanvas.addEventListener('pointermove', (e) => {
+            if (labState.jar.state !== 'dragging') return;
+            const pos = getCanvasPointerPos(e, labCanvas);
+            const L = getLabLayout();
+            const newX = Math.max(L.jarSpec.width / 2 + 10, Math.min(L.w - L.jarSpec.width / 2 - 10, pos.x - labState.dragOffsetX));
+            const newY = Math.max(8, Math.min(L.coveredY, pos.y - labState.dragOffsetY));
+
+            // 安全規則檢查：如果廣口瓶已經降到蠟燭高度，卻沒有對準正上方（偏移過大）會撞到蠟燭！
+            const jarBottom = newY + L.jarSpec.height;
+            const candleTop = L.tableY - L.candleHeight;
+            const distFromA = Math.abs(newX - L.candleAX);
+
+            if (jarBottom > candleTop + 8 && distFromA > 20 && distFromA < L.jarSpec.width * 0.65) {
+                // 觸發安全提醒！
+                labState.candleA.wobble = 1.0;
+                SoundFX.playWarning();
+                showLabToast('⚠️ 小心！廣口瓶要「從正上方往下蓋」，才不會撞到蠟燭使其傾倒喔！', true);
+                // 輕微彈回上方
+                labState.jar.y = Math.min(labState.jar.y, candleTop - L.jarSpec.height - 8);
+                return;
+            }
+
+            labState.jar.x = newX;
+            labState.jar.y = newY;
+        });
+
+        labCanvas.addEventListener('pointerup', (e) => {
+            if (labState.jar.state !== 'dragging') return;
+            const L = getLabLayout();
+            const distFromA = Math.abs(labState.jar.x - L.candleAX);
+            const closeToTable = Math.abs(labState.jar.y - L.coveredY) < 42;
+
+            if (distFromA <= 24 && closeToTable) {
+                // 成功從正上方完全蓋住！
+                labState.jar.x = L.candleAX;
+                labState.jar.y = L.coveredY;
+                labState.jar.state = 'covered';
+                SoundFX.playGlassClink();
+                if (labState.candleA.lit) {
+                    setMascotMessage('蓋得非常標準！仔細觀察 A 蠟燭的火焰變化、瓶內藍色空氣粒子，以及旁邊 B 蠟燭的對照喔！');
+                }
+            } else {
+                // 放回正上方預備位置
+                labState.jar.state = 'lifting';
+                labState.jar.targetX = L.parkedX;
+                labState.jar.targetY = L.parkedY;
+            }
+            updateLabButtons();
+        });
+
+        function startCandleSmoke() {
+            // 煙霧位置相對於燭芯，調整畫面大小後仍然對齊。
+            labState.candleA.smoke = Array.from({ length: 11 }, (_, i) => ({
+                x: (Math.random() - 0.5) * 3,
+                y: 0,
+                age: -i * 0.04,
+                duration: 1.5 + Math.random() * 0.35,
+                radius: 2,
+                riseSpeed: 48 + Math.random() * 12,
+                drift: (i % 2 === 0 ? 1 : -1) * (11 + Math.random() * 8),
+                phase: Math.random() * Math.PI * 2
+            }));
+        }
+
+        function updateCandleSmoke(dt, layout) {
+            const smoke = labState.candleA.smoke;
+            const covered = labState.jar.state === 'covered';
+
+            for (let i = smoke.length - 1; i >= 0; i--) {
+                const puff = smoke[i];
+                puff.age += dt;
+                if (puff.age >= puff.duration) {
+                    smoke.splice(i, 1);
+                    continue;
+                }
+                if (puff.age <= 0) continue;
+
+                puff.radius = 2 + puff.age * 5.5;
+                const ceiling = labState.jar.y - layout.wickY + puff.radius + 3;
+                const rise = covered ? Math.max(0, Math.min(1, (puff.y - ceiling) / 10)) : 1;
+                puff.y -= puff.riseSpeed * rise * dt;
+                puff.x += (Math.sin(puff.age * 11 + puff.phase) * 5 + puff.drift * (1 - rise * 0.85)) * dt;
+
+                if (covered) {
+                    const side = layout.jarSpec.width / 2 - puff.radius - 4;
+                    puff.x = Math.max(-side, Math.min(side, puff.x));
+                    puff.y = Math.max(ceiling, puff.y);
+                }
+            }
+        }
+
+        function updateLab(dt) {
+            if (currentStage !== 2) return;
+            const L = getLabLayout();
+
+            // 廣口瓶平滑動畫 (自動放下 / 拿起)
+            if (labState.jar.state === 'lowering') {
+                labState.jar.x += (labState.jar.targetX - labState.jar.x) * Math.min(1, dt * 10);
+                labState.jar.y += (labState.jar.targetY - labState.jar.y) * Math.min(1, dt * 8);
+                if (Math.abs(labState.jar.y - labState.jar.targetY) < 1.5) {
+                    labState.jar.x = labState.jar.targetX;
+                    labState.jar.y = labState.jar.targetY;
+                    labState.jar.state = 'covered';
+                    SoundFX.playGlassClink();
+                    updateLabButtons();
+                    setMascotMessage('廣口瓶已從正上方完全蓋住 A 蠟燭！空氣無法流通進去，仔細看火焰與氧氣的變化！');
+                }
+            } else if (labState.jar.state === 'lifting') {
+                labState.jar.x += (labState.jar.targetX - labState.jar.x) * Math.min(1, dt * 10);
+                labState.jar.y += (labState.jar.targetY - labState.jar.y) * Math.min(1, dt * 8);
+                if (Math.abs(labState.jar.y - labState.jar.targetY) < 1.5) {
+                    labState.jar.x = labState.jar.targetX;
+                    labState.jar.y = labState.jar.targetY;
+                    labState.jar.state = 'parked';
+                    labState.jar.fogAlpha = 0;
+                    labState.oxygen = 100;
+                    updateLabButtons();
+                }
+            }
+
+            // 蠟燭搖晃衰減
+            if (labState.candleA.wobble > 0) labState.candleA.wobble = Math.max(0, labState.candleA.wobble - dt * 3);
+
+            // 核心物理模擬：蓋上廣口瓶後氧氣消耗
+            if (labState.jar.state === 'covered' && labState.candleA.lit) {
+                const capacitySec = L.jarSpec.capacity;
+                labState.elapsedTime += dt;
+                labState.oxygen = Math.max(0, 100 - (labState.elapsedTime / capacitySec) * 100);
+                labState.jar.fogAlpha = Math.min(0.32, (1 - labState.oxygen / 100) * 0.35);
+
+                // 火焰隨助燃空氣減少而縮小並閃爍
+                if (labState.oxygen > 25) {
+                    labState.candleA.flameScale = 0.75 + (labState.oxygen / 100) * 0.25;
+                } else if (labState.oxygen > 0) {
+                    labState.candleA.flameScale = (labState.oxygen / 25) * 0.75 * (0.7 + Math.random() * 0.4);
+                } else {
+                    // 蠟燭熄滅！
+                    labState.candleA.lit = false;
+                    labState.candleA.flameScale = 0;
+                    SoundFX.playExtinguish();
+
+                    startCandleSmoke();
+
+                    if (!labState.recordedThisRun) {
+                        labState.recordedThisRun = true;
+                        addLabLog(L.jarSpec.name, labState.elapsedTime);
+                        setMascotMessage(
+                            `觀察到了嗎？蓋住廣口瓶的 A 蠟燭在 ${labState.elapsedTime.toFixed(1)} 秒後因為空氣不足而熄滅了，但沒蓋的 B 蠟燭依然持續燃燒！`
+                        );
+                    }
+                }
+            } else if (labState.jar.state !== 'covered') {
+                // 未蓋住時，新鮮空氣不斷補充
+                labState.oxygen = Math.min(100, labState.oxygen + dt * 50);
+            }
+
+            updateCandleSmoke(dt, L);
+
+            // 更新微觀空氣粒子
+            const o2Threshold = labState.oxygen / 100;
+            let sideAIndex = 0;
+            labState.airParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.side === 'A') {
+                    sideAIndex++;
+                    const isCovered = labState.jar.state === 'covered';
+                    const minX = isCovered ? (L.candleAX - L.jarSpec.width / 2 + 10) : (L.candleAX - 75);
+                    const maxX = isCovered ? (L.candleAX + L.jarSpec.width / 2 - 10) : (L.candleAX + 75);
+                    const minY = isCovered ? (L.coveredY + 14) : (L.tableY - 165);
+                    const maxY = L.tableY - 14;
+
+                    if (p.x < minX) { p.x = minX; p.vx = Math.abs(p.vx); }
+                    if (p.x > maxX) { p.x = maxX; p.vx = -Math.abs(p.vx); }
+                    if (p.y < minY) { p.y = minY; p.vy = Math.abs(p.vy); }
+                    if (p.y > maxY) { p.y = maxY; p.vy = -Math.abs(p.vy); }
+
+                    // 依目前瓶內氧氣比例切換藍色 O2 / 暗灰 CO2
+                    p.type = (sideAIndex / 22) <= o2Threshold ? 'O2' : 'CO2';
+                } else {
+                    const minX = L.candleBX - 75;
+                    const maxX = L.candleBX + 75;
+                    const minY = L.tableY - 165;
+                    const maxY = L.tableY - 14;
+                    if (p.x < minX || p.x > maxX) p.vx *= -1;
+                    if (p.y < minY || p.y > maxY) p.vy *= -1;
+                    p.type = 'O2';
+                }
+            });
+
+            // 更新即時數據看板 UI
+            document.getElementById('lab-timer').textContent = `${labState.elapsedTime.toFixed(1)} 秒`;
+            document.getElementById('lab-o2-bar').style.width = `${labState.oxygen}%`;
+            document.getElementById('lab-o2-text').textContent = `${Math.round(labState.oxygen)}%`;
+
+            const statusA = document.getElementById('lab-status-a');
+            const statusB = document.getElementById('lab-status-b');
+            if (labState.candleA.lit) {
+                statusA.textContent = labState.jar.state === 'covered' ? (labState.oxygen < 35 ? '🔥 火焰變小...' : '🔥 燃燒中') : '🔥 穩定燃燒';
+                statusA.className = 'text-xs sm:text-sm font-black text-orange-600 mt-0.5';
+            } else {
+                statusA.textContent = labState.elapsedTime > 0 ? '💨 已熄滅！' : '尚未點燃';
+                statusA.className = labState.elapsedTime > 0 ? 'text-xs sm:text-sm font-black text-rose-600 mt-0.5' : 'text-xs sm:text-sm font-black text-slate-400 mt-0.5';
+            }
+
+            if (labState.candleB.lit) {
+                statusB.textContent = '🔥 持續穩定燃燒';
+                statusB.className = 'text-xs sm:text-sm font-black text-emerald-600 mt-0.5';
+            } else {
+                statusB.textContent = '尚未點燃';
+                statusB.className = 'text-xs sm:text-sm font-black text-slate-400 mt-0.5';
+            }
+        }
+
+        function drawCandle(ctx, x, tableY, height, candleObj, label) {
+            ctx.save();
+            // 玻璃底片 (還原課本照片中的方形玻璃片)
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x - 58, tableY - 4, 116, 8, 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 蠟燭搖晃效果
+            ctx.translate(x, tableY - 4);
+            if (candleObj.wobble > 0) {
+                ctx.rotate(Math.sin(candleObj.wobble * 24) * 0.14 * candleObj.wobble);
+            }
+
+            // 紅色蠟燭本體
+            const grad = ctx.createLinearGradient(-7, 0, 7, 0);
+            grad.addColorStop(0, '#b91c1c');
+            grad.addColorStop(0.4, '#ef4444');
+            grad.addColorStop(1, '#991b1b');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(-7, -height, 14, height, [3, 3, 1, 1]);
+            ctx.fill();
+
+            // 燭芯
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -height);
+            ctx.lineTo(0, -height - WICK_HEIGHT);
+            ctx.stroke();
+
+            // 動態火焰
+            if (candleObj.lit && candleObj.flameScale > 0.02) {
+                const t = performance.now() * 0.008;
+                const sway = Math.sin(t + x) * 1.6;
+                const s = candleObj.flameScale;
+                const fy = -height - WICK_HEIGHT;
+
+                // 外圈暖光暈
+                const glow = ctx.createRadialGradient(sway, fy - 12 * s, 2, sway, fy - 12 * s, 38 * s);
+                glow.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+                glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(sway, fy - 12 * s, 38 * s, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 外焰 (橘黃色水滴)
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(0, fy);
+                ctx.quadraticCurveTo(-11 * s, fy - 12 * s, sway, fy - 30 * s);
+                ctx.quadraticCurveTo(11 * s, fy - 12 * s, 0, fy);
+                ctx.fill();
+
+                // 內焰 (亮黃白色)
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(0, fy - 2);
+                ctx.quadraticCurveTo(-6 * s, fy - 10 * s, sway * 0.6, fy - 21 * s);
+                ctx.quadraticCurveTo(6 * s, fy - 10 * s, 0, fy - 2);
+                ctx.fill();
+
+                // 焰心藍光
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(0, fy - 3, 2.5 * s, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            // 底部組別標籤
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, tableY + 26);
+        }
+
+        function drawCandleSmoke(ctx, layout) {
+            const smoke = labState.candleA.smoke;
+            if (!smoke.length) return;
+
+            ctx.save();
+            const { jar } = labState;
+            if (jar.state === 'covered') {
+                traceJarOutline(ctx, jar.x, jar.y, layout.jarSpec.width, layout.jarSpec.height);
+                ctx.clip();
+            }
+
+            for (const puff of smoke) {
+                if (puff.age <= 0) continue;
+                const x = layout.candleAX + puff.x;
+                const y = layout.wickY + puff.y;
+                const opacity = Math.min(1, puff.age / 0.12) * (1 - puff.age / puff.duration);
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, puff.radius);
+                gradient.addColorStop(0, `rgba(241, 245, 249, ${opacity * 0.65})`);
+                gradient.addColorStop(1, 'rgba(241, 245, 249, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x - puff.radius, y - puff.radius, puff.radius * 2, puff.radius * 2);
+            }
+
+            ctx.restore();
+        }
+
+        function traceJarOutline(ctx, x, y, width, height) {
+            const left = x - width / 2;
+
+            // 倒扣的廣口瓶輪廓 (上方為瓶底，下方為瓶口)
+            ctx.beginPath();
+            // 瓶底圓角
+            ctx.moveTo(left + 12, y);
+            ctx.lineTo(left + width - 12, y);
+            ctx.quadraticCurveTo(left + width, y, left + width, y + 14);
+            // 瓶身右側往下
+            ctx.lineTo(left + width, y + height - 26);
+            // 瓶肩微收窄至廣口
+            ctx.quadraticCurveTo(left + width, y + height - 14, left + width - 10, y + height - 10);
+            ctx.lineTo(left + width - 10, y + height);
+            ctx.lineTo(left + 10, y + height);
+            ctx.lineTo(left + 10, y + height - 10);
+            ctx.quadraticCurveTo(left, y + height - 14, left, y + height - 26);
+            ctx.lineTo(left, y + 14);
+            ctx.quadraticCurveTo(left, y, left + 12, y);
+            ctx.closePath();
+        }
+
+        function drawJar(ctx, x, y, width, height, fogAlpha) {
+            ctx.save();
+            const left = x - width / 2;
+            traceJarOutline(ctx, x, y, width, height);
+
+            // 玻璃半透明填充
+            const glassGrad = ctx.createLinearGradient(left, y, left + width, y);
+            glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+            glassGrad.addColorStop(0.25, 'rgba(224, 242, 254, 0.08)');
+            glassGrad.addColorStop(0.8, 'rgba(224, 242, 254, 0.06)');
+            glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0.30)');
+            ctx.fillStyle = glassGrad;
+            ctx.fill();
+
+            // 燃燒產生的水氣微霧 (瓶頂)
+            if (fogAlpha > 0.01) {
+                const fogGrad = ctx.createLinearGradient(0, y, 0, y + height * 0.6);
+                fogGrad.addColorStop(0, `rgba(241, 245, 249, ${fogAlpha})`);
+                fogGrad.addColorStop(1, 'rgba(241, 245, 249, 0)');
+                ctx.fillStyle = fogGrad;
+                ctx.fill();
+            }
+
+            // 玻璃外框高光
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // 左側玻璃反光條
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(left + 10, y + 18);
+            ctx.lineTo(left + 10, y + height - 34);
+            ctx.stroke();
+
+            // 瓶口厚玻璃邊緣
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(left + 10, y + height - 2);
+            ctx.lineTo(left + width - 10, y + height - 2);
+            ctx.stroke();
+
+            // 如果處於預備懸空狀態，顯示「可拖曳」提示箭頭
+            if (labState.jar.state === 'parked') {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+                ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('↕️ 拖曳或按鈕蓋下', x, y + height * 0.45);
+            }
+
+            ctx.restore();
+        }
+
+        function drawLab() {
+            if (currentStage !== 2) return;
+            const ctx = labCtx;
+            const L = getLabLayout();
+
+            // 1. 實驗室深灰背景牆 (高對比讓火焰與玻璃瓶超清晰，還原課本實驗照片背景！)
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, L.h);
+            bgGrad.addColorStop(0, '#334155');
+            bgGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, L.w, L.h);
+
+            // 中間虛線分隔對照組
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(L.w * 0.51, 20);
+            ctx.lineTo(L.w * 0.51, L.tableY);
+            ctx.stroke();
+            ctx.restore();
+
+            // 實驗桌檯面
+            const deskGrad = ctx.createLinearGradient(0, L.tableY, 0, L.h);
+            deskGrad.addColorStop(0, '#64748b');
+            deskGrad.addColorStop(1, '#475569');
+            ctx.fillStyle = deskGrad;
+            ctx.fillRect(0, L.tableY, L.w, L.h - L.tableY);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(0, L.tableY, L.w, 3);
+
+            // 若正在拖曳，顯示正上方垂直對準輔助線
+            if (labState.jar.state === 'dragging') {
+                ctx.save();
+                ctx.strokeStyle = Math.abs(labState.jar.x - L.candleAX) <= 22 ? 'rgba(52, 211, 153, 0.8)' : 'rgba(251, 191, 36, 0.6)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(L.candleAX, 10);
+                ctx.lineTo(L.candleAX, L.tableY - L.candleHeight - 10);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 2. 微觀空氣粒子 (O2 藍色 / 已消耗暗灰)
+            if (labState.xrayEnabled) {
+                labState.airParticles.forEach(p => {
+                    ctx.save();
+                    if (p.type === 'O2') {
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+
+                // 圖例說明
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                ctx.beginPath();
+                ctx.roundRect(12, 12, 165, 26, 8);
+                ctx.fill();
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath(); ctx.arc(24, 25, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('助燃空氣', 33, 29);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath(); ctx.arc(98, 25, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('已消耗氣體', 107, 29);
+            }
+
+            // 3. 繪製兩支蠟燭
+            drawCandle(ctx, L.candleAX, L.tableY, L.candleHeight, labState.candleA, 'A 組：實驗組（蓋廣口瓶）');
+            drawCandle(ctx, L.candleBX, L.tableY, L.candleHeight, labState.candleB, 'B 組：對照組（空氣流通）');
+
+            // 4. 繪製廣口瓶 (畫在蠟燭上方呈現透明包覆感)
+            drawCandleSmoke(ctx, L);
+            drawJar(ctx, labState.jar.x, labState.jar.y, L.jarSpec.width, L.jarSpec.height, labState.jar.fogAlpha);
+        }
+
+        /* =========================================================================
+           5. 關卡三：互動測驗與結論歸納
+           ========================================================================= */
+        const QUIZ_DATA = [
+            {
+                q: '1. 烤肉時，對著烤肉架旁邊的孔洞搧風，木炭燃燒會變得更劇烈，主要原因是什麼？',
+                options: [
+                    '搧風讓木炭變冷了',
+                    '搧風可以加快空氣流通，提供充足的空氣',
+                    '扇子的顏色會讓火變大'
+                ],
+                answer: 1,
+                explain: '沒錯！搧風能加快空氣流通、提供充足空氣，使木炭燃燒更旺盛；停止搧風，火就會變小。'
+            },
+            {
+                q: '2. 進行「蠟燭與廣口瓶」實驗時，關於廣口瓶的正確安全操作方式是什麼？',
+                options: [
+                    '從側面快速推過去蓋住蠟燭',
+                    '從正上方往下蓋，拿起時從瓶底拿起，避免撞倒蠟燭',
+                    '蓋上去之後用力搖晃廣口瓶'
+                ],
+                answer: 1,
+                explain: '答對了！從正上方往下蓋、從瓶底拿起，才能避免撞到燃燒中的蠟燭而傾倒發生危險。'
+            },
+            {
+                q: '3. 根據實驗結果：被廣口瓶完全蓋住的蠟燭最後熄滅了，沒蓋住的持續燃燒。我們可以得出什麼結論？',
+                options: [
+                    '蠟燭燃燒不需要空氣，只需要玻璃片',
+                    '只要有廣口瓶，蠟燭就會燒得更久',
+                    '當空氣不流通、沒有充足空氣時無法持續燃燒，物質燃燒需要空氣'
+                ],
+                answer: 2,
+                explain: '太棒了！這就是本單元最重要的科學結論：「物質燃燒需要空氣」。'
+            }
+        ];
+
+        const quizAnswers = [null, null, null];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+                const chosen = quizAnswers[qIdx];
+                const isCorrect = chosen === item.answer;
+
+                return `
+                    <div class="bg-slate-50 rounded-2xl p-4 border-2 ${chosen === null ? 'border-slate-200' : (isCorrect ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40')}">
+                        <p class="font-extrabold text-slate-800 text-sm sm:text-base mb-3">${item.q}</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${item.options.map((opt, oIdx) => {
+                                let btnClass = 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-700';
+                                if (chosen !== null) {
+                                    if (oIdx === item.answer) {
+                                        btnClass = 'bg-emerald-500 border-emerald-600 text-white font-bold';
+                                    } else if (oIdx === chosen && chosen !== item.answer) {
+                                        btnClass = 'bg-rose-500 border-rose-600 text-white font-bold';
+                                    } else {
+                                        btnClass = 'bg-white/60 border-slate-200 text-slate-400';
+                                    }
+                                }
+                                return `
+                                    <button onclick="selectQuizOption(${qIdx}, ${oIdx})" class="text-left px-4 py-3 rounded-xl border-2 text-xs sm:text-sm font-medium transition-all flex items-center gap-2.5 ${btnClass}">
+                                        <span class="w-6 h-6 rounded-full bg-black/10 flex items-center justify-center font-black shrink-0">${['A', 'B', 'C'][oIdx]}</span>
+                                        <span>${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${chosen !== null ? `
+                            <div class="mt-3 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${isCorrect ? '✅ ' + item.explain : '❌ 再想一想喔！可以重新點選正確答案！'}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const score = quizAnswers.filter((a, i) => a === QUIZ_DATA[i].answer).length;
+            document.getElementById('quiz-score-badge').textContent = `得分：${score} / ${QUIZ_DATA.length}`;
+
+            if (score === QUIZ_DATA.length) {
+                document.getElementById('victory-card').classList.remove('hidden');
+                markStageComplete(3);
+            } else {
+                document.getElementById('victory-card').classList.add('hidden');
+            }
+        }
+
+        function selectQuizOption(qIdx, oIdx) {
+            quizAnswers[qIdx] = oIdx;
+            if (oIdx === QUIZ_DATA[qIdx].answer) {
+                SoundFX.playSuccess();
+            } else {
+                SoundFX.playWarning();
+            }
+            renderQuiz();
+        }
+
+        function restartAll() {
+            quizAnswers.fill(null);
+            resetBBQ();
+            resetLab();
+            switchStage(1);
+        }
+
+        /* =========================================================================
+           6. 主遊戲迴圈與初始化 (Window Onload)
+           ========================================================================= */
+        let lastFrameTime = 0;
+        function mainLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            updateBBQ(dt);
+            drawBBQ();
+
+            updateLab(dt);
+            drawLab();
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeBBQCanvas();
+            resizeLabCanvas();
+        });
+
+        window.onload = function () {
+            resizeBBQCanvas();
+            resizeLabCanvas();
+            updateLabButtons();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
