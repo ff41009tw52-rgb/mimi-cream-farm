@@ -49,3 +49,13 @@
 .button.danger:hover{background:#76251b}
 #photo-cleanup{margin:0 0 .7rem}
 #photo-cleanup:empty{display:none}
+
+.gallery-entry{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.entry-gallery{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.65rem}
+.entry-gallery:not(:empty){margin-top:.65rem}
+.entry-gallery .journal-photo{min-width:0}
+.entry-gallery img,.entry .entry-gallery img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:.5rem;background:var(--paper)}
+.upload>div{width:100%;min-width:0}
+.upload-item{display:flex;flex-direction:column;gap:.35rem;justify-content:space-between;margin:0}
+.upload-item figcaption .button{min-height:36px;padding:.35rem .55rem;font-size:.86rem}
+.compare-controls select,.compare figcaption select{max-width:100%}

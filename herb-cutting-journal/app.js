@@ -28,8 +28,9 @@ const main=document.querySelector('#main');
 const nav=document.querySelector('#top-nav');
 const notice=document.querySelector('#toast');
 let user,today='',records=[],students=[],detail=null,screen='home',plant='mugwort',day='';
-let first='',second='',search='',status='',toastTimer,refreshTimer;
-let upload=null,previewUrl='',uploadJob=null;
+let first='',second='',firstPhoto='',secondPhoto='',search='',status='',toastTimer,refreshTimer;
+let uploads=[],uploadJob=null;
+const maxPhotosPerSave=6;
 let mailboxCode='',mailboxSaved=true,mailboxRequest=0,replyNoticeRequest=0,pendingLetters=0,pendingPhotos=0,classRequest=0;
 const letterTime=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
@@ -38,9 +39,22 @@ const photo=id=>'/api/photos/'+encodeURIComponent(id);
 const photoSource=id=>`data-journal-photo="${esc(id)}"`;
 const photoFeedback='<span class="photo-feedback" role="status"></span><button class="photo-retry" type="button" data-action="retry-photo" hidden>再試一次</button>';
 
-const label=key=>herbs[key];
+const newPlant='other';
+const customPrefix='other:';
+const plantKey=item=>item.species==='other'?customPrefix+item.plant_name:item.species;
+const customPlant=key=>key.startsWith(customPrefix);
+const label=key=>customPlant(key)?key.slice(customPrefix.length):herbs[key]??'其他植物';
+const photoEntries=item=>item?.photos??(item?[{id:item.id,photo_withdrawn:item.photo_withdrawn,photo_version:item.photo_version}]:[]);
+const shownPhotos=item=>photoEntries(item).filter(photo=>!photo.photo_withdrawn);
+function plantChoices(includeNew=false) {
+  const entries=new Map(Object.entries(herbs));
+  for (const item of records) if (item.species==='other') entries.set(plantKey(item),item.plant_name);
+  if (customPlant(plant)) entries.set(plant,label(plant));
+  if (includeNew) entries.set(newPlant,'其他（自己填名稱）');
+  return [...entries];
+}
 const options=(items,selected)=>items.map(([key,text,disabled])=>`<option value="${esc(key)}"${key===selected?' selected':''}${disabled?' disabled':''}>${esc(text)}</option>`).join('');
-const herbsOptions=selected=>options(Object.entries(herbs),selected);
+
 const button=(text,action,extra='',primary=false)=>`<button type="button" class="button${primary?'':' light'}" data-action="${action}" ${extra}>${text}</button>`;
 const submit=text=>`<button type="submit" class="button">${text}</button>`;
 const errorBox='<p class="error" role="alert"></p>';
@@ -177,55 +191,74 @@ function details(item) {
 function empty(heading,text,action='') {
   return `<div class="empty"><strong>${heading}</strong>${text?'<p>'+text+'</p>':''}${action}</div>`;
 }
-function recordList(editable) {
-  if (!records.length) return empty('還沒有紀錄',editable?'拍下香草剛到家的樣子吧！':'這位學生還沒寫下第一筆。',
-    editable?button('記下第一天','tab','data-screen="record"',true):'');
-  return `<div class="list">${records.map(item=>`<article class="entry">
-    <div class="journal-photo">${item.photo_withdrawn
-      ? '<span class="muted withdrawn-photo">照片已撤回</span>'
-      : `<a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的${label(item.species)}照片">
-        <img ${photoSource(item.id)} alt="" loading="lazy"></a>${photoFeedback}`}</div>
-    <div><strong>${label(item.species)} · ${date(item.day)}</strong>
-    ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</div>
-    ${editable?button('改紀錄或照片','edit',`data-plant="${item.species}" data-day="${item.day}"`):''}</article>`).join('')}</div>`;
+function photoTile(photo,alt,lazy=true) {
+  return `<div class="journal-photo"><a data-journal-zoom target="_blank" rel="noopener" aria-label="放大${esc(alt)}照片">
+    <img ${photoSource(photo.id)} alt="${esc(alt)}"${lazy?' loading="lazy"':''}></a>${photoFeedback}</div>`;
 }
-const hasPhoto=item=>!item.photo_withdrawn;
+
+function recordList(editable) {
+  if (!records.length) return empty('還沒有紀錄',editable?'拍下植物剛到家的樣子吧！':'這位學生還沒寫下第一筆。',
+    editable?button('記下第一天','tab','data-screen="record"',true):'');
+  return `<div class="list">${records.map(item=>{
+    const key=plantKey(item);
+    const photos=shownPhotos(item);
+    return `<article class="entry gallery-entry">
+      <div><strong>${esc(label(key))} · ${date(item.day)}</strong>
+      ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</div>
+      ${editable?button('改紀錄或照片','edit',`data-plant="${esc(key)}" data-day="${item.day}"`):''}
+      <div class="entry-gallery">${photos.length?photos.map((photo,i)=>photoTile(photo,`${label(key)} 第 ${i+1} 張`)).join('')
+        :'<span class="muted withdrawn-photo">照片已撤回</span>'}</div></article>`;
+  }).join('')}</div>`;
+}
 function home() {
-  const cards=Object.entries(herbs).map(([key,name])=>{
-    const entries=records.filter(item=>item.species===key);
-    const thumbnail=new URL('./leaf-'+key+'.webp',import.meta.url).href;
-    return `<article class="panel plant"><div class="row"><img class="plant-thumb" src="${thumbnail}" width="54" height="54" alt="" decoding="async">
-      <div><h3>${name}</h3><p>${entries.length} 筆紀錄</p></div></div>
-      <div class="row actions">${button('記錄','tab',`data-screen="record" data-plant="${key}"`)}
-      ${entries.filter(hasPhoto).length>=2?button('比照片','tab',`data-screen="compare" data-plant="${key}"`):''}</div></article>`;
+  const cards=plantChoices().filter(([key])=>!customPlant(key)||records.some(item=>plantKey(item)===key)).map(([key,name])=>{
+    const entries=records.filter(item=>plantKey(item)===key);
+    const thumbnail=!customPlant(key)?`<img class="plant-thumb" src="${new URL('./leaf-'+key+'.webp',import.meta.url).href}" width="54" height="54" alt="" decoding="async">`:'';
+    return `<article class="panel plant"><div class="row">${thumbnail}
+      <div><h3>${esc(name)}</h3><p>${entries.length} 筆紀錄</p></div></div>
+      <div class="row actions">${button('記錄','tab',`data-screen="record" data-plant="${esc(key)}"`)}
+      ${entries.filter(item=>shownPhotos(item).length).length>=2?button('比照片','tab',`data-screen="compare" data-plant="${esc(key)}"`):''}</div></article>`;
   }).join('');
-  return `<div id="reply-notice" role="status"></div><section class="cards" aria-label="植物種類">${cards}</section>
+  return `<div id="reply-notice" role="status"></div><section class="cards" aria-label="植物種類">${cards}
+    <article class="panel plant"><h3>其他植物</h3><div class="row actions">${button('記錄其他植物','tab','data-screen="record" data-plant="other"')}</div></article></section>
     <section class="panel"><h2 class="section-title">觀察紀錄</h2>${recordList(true)}</section>`;
 }
 function clearUpload() {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl='';
-  upload=null;
+  for (const image of uploads) URL.revokeObjectURL(image.url);
+  uploads=[];
   uploadJob=null;
 }
+const currentRecord=()=>records.find(item=>plantKey(item)===plant&&item.day===(day||today));
+function uploadPreviews() {
+  return uploads.map((image,index)=>`<figure class="upload-item"><img src="${esc(image.url)}" alt="待儲存照片 ${index+1}">
+    <figcaption>${button('取消這張','unpick-photo',`data-id="${image.token}" aria-label="取消待儲存照片 ${index+1}"`)}</figcaption></figure>`).join('');
+}
+function savedPreviews(item) {
+  return photoEntries(item).map((photo,index)=>{
+    const label=`第 ${index+1} 張照片`;
+    return `<figure class="upload-item">${photo.photo_withdrawn?'<span class="muted withdrawn-photo">照片已撤回</span>':photoTile(photo,label)}
+      <figcaption>${button(photo.photo_withdrawn?'恢復':'撤回','toggle-photo',
+      `data-id="${esc(photo.id)}" data-version="${photo.photo_version}" data-withdrawn="${photo.photo_withdrawn}" aria-label="${photo.photo_withdrawn?'恢復':'撤回'}${label}"`)}</figcaption></figure>`;
+  }).join('');
+}
 function recordPhoto(item) {
-  const imageAttributes=previewUrl ? `src="${esc(previewUrl)}"` : item&&hasPhoto(item) ? photoSource(item.id) : 'hidden';
-  const photoAction=item?button(item.photo_withdrawn?'恢復原照片':'撤回照片','toggle-photo',
-    `data-id="${esc(item.id)}" data-version="${item.photo_version}" data-withdrawn="${item.photo_withdrawn}"`):'';
   return `<div class="upload wide"><div><strong>植物照片</strong>
-      <p class="muted">${item?.photo_withdrawn?'照片已撤回。你可以補拍或恢復原照片。':item?'拍錯了？可以重拍、換一張，或先撤回。':'和上次從同一面拍，會更容易看出變化。'}</p><div class="row">
-      <label class="button light file-button">${item?'重拍':'拍一張'}<input type="file" accept="image/*" capture="environment" aria-label="${item?'重拍植物照片':'拍植物照片'}"></label>
-      <label class="button light file-button">${item?'換一張':'從相簿選'}<input type="file" accept="image/*" aria-label="從相簿選照片"></label>${photoAction}</div></div>
-      <div class="journal-photo"><img id="preview" ${imageAttributes} alt="植物照片預覽">${photoFeedback}</div></div>`;
+      <p class="muted">可以拍好幾張，也能從相簿一次選 6 張。從同一面拍，之後更好比較。</p>
+      <div class="row"><label class="button light file-button">拍一張<input type="file" accept="image/*" capture="environment" aria-label="拍植物照片"></label>
+      <label class="button light file-button">從相簿選<input type="file" accept="image/*" multiple aria-label="從相簿選照片"></label></div>
+      <div id="saved-photos" class="entry-gallery">${savedPreviews(item)}</div>
+      <div id="draft-photos" class="entry-gallery">${uploadPreviews()}</div>
+      </div></div>`;
 }
 
 function recordForm() {
-  const item=records.find(record=>record.species===plant && record.day===(day||today));
+  const item=currentRecord();
   const choices=(values,selected)=>options([['','選填'],...values.map(value=>[value,value])],selected??'');
   return `<section class="panel"><div class="section-title"><h2>${item?'改一改這天的紀錄':'記下新的發現'}</h2>
-    ${item?'':'<p class="subtitle">每種香草一天記一筆。也可以選以前的日期補記。</p>'}</div>
+    ${item?'':'<p class="subtitle">每種植物一天一篇，可以放多張照片。也可以選以前的日期補記。</p>'}</div>
     <form id="record-form" class="fields">
-      <label class="field">植物<select name="species">${herbsOptions(plant)}</select></label>
+      <label class="field">植物<select name="species">${options(plantChoices(true),plant)}</select></label>
+      ${plant===newPlant?`<label class="field">植物名稱<input name="plantName" maxlength="40" required placeholder="例如：迷迭香"></label>`:''}
       <label class="field">觀察日期<input name="day" type="date" value="${day||today}" min="2020-01-01" max="${today}" required></label>
       ${recordPhoto(item)}
       <label class="field">高度（公分）<input type="number" name="height" min="0" max="300" step=".1" value="${esc(item?.height)}" placeholder="選填"></label>
@@ -236,11 +269,15 @@ function recordForm() {
       <div class="wide">${errorBox}${submit('存到日記')}</div>
     </form></section>`;
 }
-const getDays=(type=plant)=>records.filter(item=>item.species===type&&hasPhoto(item));
-function compared(item,caption) {
-  return `<figure class="photo-card"><div class="journal-photo"><a data-journal-zoom target="_blank" rel="noopener" aria-label="放大 ${date(item.day)} 的照片">
-    <img ${photoSource(item.id)} alt="${date(item.day)} 的${label(item.species)}"></a>${photoFeedback}</div>
+const getDays=(type=plant)=>records.filter(item=>plantKey(item)===type&&shownPhotos(item).length);
+function compared(item,selected,side) {
+  const photos=shownPhotos(item);
+  const active=photos.find(photo=>photo.id===selected)??photos[0];
+  const caption=side==='first'?'第一天':'第二天';
+  return `<figure class="photo-card">${photoTile(active,`${date(item.day)} 的${label(plantKey(item))}`,false)}
     <figcaption><small>${caption}</small><h3>${date(item.day)}</h3>
+    ${photos.length>1?`<label class="field">這天要比哪張？<select id="compare-${side}-photo">
+      ${options(photos.map((photo,i)=>[photo.id,`第 ${i+1} 張照片`]),active.id)}</select></label>`:''}
     ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</figcaption></figure>`;
 }
 function compare() {
@@ -248,6 +285,7 @@ function compare() {
   if (!items.some(item=>item.day===first) || !items.some(item=>item.day===second)) {
     first=items[1]?.day??'';
     second=items[0]?.day??'';
+    firstPhoto=secondPhoto='';
   }
   const a=items.find(item=>item.day===first);
   const b=items.find(item=>item.day===second);
@@ -260,13 +298,13 @@ function compare() {
   }):[];
   return `<section class="panel"><div class="section-title"><h2>比一比照片</h2>
     <p class="subtitle">選兩天的照片，找找看葉子或新芽有什麼變化。</p></div><div class="compare-controls">
-    <label class="field">植物<select id="compare-plant">${herbsOptions(plant)}</select></label>
-    ${ready?`<label class="field">第一張日期<select id="compare-first">${dayOptions(first,second)}</select></label>
-      <label class="field">第二張日期<select id="compare-second">${dayOptions(second,first)}</select></label>`:''}</div>
-    ${ready?`<div class="compare">${compared(a,'第一張')}${compared(b,'第二張')}</div>
+    <label class="field">植物<select id="compare-plant">${options(plantChoices(),plant)}</select></label>
+    ${ready?`<label class="field">第一天<select id="compare-first">${dayOptions(first,second)}</select></label>
+      <label class="field">第二天<select id="compare-second">${dayOptions(second,first)}</select></label>`:''}</div>
+    ${ready?`<div class="compare">${compared(a,firstPhoto,'first')}${compared(b,secondPhoto,'second')}</div>
       ${deltas.length?`<div class="delta"><strong>這兩天有什麼變化？</strong><p>${deltas.join(' · ')}</p></div>`:''}`:
-      empty('有兩天的照片，就能比一比',items.length?'再替'+label(plant)+'拍一天的照片。':label(plant)+'還沒有照片。',
-      teacher?'':button('記錄這種香草','tab',`data-screen="record" data-plant="${plant}"`,true))}</section>`;
+      empty('有兩天的照片，就能比一比',items.length?'再替'+esc(label(plant))+'拍一天的照片。':esc(label(plant))+'還沒有照片。',
+      teacher?'':button('記錄這種植物','tab',`data-screen="record" data-plant="${esc(plant)}"`,true))}</section>`;
 }
 const mailboxKey=()=>sessionKey+'.mailbox.'+user.id;
 const normalizeCode=value=>value.replace(/[\s-]/g,'').toLowerCase();
@@ -464,8 +502,8 @@ async function loadStudent(id,reset) {
   detail=data.student;
   records=data.observations;
   if (reset) {
-    plant=Object.keys(herbs).find(key=>getDays(key).length>=2)||records[0]?.species||'mugwort';
-    first=second='';
+    plant=plantChoices().find(([key])=>getDays(key).length>=2)?.[0]||(records[0]?plantKey(records[0]):'mugwort');
+    first=second=firstPhoto=secondPhoto='';
   }
   detailView();
   if (detail.revision) {
@@ -529,14 +567,14 @@ async function toggleStudentPhoto(control) {
   submitButton.disabled=true;
   try {
     const changed=await post('/observations/'+encodeURIComponent(id)+'/photo',{version:Number(version),withdrawn:hide});
-    const item=records.find(record=>record.id===id);
-    if (item&&item.photo_version<=changed.photo_version) Object.assign(item,changed);
-    if (control.isConnected&&item) {
-      control.closest('.upload').outerHTML=recordPhoto(item);
-      const next=form.querySelector('[data-action=toggle-photo]');
-      next.focus({preventScroll:true});
-      const image=form.querySelector('#preview');
-      if (image.dataset.journalPhoto) loadPhoto(image,photoRequests.signal);
+    const item=currentRecord();
+    const photo=photoEntries(item).find(photo=>photo.id===id);
+    if (photo&&photo.photo_version<=changed.photo_version) Object.assign(photo,changed);
+    if (control.isConnected&&photo) {
+      const saved=form.querySelector('#saved-photos');
+      saved.innerHTML=savedPreviews(item);
+      for (const image of saved.querySelectorAll('img[data-journal-photo]')) photoObserver.observe(image);
+      Array.from(saved.querySelectorAll('[data-action=toggle-photo]')).find(button=>button.dataset.id===id)?.focus({preventScroll:true});
     }
     toast(hide?'照片已撤回。':'原照片放回日記了。');
   } finally { submitButton.disabled=false; }
@@ -640,8 +678,16 @@ document.addEventListener('submit',async event=>{
       send.textContent='更新回覆';
       toast('回信已送出，學生可以在日記裡看到。');
     } else {
-      if (uploadJob) upload=await uploadJob;
-      if (upload) data.set('photo',upload,'observation.jpg');
+      await uploadJob;
+      if (!form.isConnected) return;
+      if (customPlant(plant)) {
+        data.set('species','other');
+        data.set('plantName',label(plant));
+      }
+      for (const image of uploads) {
+        data.append('photo',image.blob,'observation.jpg');
+        data.append('photoToken',image.token);
+      }
       await api('/observations',{method:'POST',body:data});
       await loadRecords();
       clearUpload();
@@ -671,39 +717,56 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',async event=>{
   const input=event.target;
   if (input.type==='file'&&input.form?.id==='record-form') {
-    if (!input.files[0]) return;
     const form=input.form;
+    const files=Array.from(input.files);
+    input.value='';
+    if (!files.length) return;
     const error=form.querySelector('.error');
-    error.textContent='';
-    const job=compress(input.files[0]);
+    const previous=uploadJob;
+    const job=(async()=>{
+      await previous;
+      if (!form.isConnected) return;
+      if (uploads.length+files.length>maxPhotosPerSave) {
+        error.textContent='一次最多選 6 張。存好後，還可以回到這篇日記繼續新增。';
+        return;
+      }
+      error.textContent='';
+      let failed=0;
+      for (const file of files) {
+        if (!form.isConnected) return;
+        try {
+          const blob=await compress(file);
+          if (!form.isConnected) return;
+          uploads.push({blob,url:URL.createObjectURL(blob),token:crypto.randomUUID()});
+        } catch { failed++; }
+      }
+      form.querySelector('#draft-photos').innerHTML=uploadPreviews();
+      if (failed) error.textContent=`有 ${failed} 張照片打不開，可以重拍或改選 JPG、PNG。`;
+    })();
     uploadJob=job;
-    try {
-      const blob=await job;
-      if (job!==uploadJob) return;
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      upload=blob;
-      previewUrl=URL.createObjectURL(blob);
-      const image=form.querySelector('#preview');
-      delete image.dataset.journalPhoto;
-      const frame=image.closest('.journal-photo');
-      frame.querySelector('.photo-feedback').textContent='';
-      frame.querySelector('.photo-retry').hidden=true;
-      image.src=previewUrl;
-      image.hidden=false;
-    } catch (failure) { if (job===uploadJob) error.textContent=failure.message; }
-    finally { if (job===uploadJob) uploadJob=null; input.value=''; }
+    await job;
+    if (job===uploadJob) uploadJob=null;
   } else if (input.form?.id==='record-form'&&['species','day'].includes(input.name)) {
     if (!input.value||!input.validity.valid) return;
-    const existing=records.some(item=>item.species===plant&&item.day===(day||today));
-    const data=new FormData(input.form);
+    const form=input.form;
+    const existing=currentRecord();
+    const previousPlant=plant;
+    const data=new FormData(form);
     plant=data.get('species');
     day=data.get('day');
-    const target=records.some(item=>item.species===plant&&item.day===day);
-    if (existing||target) { clearUpload(); studentView(); }
+    const target=currentRecord();
+    if (existing||target||previousPlant!==plant) {
+      clearUpload();
+      studentView();
+      const next=document.querySelector(`#record-form [name="${input.name}"]`);
+      (plant===newPlant&&input.name==='species'?document.querySelector('[name=plantName]'):next)?.focus();
+    }
   } else if (input.id.startsWith('compare-')) {
-    if (input.id==='compare-plant') { plant=input.value; first=second=''; }
-    if (input.id==='compare-first') first=input.value;
-    if (input.id==='compare-second') second=input.value;
+    if (input.id==='compare-plant') { plant=input.value; first=second=firstPhoto=secondPhoto=''; }
+    if (input.id==='compare-first') { first=input.value; firstPhoto=''; }
+    if (input.id==='compare-second') { second=input.value; secondPhoto=''; }
+    if (input.id==='compare-first-photo') firstPhoto=input.value;
+    if (input.id==='compare-second-photo') secondPhoto=input.value;
     if (teacher) detailView(); else studentView();
     document.getElementById(input.id)?.focus();
   } else if (input.id==='status') {
@@ -734,10 +797,19 @@ document.addEventListener('click',async event=>{
       clearUpload();
       screen=action==='edit'?'record':target;
       plant=key||plant;
-      if (screen==='compare'&&!key&&getDays().length<2) plant=Object.keys(herbs).find(type=>getDays(type).length>=2)||plant;
+      if (screen==='compare'&&!key&&getDays().length<2) {
+        plant=plantChoices().find(([type])=>getDays(type).length>=2)?.[0]??(plant===newPlant?'mugwort':plant);
+      }
       day=edit||'';
-      first=second='';
+      first=second=firstPhoto=secondPhoto='';
       await studentView();
+    } else if (action==='unpick-photo') {
+      if (actionButton.form.getAttribute('aria-busy')==='true') return;
+      const selected=uploads.find(image=>image.token===id);
+      if (!selected) return;
+      URL.revokeObjectURL(selected.url);
+      uploads=uploads.filter(image=>image.token!==id);
+      document.querySelector('#draft-photos').innerHTML=uploadPreviews();
     } else if (action==='toggle-photo') {
       await toggleStudentPhoto(actionButton);
     } else if (action==='open-reply') {
