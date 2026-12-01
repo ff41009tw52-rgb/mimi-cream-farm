@@ -1,11 +1,10 @@
 const herbs={mugwort:'艾草',mint:'薄荷',marigold:'芳香萬壽菊'};
 const conditions=['挺立','冒新芽','有點萎垂','部分葉片變黃','其他'];
 const waters=['有澆水','有換水','沒有澆水或換水'];
-const apiOrigin=document.querySelector('meta[name="journal-api-origin"]')?.content ?? '';
-const pages=Boolean(apiOrigin);
-const teacher=pages ? new URLSearchParams(location.search).get('view')==='teacher' : location.pathname==='/teacher';
-const studentPage=pages ? './' : '/';
-const teacherPage=pages ? './?view=teacher' : '/teacher';
+const apiUrl=document.querySelector('meta[name="journal-api-url"]').content;
+const teacher=new URLSearchParams(location.search).get('view')==='teacher';
+const studentPage='./';
+const teacherPage='./?view=teacher';
 const sessionKey='mimi-cream-farm.herb-journal.'+(teacher ? 'teacher' : 'student');
 let sessionToken='';
 function updateToken(token) {
@@ -18,12 +17,11 @@ function updateToken(token) {
     // The current page still works if the browser blocks storage.
   }
 }
-if (pages) {
-  try { sessionToken=(teacher ? sessionStorage : localStorage).getItem(sessionKey) ?? ''; }
-  catch {}
-}
+try { sessionToken=(teacher ? sessionStorage : localStorage).getItem(sessionKey) ?? ''; }
+catch {}
 let photoObserver, photoRequests;
 const displayedPhotos=new Set();
+const recentPhotos=new Map();
 const main=document.querySelector('#main');
 const nav=document.querySelector('#top-nav');
 const notice=document.querySelector('#toast');
@@ -35,7 +33,6 @@ let mailboxCode='',mailboxSaved=true,mailboxRequest=0,replyNoticeRequest=0,pendi
 const letterTime=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const date=value=>value ? value.replaceAll('-','/') : '—';
-const photo=id=>'/api/photos/'+encodeURIComponent(id);
 const photoSource=id=>`data-journal-photo="${esc(id)}"`;
 const photoFeedback='<span class="photo-feedback" role="status"></span><button class="photo-retry" type="button" data-action="retry-photo" hidden>再試一次</button>';
 
@@ -59,24 +56,27 @@ const button=(text,action,extra='',primary=false)=>`<button type="button" class=
 const submit=text=>`<button type="submit" class="button">${text}</button>`;
 const errorBox='<p class="error" role="alert"></p>';
 
-function apiFetch(path,options={}) {
-  const headers=new Headers(options.headers);
-  if (pages && sessionToken) headers.set('X-Herb-Session',sessionToken);
-  return fetch(apiOrigin+path,{cache:'no-store',...options,headers,credentials:pages ? 'omit' : 'same-origin'});
-}
-async function api(path,options={}) {
-  const response=await apiFetch('/api'+path,options);
-  const result=await response.json().catch(()=>({}));
-  if (!response.ok) {
-    throw Object.assign(new Error(result.error||'連線失敗，請稍後再試。'),{status:response.status});
+async function api(path,{method='GET',data,signal}={}) {
+  let response;
+  try {
+    response=await fetch(apiUrl,{method:'POST',credentials:'omit',cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},signal:signal??AbortSignal.timeout(65000),
+      body:JSON.stringify({channel:'herb-journal',path:'/api'+path,method,token:sessionToken,data})});
+  } catch {
+    throw new Error('日記暫時連不上，請稍後再試。');
   }
-  if (pages && typeof result.sessionToken==='string') {
+  const reply=await response.json().catch(()=>null);
+  if (!response.ok || !reply || reply.status!==200) {
+    throw Object.assign(new Error(reply?.data?.error||'連線失敗，請稍後再試。'),{status:reply?.status??response.status});
+  }
+  const result=reply.data;
+  if (typeof result.sessionToken==='string') {
     updateToken(result.sessionToken);
     delete result.sessionToken;
   }
   return result;
 }
-const post=(path,data)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+const post=(path,data)=>api(path,{method:'POST',data});
 function toast(message) {
   clearTimeout(toastTimer);
   notice.textContent=message;
@@ -92,16 +92,19 @@ async function loadPhoto(image,signal) {
   const abort=()=>request.abort();
   if (signal.aborted || !id) return;
   signal.addEventListener('abort',abort,{once:true});
-  const timeout=setTimeout(abort,15000);
+  const timeout=setTimeout(abort,22000);
   const current=()=>!signal.aborted && image.isConnected && image.dataset.journalPhoto===id;
   message.textContent='正在打開照片…';
   retry.hidden=true;
   try {
-    const response=await apiFetch(photo(id),{signal:request.signal});
-    if (!response.ok || response.headers.get('Content-Type')?.split(';')[0]!=='image/jpeg') {
-      throw new Error('無法載入照片。');
+    let blob=recentPhotos.get(id);
+    if (!blob) {
+      const {image:encoded}=await api('/photos/'+encodeURIComponent(id),{signal:request.signal});
+      const bytes=Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));
+      blob=new Blob([bytes],{type:'image/jpeg'});
+      recentPhotos.set(id,blob);
+      if (recentPhotos.size>18) recentPhotos.delete(recentPhotos.keys().next().value);
     }
-    const blob=await response.blob();
     if (!current()) return;
     const url=URL.createObjectURL(blob);
     displayedPhotos.add(url);
@@ -474,7 +477,8 @@ async function openTeacherLetters() {
 function detailView() {
   paint(title('教師儀表板',esc(detail.name)+'的觀察日記','學生編號 '+short(detail.id)+' · '+records.length+' 筆紀錄',
     button('回學生名單','back')+button('更新紀錄','refresh-student')+button('刪除學生資料','delete-student'))+compare()+
-    `<section class="panel detail-list"><h2 class="section-title">觀察紀錄</h2>${recordList(false)}</section>
+    `<section class="panel detail-list"><div class="letter-heading"><h2 class="section-title">觀察紀錄</h2>
+    ${button('新增觀察','teacher-new-record')}</div>${records.length?recordList(true):recordList(false)}</section>
     <dialog id="delete-student-dialog" aria-labelledby="delete-student-title" aria-describedby="delete-student-explanation">
       <form id="delete-student-form" class="gate-form" data-id="${esc(detail.id)}">
         <h2 id="delete-student-title">刪除學生資料</h2>
@@ -486,6 +490,9 @@ function detailView() {
         </div>
       </form>
     </dialog>`);
+}
+function teacherRecordView() {
+  paint(title('教師儀表板',esc(detail.name)+'的觀察日記','',button('回這位學生的日記','refresh-student'))+recordForm());
 }
 async function loadRecords() { records=(await api('/observations')).observations; }
 async function loadClass() {
@@ -556,6 +563,14 @@ async function compress(file) {
     throw new Error('請選擇較小的照片。');
   } finally { URL.revokeObjectURL(url); }
 }
+function encodePhoto(blob) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result.split(',')[1]);
+    reader.onerror=()=>reject(new Error('有一張照片無法讀取，請重新選擇。'));
+    reader.readAsDataURL(blob);
+  });
+}
 
 async function toggleStudentPhoto(control) {
   const form=control.form;
@@ -567,6 +582,7 @@ async function toggleStudentPhoto(control) {
   submitButton.disabled=true;
   try {
     const changed=await post('/observations/'+encodeURIComponent(id)+'/photo',{version:Number(version),withdrawn:hide});
+    recentPhotos.delete(id);
     const item=currentRecord();
     const photo=photoEntries(item).find(photo=>photo.id===id);
     if (photo&&photo.photo_version<=changed.photo_version) Object.assign(photo,changed);
@@ -684,15 +700,17 @@ document.addEventListener('submit',async event=>{
         data.set('species','other');
         data.set('plantName',label(plant));
       }
-      for (const image of uploads) {
-        data.append('photo',image.blob,'observation.jpg');
-        data.append('photoToken',image.token);
-      }
-      await api('/observations',{method:'POST',body:data});
-      await loadRecords();
+      const photos=await Promise.all(uploads.map(async image=>({token:image.token,image:await encodePhoto(image.blob)})));
+      const studentId=teacher ? detail.id : null;
+      const path=studentId ? '/classroom/'+encodeURIComponent(studentId)+'/observations' : '/observations';
+      await post(path,{...Object.fromEntries(data),photos});
       clearUpload();
       screen='home';
-      studentView();
+      if (studentId) await loadStudent(studentId,false);
+      else {
+        await loadRecords();
+        studentView();
+      }
       toast('這天的觀察存好了。');
     }
   } catch (failure) {
@@ -757,7 +775,7 @@ document.addEventListener('change',async event=>{
     const target=currentRecord();
     if (existing||target||previousPlant!==plant) {
       clearUpload();
-      studentView();
+      if (teacher) teacherRecordView(); else studentView();
       const next=document.querySelector(`#record-form [name="${input.name}"]`);
       (plant===newPlant&&input.name==='species'?document.querySelector('[name=plantName]'):next)?.focus();
     }
@@ -789,20 +807,19 @@ document.addEventListener('click',async event=>{
       const image=actionButton.closest('.journal-photo').querySelector('img');
       await loadPhoto(image,photoRequests.signal);
     } else if (action==='logout') {
-      if (pages) updateToken('');
-      else await post('/logout',{});
+      updateToken('');
       location.reload();
     }
-    else if (action==='edit'||action==='tab') {
+    else if (action==='edit'||action==='tab'||action==='teacher-new-record') {
       clearUpload();
-      screen=action==='edit'?'record':target;
+      screen=action==='tab'?target:'record';
       plant=key||plant;
       if (screen==='compare'&&!key&&getDays().length<2) {
         plant=plantChoices().find(([type])=>getDays(type).length>=2)?.[0]??(plant===newPlant?'mugwort':plant);
       }
       day=edit||'';
       first=second=firstPhoto=secondPhoto='';
-      await studentView();
+      if (teacher) teacherRecordView(); else await studentView();
     } else if (action==='unpick-photo') {
       if (actionButton.form.getAttribute('aria-busy')==='true') return;
       const selected=uploads.find(image=>image.token===id);
@@ -833,7 +850,7 @@ document.addEventListener('click',async event=>{
 try {
   const session=await api('/session');
   user=session.user;
-  if (pages && !user && sessionToken) updateToken('');
+  if (!user && sessionToken) updateToken('');
   today=session.today;
   top();
   if (teacher&&user?.role==='teacher') {
