@@ -3,6 +3,45 @@
 
   const homepageFeatures = Object.freeze([
     Object.freeze({
+      id: 'grade4-battery-circuits',
+      grades: Object.freeze(['4']),
+      gradeLabel: '四年級',
+      subject: 'science',
+      icon: 'fas fa-battery-full',
+      title: '電池的串聯和並聯',
+      description: '比較單顆電池、電池串聯和電池並聯時的亮度與持續時間，也可以自由接線。',
+      url: 'grade4-lab/2_1.html',
+      actionLabel: '開始實驗',
+      actionIcon: 'fas fa-flask',
+      publishedAt: '2026-12-02'
+    }),
+    Object.freeze({
+      id: 'grade4-bulb-circuits',
+      grades: Object.freeze(['4']),
+      gradeLabel: '四年級',
+      subject: 'science',
+      icon: 'fas fa-lightbulb',
+      title: '燈泡的串聯和並聯',
+      description: '用一顆電池比較兩種燈泡接法，觀察其中一個燈泡故障時的變化。',
+      url: 'grade4-lab/2_2.html',
+      actionLabel: '開始實驗',
+      actionIcon: 'fas fa-flask',
+      publishedAt: '2026-12-02'
+    }),
+    Object.freeze({
+      id: 'grade4-light-reflection',
+      grades: Object.freeze(['4']),
+      gradeLabel: '四年級',
+      subject: 'science',
+      icon: 'fas fa-sun',
+      title: '光的反射',
+      description: '轉動鏡子或改變雷射筆的照射方向，觀察並記錄反射光的路線。',
+      url: 'grade4-lab/2_3.html',
+      actionLabel: '開始實驗',
+      actionIcon: 'fas fa-flask',
+      publishedAt: '2026-12-02'
+    }),
+    Object.freeze({
       id: 'air-and-combustion',
       grades: Object.freeze(['5']),
       gradeLabel: '五年級',

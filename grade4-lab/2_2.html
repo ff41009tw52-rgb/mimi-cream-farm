@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2-2 燈泡的串聯和並聯 — 互動實驗室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入字體 (Noto Sans TC 與 Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #f0f9ff;
+    }
+
+    /* 電流流動動畫 */
+    @keyframes flowNormal {
+      from { stroke-dashoffset: 40; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowSlow {
+      from { stroke-dashoffset: 40; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowFast {
+      from { stroke-dashoffset: 40; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .current-flow-normal {
+      stroke-dasharray: 6 14;
+      animation: flowNormal 1s linear infinite;
+    }
+    .current-flow-slow {
+      stroke-dasharray: 6 14;
+      animation: flowSlow 1.8s linear infinite;
+    }
+    .current-flow-fast {
+      stroke-dasharray: 6 14;
+      animation: flowFast 0.55s linear infinite;
+    }
+
+    /* 燈泡互動效果 */
+    .bulb-interactive {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .bulb-interactive:hover {
+      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.5));
+    }
+
+    /* 柔和平滑過渡 */
+    .glow-transition {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="bg-white text-teal-600 font-black px-3 py-1 rounded-full text-lg shadow-sm">2-2</span>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-wide">燈泡的串聯和並聯</h1>
+          <p class="text-teal-50 text-xs sm:text-sm">自然科學互動實驗室：觀察燈泡連接方式對亮度的影響</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <button id="btn-guide" class="bg-white/20 hover:bg-white/30 text-white text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 backdrop-blur-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          操作說明
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 訊息提示列 (取代 alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- 左側：互動實驗操作台 (7欄) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- 實驗模式選擇器 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+            步驟一：選擇電路連接方式
+          </h2>
+          <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1 顆電池</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="setMode('single')" id="tab-single"
+            class="mode-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">基準對照組</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">1 燈泡</span>
+            </div>
+            <span class="text-xs text-slate-500">觀察原本的標準亮度</span>
+          </button>
+
+          <button onclick="setMode('series')" id="tab-series"
+            class="mode-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">燈泡串聯</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">小恩的接法</span>
+            </div>
+            <span class="text-xs text-slate-500">兩燈泡接在同一通路</span>
+          </button>
+
+          <button onclick="setMode('parallel')" id="tab-parallel"
+            class="mode-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">燈泡並聯</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">小晴的接法</span>
+            </div>
+            <span class="text-xs text-slate-500">兩燈泡形成不同通路</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 電路模擬畫布卡片 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden flex flex-col">
+        <!-- 工具列 -->
+        <div class="bg-slate-50 border-b border-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <!-- 電源開關按鈕 -->
+            <button id="btn-power" onclick="togglePower()"
+              class="px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm">
+              <span id="power-dot" class="w-2.5 h-2.5 rounded-full"></span>
+              <span id="power-text">電源：開啟</span>
+            </button>
+
+            <!-- 電流動畫開關 -->
+            <button id="btn-current" onclick="toggleCurrent()"
+              class="px-3.5 py-2 rounded-xl font-medium text-sm border transition flex items-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              <span id="current-text">顯示電流：開</span>
+            </button>
+          </div>
+
+          <!-- 修復所有燈泡按鈕 -->
+          <button id="btn-repair" onclick="repairAllBulbs()"
+            class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            修復壞掉的燈泡
+          </button>
+        </div>
+
+        <!-- SVG 互動電路區 -->
+        <div class="relative bg-gradient-to-b from-slate-800 to-slate-900 p-3 sm:p-5 flex items-center justify-center">
+          <!-- 左上角互動提示標籤 -->
+          <div class="absolute top-3 left-3 bg-white/10 backdrop-blur-md text-slate-200 text-xs px-3 py-1.5 rounded-full border border-white/10 flex items-center gap-1.5 pointer-events-none">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            提示：直接點擊「燈泡」可模擬燈泡壞掉！
+          </div>
+
+          <svg id="circuit-svg" viewBox="0 0 640 370" class="w-full h-auto max-h-[390px] select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- 燈泡標準強光暈 -->
+              <radialGradient id="glow-bright" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                <stop offset="35%" stop-color="#facc15" stop-opacity="0.65"/>
+                <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+              <!-- 燈泡微弱光暈 (串聯用) -->
+              <radialGradient id="glow-dim" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65"/>
+                <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+              <!-- 電池金屬漸層 -->
+              <linearGradient id="battery-blue" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0369a1"/>
+              </linearGradient>
+              <linearGradient id="battery-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#ca8a04"/>
+              </linearGradient>
+              <linearGradient id="brass-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#b45309"/>
+                <stop offset="45%" stop-color="#fcd34d"/>
+                <stop offset="100%" stop-color="#92400e"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 背景實驗墊格線 -->
+            <g stroke="#334155" stroke-width="0.6" opacity="0.45">
+              <path d="M0 40 H640 M0 80 H640 M0 120 H640 M0 160 H640 M0 200 H640 M0 240 H640 M0 280 H640 M0 320 H640" />
+              <path d="M40 0 V370 M80 0 V370 M120 0 V370 M160 0 V370 M200 0 V370 M240 0 V370 M280 0 V370 M320 0 V370 M360 0 V370 M400 0 V370 M440 0 V370 M480 0 V370 M520 0 V370 M560 0 V370 M600 0 V370" />
+            </g>
+
+            <!-- 動態電路容器 (由 JS 繪製導線、電流動畫、電池與燈泡) -->
+            <g id="wires-layer"></g>
+            <g id="current-layer"></g>
+            <g id="battery-layer"></g>
+            <g id="bulbs-layer"></g>
+          </svg>
+        </div>
+
+        <!-- 即時儀表板與狀態說明 -->
+        <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div class="text-xs text-slate-500 mb-1">燈泡亮度觀察</div>
+            <div id="status-brightness" class="text-base font-bold text-amber-600">標準亮度 (100%)</div>
+            <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+              <div id="bar-brightness" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div class="text-xs text-slate-500 mb-1">電流通路狀態</div>
+            <div id="status-path" class="text-base font-bold text-sky-600">1 條完整通路</div>
+            <div id="status-path-desc" class="text-xs text-slate-500 mt-1">電流順利通過燈泡</div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div class="text-xs text-slate-500 mb-1">電池電力持續時間</div>
+            <div id="status-battery" class="text-base font-bold text-teal-600">標準時間</div>
+            <div id="status-battery-desc" class="text-xs text-slate-500 mt-1">單一燈泡耗電速度</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 觀念小百科 (隨模式切換) -->
+      <div id="concept-box" class="bg-teal-50 border border-teal-200 rounded-2xl p-4 flex items-start gap-3">
+        <div class="bg-teal-500 text-white p-2 rounded-xl shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+        </div>
+        <div>
+          <h3 id="concept-title" class="font-bold text-teal-900 text-sm mb-1">基準對照組（1 個電池 + 1 個燈泡）</h3>
+          <p id="concept-desc" class="text-teal-800 text-sm leading-relaxed">
+            先連接一個電池和一個燈泡，形成通路。請仔細記住現在的燈泡亮度，再切換成「燈泡串聯」或「燈泡並聯」來比較亮度的變化！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：實驗紀錄表與延伸挑戰 (5欄) -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- 實驗紀錄表 (對應課本步驟 2) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            步驟二：兩個燈泡的連接方式實驗紀錄表
+          </h2>
+          <button onclick="resetRecord()" class="text-xs text-slate-400 hover:text-slate-600 underline">重設表格</button>
+        </div>
+
+        <p class="text-xs text-slate-500 mb-4">
+          請先點選「我的預測」，實際在左側操作觀察後，再記錄「實驗結果」（與 1 個燈泡的亮度比較）。
+        </p>
+
+        <!-- 紀錄表格 -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-teal-50 text-teal-900">
+                <th class="border border-teal-200 p-2 text-center font-bold w-1/4" rowspan="2">燈泡<br>連接方式</th>
+                <th class="border border-teal-200 p-1.5 text-center font-bold" colspan="2">燈泡亮度的變化</th>
+                <th class="border border-teal-200 p-2 text-center font-bold w-1/5" rowspan="2">預測與結果<br>是否相同</th>
+              </tr>
+              <tr class="bg-teal-50/70 text-teal-800 text-xs">
+                <th class="border border-teal-200 p-1.5 text-center">我的預測</th>
+                <th class="border border-teal-200 p-1.5 text-center">實驗結果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 燈泡串聯列 -->
+              <tr>
+                <td class="border border-slate-200 p-2.5 text-center font-bold text-sky-700 bg-sky-50/40">
+                  燈泡串聯
+                  <div class="text-[11px] font-normal text-slate-500 mt-0.5">小恩的接法</div>
+                </td>
+                <td class="border border-slate-200 p-2">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
+                      <input type="radio" name="pred-series" value="brighter" onchange="updateComparison('series')" class="accent-teal-600 w-4 h-4"> 更亮
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
+                      <input type="radio" name="pred-series" value="same" onchange="updateComparison('series')" class="accent-teal-600 w-4 h-4"> 不變
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
+                      <input type="radio" name="pred-series" value="dimmer" onchange="updateComparison('series')" class="accent-teal-600 w-4 h-4"> 更暗
+                    </label>
+                  </div>
+                </td>
+                <td class="border border-slate-200 p-2">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-sky-600">
+                      <input type="radio" name="res-series" value="brighter" onchange="updateComparison('series')" class="accent-sky-600 w-4 h-4"> 更亮
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-sky-600">
+                      <input type="radio" name="res-series" value="same" onchange="updateComparison('series')" class="accent-sky-600 w-4 h-4"> 不變
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-sky-600">
+                      <input type="radio" name="res-series" value="dimmer" onchange="updateComparison('series')" class="accent-sky-600 w-4 h-4"> 更暗
+                    </label>
+                  </div>
+                </td>
+                <td id="cmp-series" class="border border-slate-200 p-2 text-center text-xs text-slate-400 font-bold">
+                  待填寫
+                </td>
+              </tr>
+
+              <!-- 燈泡並聯列 -->
+              <tr>
+                <td class="border border-slate-200 p-2.5 text-center font-bold text-amber-700 bg-amber-50/40">
+                  燈泡並聯
+                  <div class="text-[11px] font-normal text-slate-500 mt-0.5">小晴的接法</div>
+                </td>
+                <td class="border border-slate-200 p-2">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
+                      <input type="radio" name="pred-parallel" value="brighter" onchange="updateComparison('parallel')" class="accent-teal-600 w-4 h-4"> 更亮
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
+                      <input type="radio" name="pred-parallel" value="same" onchange="updateComparison('parallel')" class="accent-teal-600 w-4 h-4"> 不變
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
+                      <input type="radio" name="pred-parallel" value="dimmer" onchange="updateComparison('parallel')" class="accent-teal-600 w-4 h-4"> 更暗
+                    </label>
+                  </div>
+                </td>
+                <td class="border border-slate-200 p-2">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-amber-600">
+                      <input type="radio" name="res-parallel" value="brighter" onchange="updateComparison('parallel')" class="accent-amber-600 w-4 h-4"> 更亮
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-amber-600">
+                      <input type="radio" name="res-parallel" value="same" onchange="updateComparison('parallel')" class="accent-amber-600 w-4 h-4"> 不變
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-amber-600">
+                      <input type="radio" name="res-parallel" value="dimmer" onchange="updateComparison('parallel')" class="accent-amber-600 w-4 h-4"> 更暗
+                    </label>
+                  </div>
+                </td>
+                <td id="cmp-parallel" class="border border-slate-200 p-2 text-center text-xs text-slate-400 font-bold">
+                  待填寫
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 檢查按鈕與結果回饋 -->
+        <div class="mt-4 flex flex-col gap-3">
+          <button onclick="checkRecord()"
+            class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white font-bold rounded-xl shadow-sm transition active:scale-[0.99]">
+            核對實驗結果與結論
+          </button>
+
+          <!-- 實驗結論顯示區 (核對正確後展開) -->
+          <div id="conclusion-card" class="hidden rounded-xl p-3.5 text-sm border"></div>
+        </div>
+      </div>
+
+      <!-- 延伸探究：其中一個燈泡壞掉了？ (對應課本右下角提問) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 sm:p-5">
+        <h2 class="text-base font-bold text-slate-700 flex items-center gap-2 mb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          延伸探究：如果其中一個燈泡壞掉了？
+        </h2>
+        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+          試著在左側電路圖中，分別在「串聯」與「並聯」模式下<strong>點擊其中一個燈泡</strong>讓它壞掉，觀察另一個燈泡的變化，再回答下方問題：
+        </p>
+
+        <div class="space-y-3">
+          <!-- 問題 1 -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <div class="text-sm font-bold text-slate-700 mb-2">1. 燈泡「串聯」時，其中一個燈泡壞掉，另一個燈泡會？</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="answerQuiz(1, 'off', this)" class="quiz-btn-1 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-sky-50 transition">也不會亮（熄滅）</button>
+              <button onclick="answerQuiz(1, 'on', this)" class="quiz-btn-1 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-sky-50 transition">依然會繼續亮</button>
+            </div>
+            <div id="quiz-fb-1" class="hidden mt-2 text-xs font-medium rounded-lg p-2"></div>
+          </div>
+
+          <!-- 問題 2 -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <div class="text-sm font-bold text-slate-700 mb-2">2. 燈泡「並聯」時，其中一個燈泡壞掉，另一個燈泡會？</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="answerQuiz(2, 'off', this)" class="quiz-btn-2 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-amber-50 transition">也不會亮（熄滅）</button>
+              <button onclick="answerQuiz(2, 'on', this)" class="quiz-btn-2 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-amber-50 transition">依然會繼續亮</button>
+            </div>
+            <div id="quiz-fb-2" class="hidden mt-2 text-xs font-medium rounded-lg p-2"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 操作說明彈窗 Modal -->
+  <div id="guide-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-800">實驗操作指南</h3>
+        <button onclick="closeGuide()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <ol class="space-y-2.5 text-sm text-slate-600 list-decimal list-inside leading-relaxed">
+        <li><strong>先看對照組：</strong>觀察 1 顆電池接 1 個燈泡的標準亮度。</li>
+        <li><strong>切換接法：</strong>依序切換「燈泡串聯（小恩）」與「燈泡並聯（小晴）」，觀察燈泡亮度與電流通路數量。</li>
+        <li><strong>模擬燈泡故障：</strong>直接點擊電路圖上的任何一個燈泡，可以模擬該燈泡燒壞或鬆脫，再點一次即可修復。</li>
+        <li><strong>完成紀錄表：</strong>在右側填寫預測與實驗結果，點擊核對按鈕即可看到完整結論！</li>
+      </ol>
+      <button onclick="closeGuide()" class="mt-5 w-full py-2.5 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl transition">
+        開始做實驗！
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 狀態管理 (State Management)
+    // ==========================================
+    const state = {
+      mode: 'single',      // 'single' | 'series' | 'parallel'
+      powerOn: true,       // 電源開關
+      showCurrent: true,   // 顯示電流動畫
+      broken: {            // 各燈泡故障狀態
+        b1: false,
+        b2: false
+      }
+    };
+
+    // 觀念解說資料
+    const modeInfo = {
+      single: {
+        title: '基準對照組（1 個電池 + 1 個燈泡）',
+        desc: '用電線連接一個電池和一個燈泡，形成單一通路。請記住這個「標準亮度」，作為接下來串聯與並聯比較的基準。'
+      },
+      series: {
+        title: '燈泡串聯（小恩的接法）',
+        desc: '用電線將兩個燈泡連接在「同一個通路」上。因為兩個燈泡共用同一條通路的電力，所以燈泡的亮度會比原本「更暗」；只要其中一個燈泡壞掉，整條通路就會斷路！'
+      },
+      parallel: {
+        title: '燈泡並聯（小晴的接法）',
+        desc: '兩個燈泡分別和電池連接，形成「不同的通路」。每個燈泡都能獲得完整的電力，所以亮度「維持不變」；但同時供應兩條通路，電池電力大約只能持續原來的一半時間喔！'
+      }
+    };
+
+    // ==========================================
+    // 初始化與事件綁定
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-guide').addEventListener('click', openGuide);
+      document.getElementById('guide-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'guide-modal') closeGuide();
+      });
+      renderAll();
+    });
+
+    function openGuide() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuide() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 顯示輕量提示訊息 (不使用 alert)
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-teal-600 text-white',
+        warn: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // ==========================================
+    // 互動控制函式
+    // ==========================================
+    function setMode(newMode) {
+      state.mode = newMode;
+      // 切換模式時自動修復燈泡，讓學生先看正常狀態
+      state.broken.b1 = false;
+      state.broken.b2 = false;
+      renderAll();
+    }
+
+    function togglePower() {
+      state.powerOn = !state.powerOn;
+      renderAll();
+    }
+
+    function toggleCurrent() {
+      state.showCurrent = !state.showCurrent;
+      renderAll();
+    }
+
+    function toggleBulbFault(bulbId) {
+      state.broken[bulbId] = !state.broken[bulbId];
+      const name = bulbId === 'b1' ? (state.mode === 'single' ? '燈泡' : '燈泡 A') : '燈泡 B';
+      if (state.broken[bulbId]) {
+        showToast(`${name} 已模擬故障（斷路），請觀察電路變化！`, 'warn');
+      } else {
+        showToast(`${name} 已修復完畢！`, 'success');
+      }
+      renderAll();
+    }
+
+    function repairAllBulbs() {
+      state.broken.b1 = false;
+      state.broken.b2 = false;
+      showToast('已修復所有燈泡！', 'success');
+      renderAll();
+    }
+
+    // ==========================================
+    // 物理邏輯計算 (Physics Evaluation)
+    // ==========================================
+    function evaluateCircuit() {
+      // 回傳各燈泡亮度 (0:熄滅, 0.45:微暗, 1:標準亮) 與各導線電流速度
+      if (!state.powerOn) {
+        return {
+          b1Brightness: 0,
+          b2Brightness: 0,
+          mainFlow: 'none',
+          branch1Flow: 'none',
+          branch2Flow: 'none',
+          activePaths: 0
+        };
+      }
+
+      if (state.mode === 'single') {
+        const ok = !state.broken.b1;
+        return {
+          b1Brightness: ok ? 1 : 0,
+          b2Brightness: 0,
+          mainFlow: ok ? 'normal' : 'none',
+          branch1Flow: ok ? 'normal' : 'none',
+          branch2Flow: 'none',
+          activePaths: ok ? 1 : 0
+        };
+      }
+
+      if (state.mode === 'series') {
+        // 串聯：任一燈泡故障則整條斷路
+        const ok = !state.broken.b1 && !state.broken.b2;
+        return {
+          b1Brightness: ok ? 0.45 : 0,
+          b2Brightness: ok ? 0.45 : 0,
+          mainFlow: ok ? 'slow' : 'none',
+          branch1Flow: ok ? 'slow' : 'none',
+          branch2Flow: ok ? 'slow' : 'none',
+          activePaths: ok ? 1 : 0
+        };
+      }
+
+      if (state.mode === 'parallel') {
+        // 並聯：各自獨立通路
+        const ok1 = !state.broken.b1;
+        const ok2 = !state.broken.b2;
+        const count = (ok1 ? 1 : 0) + (ok2 ? 1 : 0);
+        return {
+          b1Brightness: ok1 ? 1 : 0,
+          b2Brightness: ok2 ? 1 : 0,
+          mainFlow: count === 2 ? 'fast' : (count === 1 ? 'normal' : 'none'),
+          branch1Flow: ok1 ? 'normal' : 'none',
+          branch2Flow: ok2 ? 'normal' : 'none',
+          activePaths: count
+        };
+      }
+    }
+
+    // ==========================================
+    // 畫面渲染 (UI & SVG Rendering)
+    // ==========================================
+    function renderAll() {
+      const physics = evaluateCircuit();
+      updateControlsUI();
+      updateStatusDashboard(physics);
+      renderSVG(physics);
+    }
+
+    function updateControlsUI() {
+      // 模式按鈕樣式
+      ['single', 'series', 'parallel'].forEach(m => {
+        const btn = document.getElementById(`tab-${m}`);
+        if (state.mode === m) {
+          btn.classList.add('border-teal-500', 'bg-teal-50/60', 'shadow-sm');
+          btn.classList.remove('border-slate-200', 'bg-white', 'hover:border-slate-300');
+        } else {
+          btn.classList.remove('border-teal-500', 'bg-teal-50/60', 'shadow-sm');
+          btn.classList.add('border-slate-200', 'bg-white', 'hover:border-slate-300');
+        }
+      });
+
+      // 電源按鈕樣式
+      const btnPower = document.getElementById('btn-power');
+      const powerDot = document.getElementById('power-dot');
+      const powerText = document.getElementById('power-text');
+      if (state.powerOn) {
+        btnPower.className = 'px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm bg-emerald-500 hover:bg-emerald-600 text-white';
+        powerDot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-pulse';
+        powerText.textContent = '電源：開啟';
+      } else {
+        btnPower.className = 'px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm bg-slate-200 hover:bg-slate-300 text-slate-700';
+        powerDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        powerText.textContent = '電源：關閉';
+      }
+
+      // 電流按鈕文字
+      const btnCurrent = document.getElementById('btn-current');
+      document.getElementById('current-text').textContent = state.showCurrent ? '顯示電流：開' : '顯示電流：關';
+      if (state.showCurrent) {
+        btnCurrent.classList.add('border-amber-300', 'bg-amber-50', 'text-amber-800');
+        btnCurrent.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+      } else {
+        btnCurrent.classList.remove('border-amber-300', 'bg-amber-50', 'text-amber-800');
+        btnCurrent.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+      }
+
+      // 修復按鈕顯示與否
+      const hasBroken = state.broken.b1 || (state.mode !== 'single' && state.broken.b2);
+      const btnRepair = document.getElementById('btn-repair');
+      if (hasBroken) {
+        btnRepair.classList.remove('hidden');
+      } else {
+        btnRepair.classList.add('hidden');
+      }
+
+      // 觀念解說
+      document.getElementById('concept-title').textContent = modeInfo[state.mode].title;
+      document.getElementById('concept-desc').textContent = modeInfo[state.mode].desc;
+    }
+
+    function updateStatusDashboard(p) {
+      const elBright = document.getElementById('status-brightness');
+      const barBright = document.getElementById('bar-brightness');
+      const elPath = document.getElementById('status-path');
+      const elPathDesc = document.getElementById('status-path-desc');
+      const elBatt = document.getElementById('status-battery');
+      const elBattDesc = document.getElementById('status-battery-desc');
+
+      if (!state.powerOn) {
+        elBright.textContent = '熄滅 (0%)';
+        elBright.className = 'text-base font-bold text-slate-400';
+        barBright.style.width = '0%';
+        elPath.textContent = '電源已關閉';
+        elPath.className = 'text-base font-bold text-slate-500';
+        elPathDesc.textContent = '請開啟電源觀察電路';
+        elBatt.textContent = '未耗電';
+        elBatt.className = 'text-base font-bold text-slate-500';
+        elBattDesc.textContent = '電池處於待機狀態';
+        return;
+      }
+
+      if (state.mode === 'single') {
+        if (p.b1Brightness > 0) {
+          elBright.textContent = '標準亮度 (100%)';
+          elBright.className = 'text-base font-bold text-amber-500';
+          barBright.style.width = '100%';
+          elPath.textContent = '1 條完整通路';
+          elPath.className = 'text-base font-bold text-sky-600';
+          elPathDesc.textContent = '電流順利通過燈泡';
+          elBatt.textContent = '標準時間 (100%)';
+          elBatt.className = 'text-base font-bold text-teal-600';
+          elBattDesc.textContent = '單一燈泡正常耗電';
+        } else {
+          elBright.textContent = '熄滅 (斷路)';
+          elBright.className = 'text-base font-bold text-rose-500';
+          barBright.style.width = '0%';
+          elPath.textContent = '通路中斷';
+          elPath.className = 'text-base font-bold text-rose-500';
+          elPathDesc.textContent = '燈泡故障導致無法通電';
+          elBatt.textContent = '未耗電';
+          elBatt.className = 'text-base font-bold text-slate-500';
+          elBattDesc.textContent = '無電流通過';
+        }
+      } else if (state.mode === 'series') {
+        if (p.b1Brightness > 0) {
+          elBright.textContent = '較暗 (亮度減弱)';
+          elBright.className = 'text-base font-bold text-amber-600';
+          barBright.style.width = '45%';
+          elPath.textContent = '1 條共用通路';
+          elPath.className = 'text-base font-bold text-sky-600';
+          elPathDesc.textContent = '電流依序流過兩個燈泡';
+          elBatt.textContent = '較長（耗電較慢）';
+          elBatt.className = 'text-base font-bold text-teal-600';
+          elBattDesc.textContent = '總電流較小，較省電';
+        } else {
+          elBright.textContent = '全部熄滅 (斷路)';
+          elBright.className = 'text-base font-bold text-rose-500';
+          barBright.style.width = '0%';
+          elPath.textContent = '整條通路中斷！';
+          elPath.className = 'text-base font-bold text-rose-500';
+          elPathDesc.textContent = '串聯時一顆壞掉，全部都不亮';
+          elBatt.textContent = '未耗電';
+          elBatt.className = 'text-base font-bold text-slate-500';
+          elBattDesc.textContent = '電路斷開無電流';
+        }
+      } else if (state.mode === 'parallel') {
+        if (p.activePaths === 2) {
+          elBright.textContent = '維持原亮度 (100%)';
+          elBright.className = 'text-base font-bold text-amber-500';
+          barBright.style.width = '100%';
+          elPath.textContent = '2 條獨立通路';
+          elPath.className = 'text-base font-bold text-sky-600';
+          elPathDesc.textContent = '兩燈泡各自接回電池';
+          elBatt.textContent = '約一半時間 (50%)';
+          elBatt.className = 'text-base font-bold text-orange-600';
+          elBattDesc.textContent = '同時供應兩通路，耗電加倍';
+        } else if (p.activePaths === 1) {
+          elBright.textContent = '正常燈泡仍維持 100%';
+          elBright.className = 'text-base font-bold text-amber-500';
+          barBright.style.width = '100%';
+          elPath.textContent = '剩餘 1 條通路運作';
+          elPath.className = 'text-base font-bold text-emerald-600';
+          elPathDesc.textContent = '並聯互不影響，另一顆照常發亮！';
+          elBatt.textContent = '標準時間 (100%)';
+          elBatt.className = 'text-base font-bold text-teal-600';
+          elBattDesc.textContent = '目前僅供應一顆燈泡';
+        } else {
+          elBright.textContent = '全部熄滅 (斷路)';
+          elBright.className = 'text-base font-bold text-rose-500';
+          barBright.style.width = '0%';
+          elPath.textContent = '兩條通路皆中斷';
+          elPath.className = 'text-base font-bold text-rose-500';
+          elPathDesc.textContent = '兩顆燈泡皆已故障';
+          elBatt.textContent = '未耗電';
+          elBatt.className = 'text-base font-bold text-slate-500';
+          elBattDesc.textContent = '無電流通過';
+        }
+      }
+    }
+
+    // ==========================================
+    // SVG 電路元件繪製
+    // ==========================================
+    function renderSVG(p) {
+      const wiresLayer = document.getElementById('wires-layer');
+      const currentLayer = document.getElementById('current-layer');
+      const batteryLayer = document.getElementById('battery-layer');
+      const bulbsLayer = document.getElementById('bulbs-layer');
+
+      wiresLayer.innerHTML = '';
+      currentLayer.innerHTML = '';
+      batteryLayer.innerHTML = '';
+      bulbsLayer.innerHTML = '';
+
+      // 輔助函式：建立導線路徑
+      const addWire = (d, color) => {
+        wiresLayer.innerHTML += `<path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />`;
+      };
+
+      // 輔助函式：建立電流流動動畫路徑
+      const addFlow = (d, speed) => {
+        if (!state.showCurrent || speed === 'none') return;
+        const cls = speed === 'fast' ? 'current-flow-fast' : (speed === 'slow' ? 'current-flow-slow' : 'current-flow-normal');
+        currentLayer.innerHTML += `<path d="${d}" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round" class="${cls}" />`;
+      };
+
+      // 繪製底部水平電池 (統一擺放位置，類似課本實驗圖：左正極+，右負極-)
+      // 電池中心在 (320, 295)，寬 140，高 46 -> 左端點 245 (+)，右端點 395 (-)
+      batteryLayer.innerHTML = createBatterySVG(320, 295);
+
+      if (state.mode === 'single') {
+        // 1 顆燈泡置中於 (320, 125)
+        // 紅線 (正極 -> 燈泡左接點 298,160)
+        const redPath = 'M 245 295 L 155 295 Q 130 295 130 270 L 130 185 Q 130 160 155 160 L 298 160';
+        // 黑線 (燈泡右接點 342,160 -> 負極)
+        const blackPath = 'M 342 160 L 485 160 Q 510 160 510 185 L 510 270 Q 510 295 485 295 L 395 295';
+
+        addWire(redPath, '#ef4444');
+        addWire(blackPath, '#94a3b8');
+
+        addFlow(redPath, p.mainFlow);
+        addFlow(blackPath, p.mainFlow);
+
+        bulbsLayer.innerHTML = createBulbSVG(320, 125, 'b1', '燈泡', p.b1Brightness, state.broken.b1);
+      }
+      else if (state.mode === 'series') {
+        // 串聯：兩顆燈泡並排於上方 (220, 125) 與 (420, 125)
+        const redPath = 'M 245 295 L 125 295 Q 100 295 100 270 L 100 185 Q 100 160 125 160 L 198 160';
+        const midPath = 'M 242 160 L 398 160';
+        const blackPath = 'M 442 160 L 515 160 Q 540 160 540 185 L 540 270 Q 540 295 515 295 L 395 295';
+
+        addWire(redPath, '#ef4444');
+        addWire(midPath, '#cbd5e1');
+        addWire(blackPath, '#94a3b8');
+
+        addFlow(redPath, p.mainFlow);
+        addFlow(midPath, p.mainFlow);
+        addFlow(blackPath, p.mainFlow);
+
+        bulbsLayer.innerHTML =
+          createBulbSVG(220, 125, 'b1', '燈泡 A', p.b1Brightness, state.broken.b1) +
+          createBulbSVG(420, 125, 'b2', '燈泡 B', p.b2Brightness, state.broken.b2);
+      }
+      else if (state.mode === 'parallel') {
+        // 並聯：上下兩個獨立分支，燈泡 A 在上方 (320, 75)，燈泡 B 在中間 (320, 185)
+        // 主幹紅線：電池正極 (245, 295) -> 分流點 (135, 220)
+        const mainRed = 'M 245 295 L 155 295 Q 135 295 135 275 L 135 220';
+        // 分支 B 紅線：(135, 220) -> 燈泡 B 左接點 (298, 220)
+        const b2Red = 'M 135 220 L 298 220';
+        // 分支 A 紅線：(135, 220) -> 往上到 (135, 110) -> 燈泡 A 左接點 (298, 110)
+        const b1Red = 'M 135 220 L 135 130 Q 135 110 155 110 L 298 110';
+
+        // 分支 A 黑線：燈泡 A 右接點 (342, 110) -> 匯流點 (505, 220)
+        const b1Black = 'M 342 110 L 485 110 Q 505 110 505 130 L 505 220';
+        // 分支 B 黑線：燈泡 B 右接點 (342, 220) -> 匯流點 (505, 220)
+        const b2Black = 'M 342 220 L 505 220';
+        // 主幹黑線：匯流點 (505, 220) -> 電池負極 (395, 295)
+        const mainBlack = 'M 505 220 L 505 275 Q 505 295 485 295 L 395 295';
+
+        addWire(mainRed, '#ef4444');
+        addWire(b1Red, '#ef4444');
+        addWire(b2Red, '#ef4444');
+        addWire(b1Black, '#94a3b8');
+        addWire(b2Black, '#94a3b8');
+        addWire(mainBlack, '#94a3b8');
+
+        // 節點圓點 (強調分流與匯流點)
+        wiresLayer.innerHTML += `
+          <circle cx="135" cy="220" r="6" fill="#ef4444" stroke="#1e293b" stroke-width="2" />
+          <circle cx="505" cy="220" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+        `;
+
+        addFlow(mainRed, p.mainFlow);
+        addFlow(b1Red, p.branch1Flow);
+        addFlow(b2Red, p.branch2Flow);
+        addFlow(b1Black, p.branch1Flow);
+        addFlow(b2Black, p.branch2Flow);
+        addFlow(mainBlack, p.mainFlow);
+
+        bulbsLayer.innerHTML =
+          createBulbSVG(320, 75, 'b1', '燈泡 A', p.b1Brightness, state.broken.b1) +
+          createBulbSVG(320, 185, 'b2', '燈泡 B', p.b2Brightness, state.broken.b2);
+      }
+    }
+
+    // 繪製電池 SVG
+    function createBatterySVG(cx, cy) {
+      return `
+        <g transform="translate(${cx}, ${cy})">
+          <!-- 電池座外框 -->
+          <rect x="-78" y="-28" width="156" height="56" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2.5" />
+          <!-- 左側正極接片 -->
+          <rect x="-82" y="-10" width="8" height="20" rx="2" fill="#cbd5e1" />
+          <!-- 右側負極接片 -->
+          <rect x="74" y="-10" width="8" height="20" rx="2" fill="#cbd5e1" />
+          <!-- 電池正極凸頭 -->
+          <rect x="-74" y="-9" width="7" height="18" rx="2" fill="#e2e8f0" />
+          <!-- 電池黃色前端 (+) -->
+          <rect x="-67" y="-21" width="38" height="42" rx="4" fill="url(#battery-yellow)" />
+          <!-- 電池藍色主體 (-) -->
+          <rect x="-32" y="-21" width="102" height="42" rx="4" fill="url(#battery-blue)" />
+          <!-- 正負極符號 -->
+          <text x="-48" y="7" fill="#1e293b" font-size="22" font-weight="900" text-anchor="middle">+</text>
+          <text x="52" y="7" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">−</text>
+          <!-- 電池標籤 -->
+          <text x="12" y="5" fill="#e0f2fe" font-size="11" font-weight="700" text-anchor="middle" opacity="0.9">1.5V 電池</text>
+        </g>
+      `;
+    }
+
+    // 繪製可點擊互動燈泡 SVG
+    function createBulbSVG(cx, cy, id, label, brightness, isBroken) {
+      const glowRadius = brightness >= 0.9 ? 76 : (brightness > 0 ? 48 : 0);
+      const glowFill = brightness >= 0.9 ? 'url(#glow-bright)' : 'url(#glow-dim)';
+      const glassFill = brightness >= 0.9 ? '#fef9c3' : (brightness > 0 ? '#fde68a' : '#e2e8f0');
+      const glassOpacity = brightness >= 0.9 ? '0.92' : (brightness > 0 ? '0.68' : '0.28');
+      const filamentColor = brightness >= 0.9 ? '#ffffff' : (brightness > 0 ? '#fbbf24' : '#64748b');
+
+      return `
+        <g transform="translate(${cx}, ${cy})" class="bulb-interactive" onclick="toggleBulbFault('${id}')">
+          <!-- 擴大點擊熱區 (方便手機/平板點擊) -->
+          <circle cx="0" cy="0" r="46" fill="transparent" />
+
+          <!-- 外層光暈 -->
+          ${brightness > 0 ? `<circle cx="0" cy="-10" r="${glowRadius}" fill="${glowFill}" class="glow-transition" pointer-events="none" />` : ''}
+
+          <!-- 燈座與接點 (左右兩個接點在 y=+35, x=±22) -->
+          <rect x="-24" y="29" width="48" height="12" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5" />
+          <circle cx="-22" cy="35" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1.5" />
+          <circle cx="22" cy="35" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1.5" />
+
+          <!-- 黃銅螺旋燈頭 -->
+          <rect x="-12" y="13" width="24" height="17" rx="3" fill="url(#brass-grad)" />
+          <line x1="-12" y1="18" x2="12" y2="18" stroke="#78350f" stroke-width="1.5" />
+          <line x1="-12" y1="23" x2="12" y2="23" stroke="#78350f" stroke-width="1.5" />
+
+          <!-- 玻璃燈罩 -->
+          <circle cx="0" cy="-10" r="24" fill="${glassFill}" fill-opacity="${glassOpacity}" stroke="${isBroken ? '#f43f5e' : '#cbd5e1'}" stroke-width="${isBroken ? '2.5' : '2'}" />
+
+          <!-- 燈絲 -->
+          ${isBroken ? `
+            <!-- 斷裂的燈絲 -->
+            <path d="M -7 13 L -5 -5 L -1 -10" fill="none" stroke="#94a3b8" stroke-width="2" />
+            <path d="M 7 13 L 5 -5 L 2 -8" fill="none" stroke="#94a3b8" stroke-width="2" />
+            <!-- 故障裂痕與紅叉標示 -->
+            <path d="M -10 -22 L 0 -14 L -4 -6 L 8 -2" fill="none" stroke="#fb7185" stroke-width="1.8" opacity="0.85" />
+            <g transform="translate(18, -28)">
+              <circle cx="0" cy="0" r="10" fill="#e11d48" />
+              <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+          ` : `
+            <!-- 完整發光燈絲 -->
+            <path d="M -7 13 L -5 -6 Q 0 -16 5 -6 L 7 13" fill="none" stroke="${filamentColor}" stroke-width="${brightness > 0 ? '2.5' : '1.8'}" stroke-linecap="round" />
+          `}
+
+          <!-- 玻璃反光 -->
+          <path d="M -14 -19 A 16 16 0 0 1 -5 -26" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+
+          <!-- 燈泡名稱與狀態標籤 -->
+          <text x="0" y="55" fill="${isBroken ? '#fda4af' : '#e2e8f0'}" font-size="12" font-weight="700" text-anchor="middle">
+            ${label}${isBroken ? ' (已故障)' : ''}
+          </text>
+        </g>
+      `;
+    }
+
+    // ==========================================
+    // 實驗紀錄表邏輯
+    // ==========================================
+    function getRadioValue(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : null;
+    }
+
+    function updateComparison(type) {
+      const pred = getRadioValue(`pred-${type}`);
+      const res = getRadioValue(`res-${type}`);
+      const cell = document.getElementById(`cmp-${type}`);
+
+      if (!pred || !res) {
+        cell.textContent = '待填寫';
+        cell.className = 'border border-slate-200 p-2 text-center text-xs text-slate-400 font-bold';
+        return;
+      }
+
+      if (pred === res) {
+        cell.textContent = '相同 ✓';
+        cell.className = 'border border-slate-200 p-2 text-center text-xs text-emerald-600 bg-emerald-50 font-bold';
+      } else {
+        cell.textContent = '不同 ✗';
+        cell.className = 'border border-slate-200 p-2 text-center text-xs text-amber-600 bg-amber-50 font-bold';
+      }
+    }
+
+    function checkRecord() {
+      const resSeries = getRadioValue('res-series');
+      const resParallel = getRadioValue('res-parallel');
+      const card = document.getElementById('conclusion-card');
+
+      if (!resSeries || !resParallel) {
+        showToast('請先完成「燈泡串聯」與「燈泡並聯」的實驗結果勾選喔！', 'warn');
+        return;
+      }
+
+      const seriesOk = resSeries === 'dimmer';
+      const parallelOk = resParallel === 'same';
+
+      card.classList.remove('hidden');
+
+      if (seriesOk && parallelOk) {
+        card.className = 'rounded-xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900';
+        card.innerHTML = `
+          <div class="font-bold text-emerald-700 mb-1 flex items-center gap-1.5">
+            <span>🎉 太棒了！實驗紀錄完全正確！</span>
+          </div>
+          <p class="leading-relaxed">
+            <strong>【實驗結論】</strong><br>
+            燈泡<span class="text-sky-700 font-bold">串聯</span>時，燈泡亮度會<span class="underline font-bold">減弱（變暗）</span>；
+            燈泡<span class="text-amber-700 font-bold">並聯</span>時，燈泡會<span class="underline font-bold">維持原來的亮度（不變）</span>。
+          </p>
+        `;
+        showToast('實驗紀錄完全正確！已解鎖課本結論。', 'success');
+      } else {
+        let hints = [];
+        if (!seriesOk) hints.push('「燈泡串聯」的亮度請再切換到小恩的接法觀察看看喔！');
+        if (!parallelOk) hints.push('「燈泡並聯」的亮度請再與 1 個燈泡的對照組比較看看喔！');
+
+        card.className = 'rounded-xl p-4 text-sm border bg-amber-50 border-amber-200 text-amber-900';
+        card.innerHTML = `
+          <div class="font-bold text-amber-800 mb-1">💡 再觀察看看喔！</div>
+          <ul class="list-disc list-inside space-y-1 text-xs leading-relaxed">
+            ${hints.map(h => `<li>${h}</li>`).join('')}
+          </ul>
+        `;
+      }
+    }
+
+    function resetRecord() {
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      updateComparison('series');
+      updateComparison('parallel');
+      document.getElementById('conclusion-card').classList.add('hidden');
+      showToast('已清除實驗紀錄表。', 'info');
+    }
+
+    // ==========================================
+    // 延伸探究測驗邏輯
+    // ==========================================
+    function answerQuiz(qNum, choice, btnEl) {
+      const fb = document.getElementById(`quiz-fb-${qNum}`);
+      const btns = document.querySelectorAll(`.quiz-btn-${qNum}`);
+
+      // 重設按鈕樣式
+      btns.forEach(b => {
+        b.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-700', 'border-rose-400', 'bg-rose-50', 'text-rose-700');
+        b.classList.add('border-slate-200', 'bg-white');
+      });
+
+      const isCorrect = (qNum === 1 && choice === 'off') || (qNum === 2 && choice === 'on');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        btnEl.classList.remove('border-slate-200', 'bg-white');
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+        fb.className = 'mt-2 text-xs font-medium rounded-lg p-2.5 bg-emerald-100/80 text-emerald-800';
+        fb.textContent = qNum === 1
+          ? '✓ 答對了！串聯時兩個燈泡在同一條通路上，一個壞掉就會變成斷路，全部都不會亮。'
+          : '✓ 答對了！並聯時兩個燈泡各有獨立的通路，一個壞掉時，另一個依然能形成完整通路繼續發亮！';
+      } else {
+        btnEl.classList.remove('border-slate-200', 'bg-white');
+        btnEl.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-700');
+        fb.className = 'mt-2 text-xs font-medium rounded-lg p-2.5 bg-rose-100/80 text-rose-800';
+        fb.textContent = qNum === 1
+          ? '✗ 再試試看！請切換到「燈泡串聯」，並點擊其中一顆燈泡讓它故障觀察看看。'
+          : '✗ 再試試看！請切換到「燈泡並聯」，並點擊其中一顆燈泡讓它故障觀察看看。';
+      }
+    }
+  </script>
+</body>
+</html>

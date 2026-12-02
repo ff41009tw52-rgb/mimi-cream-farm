@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-3 光的反射 — 互動自然實驗室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #7c3aed;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.45);
+      margin-top: -7px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-container {
+      touch-action: none;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-purple-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-full bg-purple-600 text-white font-bold text-sm tracking-wide shadow-sm">
+          單元 2-3
+        </span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            光的反射 — 互動實驗操作介面
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            探索具有鏡面特徵的物體如何改變光的行進方向
+          </p>
+        </div>
+      </div>
+
+      <!-- 模式切換與重置 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="modeTextbookBtn"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-purple-600 text-white shadow-sm">
+            課本實驗：轉動容器
+          </button>
+          <button id="modeExtensionBtn"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-purple-700">
+            延伸挑戰：移動雷射筆
+          </button>
+        </div>
+        <button id="resetAllBtn"
+          class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1">
+          <span>↺</span> 重置實驗
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-4 sm:py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- 左側／主要實驗操作台 (佔 8 欄) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- 步驟進度條 -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-600">實驗操作步驟引導</span>
+          <span id="currentStepHint" class="text-xs sm:text-sm font-medium text-slate-600">
+            請先依序完成步驟 1～5 進行觀察
+          </span>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+          <button data-step="1" class="step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-purple-50 border-purple-300 text-purple-800">
+            <span class="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center mb-1">1</span>
+            <span class="text-[11px] sm:text-xs font-semibold leading-tight">擺放容器<br class="sm:hidden">與鏡子</span>
+          </button>
+          <button data-step="2" class="step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-slate-50 border-slate-200 text-slate-500">
+            <span class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center mb-1">2</span>
+            <span class="text-[11px] sm:text-xs font-semibold leading-tight">點燃線香<br class="sm:hidden">充滿煙霧</span>
+          </button>
+          <button data-step="3" class="step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-slate-50 border-slate-200 text-slate-500">
+            <span class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center mb-1">3</span>
+            <span class="text-[11px] sm:text-xs font-semibold leading-tight">開啟雷射<br class="sm:hidden">觀察光路</span>
+          </button>
+          <button data-step="4" class="step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-slate-50 border-slate-200 text-slate-500">
+            <span class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center mb-1">4</span>
+            <span class="text-[11px] sm:text-xs font-semibold leading-tight">比對線段<br class="sm:hidden">記錄結果</span>
+          </button>
+          <button data-step="5" class="step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-slate-50 border-slate-200 text-slate-500">
+            <span class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center mb-1">5</span>
+            <span class="text-[11px] sm:text-xs font-semibold leading-tight">轉動角度<br class="sm:hidden">比較變化</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 互動實驗桌面畫布 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- 畫布頂部工具列 -->
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>實驗操作台（俯視圖）</span>
+            <span id="dragTipBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 text-xs font-medium">
+              可直接拖曳轉動透明容器
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-600 hover:text-slate-900">
+              <input id="toggleAngles" type="checkbox" class="rounded text-purple-600 focus:ring-purple-500 w-4 h-4">
+              <span>顯示法線與角度</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-600 hover:text-slate-900">
+              <input id="toggleDarkRoom" type="checkbox" class="rounded text-purple-600 focus:ring-purple-500 w-4 h-4">
+              <span>關燈觀察模式</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Canvas 容器 -->
+        <div id="canvasWrapper" class="canvas-container relative w-full h-[380px] sm:h-[460px] bg-slate-200 select-none overflow-hidden">
+          <canvas id="labCanvas" class="w-full h-full block"></canvas>
+
+          <!-- 即時狀態浮動標籤 (左上) -->
+          <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5">
+            <div id="smokeStatusBadge" class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 shadow-sm text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <span>💨</span>
+              <span>容器煙霧濃度：<span id="smokePercentText" class="text-purple-700">0%</span></span>
+            </div>
+            <div id="hitLineBadge" class="hidden px-2.5 py-1 rounded-lg bg-rose-50/95 backdrop-blur border border-rose-200 shadow-sm text-xs font-bold text-rose-700">
+              反射光對準：<span id="hitLineText">--</span>
+            </div>
+          </div>
+
+          <!-- 雷射安全提醒浮標 (左下) -->
+          <div id="safetyBanner" class="absolute bottom-3 left-3 right-3 sm:right-auto pointer-events-none">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50/95 border border-amber-200 text-amber-800 text-xs shadow-sm">
+              <span class="font-bold bg-rose-500 text-white px-1.5 py-0.5 rounded text-[10px]">注意</span>
+              <span>真實操作時，不要讓雷射筆的光照射到眼睛，以免受傷。</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 畫布底部快速數據列 -->
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+            <div class="text-[11px] text-slate-500">鏡子轉動角度</div>
+            <div id="statMirrorAngle" class="text-base sm:text-lg font-bold text-purple-700">0°</div>
+          </div>
+          <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+            <div class="text-[11px] text-slate-500">入射角 / 反射角</div>
+            <div id="statIncidenceAngle" class="text-base sm:text-lg font-bold text-rose-600">--</div>
+          </div>
+          <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+            <div class="text-[11px] text-slate-500">對應習作路線</div>
+            <div id="statMatchedLine" class="text-base sm:text-lg font-bold text-emerald-600">尚未開啟</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 實驗紀錄表 (步驟 4 & 5) -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs">📝</span>
+              習作實驗紀錄表
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">比對習作頁面上的線段，將不同角度下的反射結果記錄下來。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="recordResultBtn"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+              <span>＋</span> 記錄目前結果
+            </button>
+            <button id="clearRecordsBtn"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition-colors">
+              清空
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-purple-50/80 text-purple-900 border-b border-purple-100">
+                <th class="py-2 px-3 rounded-tl-lg font-semibold">次數</th>
+                <th class="py-2 px-3 font-semibold">實驗模式</th>
+                <th class="py-2 px-3 font-semibold">鏡子角度</th>
+                <th class="py-2 px-3 font-semibold">雷射角度</th>
+                <th class="py-2 px-3 font-semibold">入射角＝反射角</th>
+                <th class="py-2 px-3 rounded-tr-lg font-semibold">反射光對應路線</th>
+              </tr>
+            </thead>
+            <tbody id="recordTableBody" class="divide-y divide-slate-100">
+              <tr id="emptyRecordRow">
+                <td colspan="6" class="py-6 text-center text-slate-400">
+                  尚無紀錄。請開啟雷射筆並點擊「記錄目前結果」！
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右側控制面板與討論區 (佔 4 欄) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- 器材操作控制卡 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-4">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
+          <span class="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center text-xs">🧪</span>
+          實驗器材操作區
+        </h2>
+
+        <!-- 步驟 1：透明容器與鏡子 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-purple-700">步驟 1：透明容器與鏡子</span>
+            <span id="boxBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">未擺放</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-2.5 leading-relaxed">
+            將鏡子固定在透明容器內的側邊，並將容器平放在習作頁面的框線位置上。
+          </p>
+          <button id="toggleBoxBtn"
+            class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all">
+            放置透明容器與鏡子
+          </button>
+        </div>
+
+        <!-- 步驟 2：點燃線香充滿煙霧 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-purple-700">步驟 2：伸入點燃的線香</span>
+            <span id="smokeBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">無煙霧</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-2.5 leading-relaxed">
+            讓容器中充滿煙，可以更清楚看到光的行進路線喔！
+          </p>
+          <div class="flex gap-2">
+            <button id="addSmokeBtn"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <span>🔥</span> 伸入線香充煙
+            </button>
+            <button id="clearSmokeBtn"
+              class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors">
+              散煙
+            </button>
+          </div>
+          <!-- 煙霧濃度條 -->
+          <div class="mt-2.5">
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="smokeProgressBar" class="h-full bg-gradient-to-r from-slate-400 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟 3：雷射筆開關 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-purple-700">步驟 3：雷射筆照射鏡子</span>
+            <span id="laserBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">已關閉</span>
+          </div>
+          <button id="toggleLaserBtn"
+            class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2">
+            <span id="laserBtnDot" class="w-2.5 h-2.5 rounded-full bg-white/50"></span>
+            <span id="laserBtnText">開啟雷射筆</span>
+          </button>
+        </div>
+
+        <!-- 步驟 5 / 延伸挑戰：角度控制 -->
+        <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
+          <div class="flex items-center justify-between mb-1">
+            <span id="angleControlTitle" class="text-xs font-bold text-purple-800">步驟 5：轉動容器改變鏡子角度</span>
+            <span id="angleControlValue" class="text-xs font-bold text-purple-700 bg-white px-2 py-0.5 rounded-md border border-purple-200">0°</span>
+          </div>
+          <p id="angleControlDesc" class="text-xs text-purple-900/75 mb-3">
+            固定雷射筆位置不動，左右滑動或直接在畫布上拖曳容器，觀察反射方向如何改變。
+          </p>
+
+          <!-- 鏡子角度滑桿 (課本模式) -->
+          <div id="mirrorSliderGroup">
+            <input id="mirrorAngleSlider" type="range" min="-25" max="25" step="1" value="0" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1 px-0.5">
+              <span>逆時針 -25°</span>
+              <button id="resetMirrorAngleBtn" class="text-purple-600 font-semibold hover:underline">歸零 0°</button>
+              <span>順時針 +25°</span>
+            </div>
+          </div>
+
+          <!-- 雷射筆角度滑桿 (延伸挑戰模式) -->
+          <div id="laserSliderGroup" class="hidden">
+            <input id="laserAngleSlider" type="range" min="-35" max="15" step="1" value="-22" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1 px-0.5">
+              <span>左側 -35°</span>
+              <button id="resetLaserAngleBtn" class="text-purple-600 font-semibold hover:underline">預設 -22°</button>
+              <span>偏右 +15°</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 討論與結論互動區 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs">💡</span>
+            討論與實驗結論
+          </h2>
+          <span id="quizProgressBadge" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">0 / 2 完成</span>
+        </div>
+
+        <!-- 問題 1 -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800 mb-2">
+            1. 光照射到鏡子後，光的行進路線會產生什麼變化？
+          </p>
+          <div class="flex flex-col gap-1.5">
+            <button data-q="1" data-correct="true" class="quiz-opt text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-purple-400 text-xs text-slate-700 transition-all">
+              A. 改變行進方向（反射），且反射後依然沿直線行進
+            </button>
+            <button data-q="1" data-correct="false" class="quiz-opt text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-purple-400 text-xs text-slate-700 transition-all">
+              B. 直接穿透鏡子並變成曲線前進
+            </button>
+          </div>
+          <div id="quizFeedback1" class="hidden mt-2 text-xs font-medium px-2.5 py-1.5 rounded-lg"></div>
+        </div>
+
+        <!-- 問題 2 -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800 mb-2">
+            2. 轉動容器改變鏡子的角度後，光的行進路線會有什麼不同？
+          </p>
+          <div class="flex flex-col gap-1.5">
+            <button data-q="2" data-correct="false" class="quiz-opt text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-purple-400 text-xs text-slate-700 transition-all">
+              A. 反射方向保持不變，還是照在原本的線段上
+            </button>
+            <button data-q="2" data-correct="true" class="quiz-opt text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-purple-400 text-xs text-slate-700 transition-all">
+              B. 光的反射方向會跟著鏡子角度一起改變
+            </button>
+          </div>
+          <div id="quizFeedback2" class="hidden mt-2 text-xs font-medium px-2.5 py-1.5 rounded-lg"></div>
+        </div>
+
+        <!-- 課本結論摘要卡片 -->
+        <div id="conclusionCard" class="p-3.5 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200">
+          <div class="text-xs font-bold text-purple-800 mb-1 flex items-center gap-1.5">
+            <span>📌</span> 實驗結論
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            光照射到鏡子時會<strong class="text-purple-700">改變行進方向</strong>，是光的<strong class="text-purple-700">反射</strong>現象。反射後的光還是<strong class="text-purple-700">直線行進</strong>；當改變鏡子角度時，光的反射方向也會改變。
+          </p>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- 輕量級通知訊息 (取代 alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * 2-3 光的反射 — 互動自然實驗室核心腳本
+     * 使用 HTML5 Canvas 繪製高解析度俯視圖實驗桌面、習作線段、透明容器、煙霧粒子系統與精確幾何光線反射。
+     */
+    (function () {
+      // ==========================================
+      // 1. 狀態管理 (Experiment State)
+      // ==========================================
+      const state = {
+        mode: 'textbook',        // 'textbook' (轉動容器) | 'extension' (固定鏡子、移動雷射筆)
+        boxPlaced: false,        // 步驟 1：是否已放置透明容器與鏡子
+        smokeLevel: 0,           // 步驟 2：煙霧濃度 (0 ~ 100)
+        isSmoking: false,        // 是否正在伸入線香充煙
+        incenseTimer: 0,         // 線香動畫計時器
+        laserOn: false,          // 步驟 3：雷射筆開關
+        mirrorAngleDeg: 0,       // 容器/鏡子轉動角度 (-25 ~ +25 度，順時針為正)
+        laserAngleDeg: -22,      // 雷射筆入射方向角 (-35 ~ +15 度，相對於垂直向上方向)
+        showAngles: false,       // 是否顯示法線與角度標示
+        darkRoom: false,         // 是否開啟關燈觀察模式
+        records: [],             // 實驗紀錄陣列
+        quizSolved: { 1: false, 2: false },
+
+        // 互動拖曳狀態
+        isDragging: false,
+        dragStartAngle: 0,
+        initialValueOnDrag: 0,
+
+        // 最新光線計算結果
+        rayResult: {
+          hitMirror: false,
+          hitPoint: null,
+          incidenceDeg: null,
+          matchedLine: null
+        }
+      };
+
+      // 煙霧粒子陣列 (座標相對於容器中心，範圍約 -1 ~ 1)
+      const smokeParticles = [];
+      for (let i = 0; i < 48; i++) {
+        smokeParticles.push({
+          nx: (Math.random() - 0.5) * 1.7,
+          ny: (Math.random() - 0.5) * 1.6,
+          vx: (Math.random() - 0.5) * 0.0025,
+          vy: (Math.random() - 0.5) * 0.0025,
+          radius: 18 + Math.random() * 26,
+          alpha: 0.15 + Math.random() * 0.25,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // ==========================================
+      // 2. DOM 元素參照
+      // ==========================================
+      const canvas = document.getElementById('labCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+
+      const modeTextbookBtn = document.getElementById('modeTextbookBtn');
+      const modeExtensionBtn = document.getElementById('modeExtensionBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+
+      const toggleBoxBtn = document.getElementById('toggleBoxBtn');
+      const boxBadge = document.getElementById('boxBadge');
+      const addSmokeBtn = document.getElementById('addSmokeBtn');
+      const clearSmokeBtn = document.getElementById('clearSmokeBtn');
+      const smokeBadge = document.getElementById('smokeBadge');
+      const smokeProgressBar = document.getElementById('smokeProgressBar');
+      const smokePercentText = document.getElementById('smokePercentText');
+
+      const toggleLaserBtn = document.getElementById('toggleLaserBtn');
+      const laserBadge = document.getElementById('laserBadge');
+      const laserBtnDot = document.getElementById('laserBtnDot');
+      const laserBtnText = document.getElementById('laserBtnText');
+
+      const angleControlTitle = document.getElementById('angleControlTitle');
+      const angleControlDesc = document.getElementById('angleControlDesc');
+      const angleControlValue = document.getElementById('angleControlValue');
+      const mirrorSliderGroup = document.getElementById('mirrorSliderGroup');
+      const laserSliderGroup = document.getElementById('laserSliderGroup');
+      const mirrorAngleSlider = document.getElementById('mirrorAngleSlider');
+      const laserAngleSlider = document.getElementById('laserAngleSlider');
+      const resetMirrorAngleBtn = document.getElementById('resetMirrorAngleBtn');
+      const resetLaserAngleBtn = document.getElementById('resetLaserAngleBtn');
+
+      const toggleAngles = document.getElementById('toggleAngles');
+      const toggleDarkRoom = document.getElementById('toggleDarkRoom');
+      const dragTipBadge = document.getElementById('dragTipBadge');
+
+      const statMirrorAngle = document.getElementById('statMirrorAngle');
+      const statIncidenceAngle = document.getElementById('statIncidenceAngle');
+      const statMatchedLine = document.getElementById('statMatchedLine');
+      const hitLineBadge = document.getElementById('hitLineBadge');
+      const hitLineText = document.getElementById('hitLineText');
+      const currentStepHint = document.getElementById('currentStepHint');
+
+      const recordResultBtn = document.getElementById('recordResultBtn');
+      const clearRecordsBtn = document.getElementById('clearRecordsBtn');
+      const recordTableBody = document.getElementById('recordTableBody');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // ==========================================
+      // 3. 工具函式：Toast 通知與幾何運算
+      // ==========================================
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-800 text-white',
+          success: 'bg-emerald-600 text-white',
+          warning: 'bg-amber-500 text-white'
+        };
+        toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      }
+
+      // 射線 (ox, oy) + t*(dx, dy) 與線段 (x1, y1)-(x2, y2) 的交點
+      function raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+        const vx = x2 - x1;
+        const vy = y2 - y1;
+        const denom = dx * vy - dy * vx;
+        if (Math.abs(denom) < 1e-8) return null;
+
+        const qpx = x1 - ox;
+        const qpy = y1 - oy;
+        const t = (qpx * vy - qpy * vx) / denom;
+        const u = (qpx * dy - qpy * dx) / denom;
+
+        if (t > 0.001 && u >= 0 && u <= 1) {
+          return {
+            t,
+            u,
+            x: ox + t * dx,
+            y: oy + t * dy
+          };
+        }
+        return null;
+      }
+
+      // 取得畫布邏輯尺寸與實驗桌面幾何配置
+      let width = 760;
+      let height = 460;
+
+      function getLayout() {
+        const scale = Math.min(width / 740, height / 450);
+        const cx = width * 0.5;
+        const cy = height * 0.45;
+
+        const boxW = 240 * scale;
+        const boxH = 190 * scale;
+
+        // 習作基準反射點 (在容器未旋轉時，位於頂部鏡子中央)
+        const mirrorCenterY = cy - boxH / 2 + 6 * scale;
+        const refPoint = { x: cx, y: mirrorCenterY };
+
+        // 雷射筆在課本模式下固定於左下角，指向 refPoint
+        const laserDist = 235 * scale;
+        const rad = (state.laserAngleDeg * Math.PI) / 180;
+        // 雷射從 refPoint 往下方偏左/右延伸出起點
+        const laserOrigin = {
+          x: refPoint.x + Math.sin(rad) * laserDist,
+          y: refPoint.y + Math.cos(rad) * laserDist
+        };
+
+        // 雷射方向單位向量 (指向 refPoint)
+        const ldx = refPoint.x - laserOrigin.x;
+        const ldy = refPoint.y - laserOrigin.y;
+        const lLen = Math.hypot(ldx, ldy);
+        const laserDir = { x: ldx / lLen, y: ldy / lLen };
+
+        return {
+          scale,
+          cx,
+          cy,
+          boxW,
+          boxH,
+          refPoint,
+          laserOrigin,
+          laserDir,
+          laserDist
+        };
+      }
+
+      // 習作頁面上的 5 條參考線段 (從 refPoint 往下放射的角度，0° 為正下方，正值往右，負值往左)
+      const WORKBOOK_LINES = [
+        { id: '①', label: '路線 ①', angleDeg: 0 },
+        { id: '②', label: '路線 ②', angleDeg: 11 },
+        { id: '③', label: '路線 ③', angleDeg: 22 }, // 預設鏡子 0°、雷射 -22° 時剛好對準這條！
+        { id: '④', label: '路線 ④', angleDeg: 33 },
+        { id: '⑤', label: '路線 ⑤', angleDeg: 44 }
+      ];
+
+      // ==========================================
+      // 4. 響應式 Canvas 設定
+      // ==========================================
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ==========================================
+      // 5. 繪圖主循環 (Rendering Loop)
+      // ==========================================
+      function drawLab() {
+        const layout = getLayout();
+        const { scale, cx, cy, boxW, boxH, refPoint, laserOrigin, laserDir } = layout;
+
+        // 1. 背景桌面
+        ctx.fillStyle = state.darkRoom ? '#0f172a' : '#e2e8f0';
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. 繪製習作紙張 (Workbook Sheet)
+        const paperW = 540 * scale;
+        const paperH = 380 * scale;
+        const paperX = cx - paperW / 2;
+        const paperY = cy - paperH / 2 + 18 * scale;
+
+        ctx.save();
+        ctx.shadowColor = state.darkRoom ? 'rgba(0,0,0,0.6)' : 'rgba(15, 23, 42, 0.14)';
+        ctx.shadowBlur = 18 * scale;
+        ctx.shadowOffsetY = 6 * scale;
+        ctx.fillStyle = state.darkRoom ? '#1e293b' : '#ffffff';
+        roundRect(ctx, paperX, paperY, paperW, paperH, 10 * scale);
+        ctx.fill();
+        ctx.restore();
+
+        // 紙張邊框
+        ctx.strokeStyle = state.darkRoom ? '#334155' : '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, paperX, paperY, paperW, paperH, 10 * scale);
+        ctx.stroke();
+
+        // 習作標題與標註文字
+        ctx.save();
+        ctx.fillStyle = state.darkRoom ? '#94a3b8' : '#64748b';
+        ctx.font = `bold ${Math.max(10, 12 * scale)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText('自然習作 2-3｜光的反射紀錄紙', paperX + 18 * scale, paperY + 24 * scale);
+
+        ctx.font = `${Math.max(9, 10.5 * scale)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText('※ 將鏡子對齊上方基準線，觀察反射光落點', paperX + paperW - 18 * scale, paperY + 24 * scale);
+        ctx.restore();
+
+        // 繪製容器標準放置虛線框
+        ctx.save();
+        ctx.setLineDash([6 * scale, 4 * scale]);
+        ctx.strokeStyle = state.darkRoom ? '#475569' : '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+        ctx.restore();
+
+        // 標示「鏡子基準位置」
+        ctx.save();
+        ctx.fillStyle = state.darkRoom ? '#c4b5fd' : '#7c3aed';
+        ctx.font = `bold ${Math.max(10, 11 * scale)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('▲ 鏡子放置側', cx, cy - boxH / 2 - 8 * scale);
+        ctx.restore();
+
+        // 3. 繪製習作參考線段 (入射虛線 + 5 條反射紀錄線段)
+        const lineLen = 230 * scale;
+
+        // 預設雷射對準虛線 (-22°)
+        const defaultLaserRad = (-22 * Math.PI) / 180;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4 * scale, 4 * scale]);
+        ctx.moveTo(refPoint.x, refPoint.y);
+        ctx.lineTo(
+          refPoint.x + Math.sin(defaultLaserRad) * lineLen,
+          refPoint.y + Math.cos(defaultLaserRad) * lineLen
+        );
+        ctx.strokeStyle = state.darkRoom ? 'rgba(244, 63, 94, 0.45)' : 'rgba(225, 29, 72, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 先計算光線反射結果，讓對準的習作線段可以發亮
+        const rayData = computeOpticalPath(layout);
+        state.rayResult = rayData;
+
+        // 繪製 5 條習作觀察線段與勾選框 □
+        WORKBOOK_LINES.forEach((line) => {
+          const rad = (line.angleDeg * Math.PI) / 180;
+          const ex = refPoint.x + Math.sin(rad) * lineLen;
+          const ey = refPoint.y + Math.cos(rad) * lineLen;
+          const isMatched = state.laserOn && state.boxPlaced && rayData.matchedLine && rayData.matchedLine.id === line.id;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(refPoint.x, refPoint.y);
+          ctx.lineTo(ex, ey);
+          ctx.strokeStyle = isMatched
+            ? '#10b981'
+            : (state.darkRoom ? '#475569' : '#cbd5e1');
+          ctx.lineWidth = isMatched ? 3 * scale : 1.5 * scale;
+          ctx.stroke();
+
+          // 終點小方框 □ (模仿習作頁面)
+          const sq = 16 * scale;
+          ctx.fillStyle = isMatched
+            ? '#10b981'
+            : (state.darkRoom ? '#1e293b' : '#ffffff');
+          ctx.strokeStyle = isMatched ? '#059669' : (state.darkRoom ? '#64748b' : '#94a3b8');
+          ctx.lineWidth = 1.5;
+          roundRect(ctx, ex - sq / 2, ey - sq / 2 + 12 * scale, sq, sq, 3 * scale);
+          ctx.fill();
+          ctx.stroke();
+
+          // 編號文字
+          ctx.fillStyle = isMatched ? '#ffffff' : (state.darkRoom ? '#cbd5e1' : '#475569');
+          ctx.font = `bold ${Math.max(9, 10.5 * scale)}px "Noto Sans TC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(line.id, ex, ey + 12 * scale);
+          ctx.restore();
+        });
+
+        // 基準反射中心小點
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(refPoint.x, refPoint.y, 3.5 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = '#7c3aed';
+        ctx.fill();
+        ctx.restore();
+
+        // 4. 繪製透明容器、鏡子與煙霧粒子 (若已擺放)
+        if (state.boxPlaced) {
+          drawContainerAndSmoke(layout);
+        }
+
+        // 5. 繪製雷射光束與法線角度
+        if (state.laserOn) {
+          drawLaserBeam(layout, rayData);
+        }
+
+        // 6. 繪製雷射筆實體
+        drawLaserPointer(layout);
+
+        // 7. 繪製點燃的線香動畫 (正在充煙時)
+        if (state.isSmoking && state.boxPlaced) {
+          drawIncenseStick(layout);
+        }
+
+        // 更新右側數據顯示
+        updateLiveStats(rayData);
+      }
+
+      // 繪製透明容器、鏡子與煙霧
+      function drawContainerAndSmoke(layout) {
+        const { scale, cx, cy, boxW, boxH } = layout;
+        const rotRad = (state.mirrorAngleDeg * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotRad);
+
+        // 透明容器底座微微陰影
+        ctx.fillStyle = state.darkRoom
+          ? 'rgba(148, 163, 184, 0.08)'
+          : 'rgba(186, 230, 253, 0.22)';
+        ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
+
+        // 煙霧粒子 (裁切在容器內部)
+        if (state.smokeLevel > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-boxW / 2 + 4, -boxH / 2 + 10, boxW - 8, boxH - 14);
+          ctx.clip();
+
+          // 整體煙霧底層霧感
+          const baseSmokeAlpha = (state.smokeLevel / 100) * (state.darkRoom ? 0.26 : 0.32);
+          ctx.fillStyle = state.darkRoom
+            ? `rgba(203, 213, 225, ${baseSmokeAlpha})`
+            : `rgba(148, 163, 184, ${baseSmokeAlpha})`;
+          ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
+
+          // 飄動煙霧粒子
+          const smokeFactor = state.smokeLevel / 100;
+          smokeParticles.forEach((p) => {
+            const px = p.nx * (boxW * 0.45);
+            const py = p.ny * (boxH * 0.45);
+            const r = p.radius * scale;
+            const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
+            const a = p.alpha * smokeFactor * (state.darkRoom ? 0.65 : 0.85);
+            grad.addColorStop(0, `rgba(241, 245, 249, ${a})`);
+            grad.addColorStop(1, 'rgba(241, 245, 249, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        // 鏡子 (固定於容器上方內側)
+        const mirrorY = -boxH / 2 + 6 * scale;
+        const mirrorThickness = 7 * scale;
+        const mirrorW = boxW - 12 * scale;
+
+        // 鏡子背面 (深灰斜線表示不透光背面)
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(-mirrorW / 2, mirrorY - mirrorThickness, mirrorW, mirrorThickness * 0.55);
+
+        // 鏡子反光面 (亮銀藍漸層)
+        const mirrorGrad = ctx.createLinearGradient(-mirrorW / 2, 0, mirrorW / 2, 0);
+        mirrorGrad.addColorStop(0, '#94a3b8');
+        mirrorGrad.addColorStop(0.3, '#f8fafc');
+        mirrorGrad.addColorStop(0.55, '#bae6fd');
+        mirrorGrad.addColorStop(0.85, '#f8fafc');
+        mirrorGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = mirrorGrad;
+        ctx.fillRect(-mirrorW / 2, mirrorY - mirrorThickness * 0.45, mirrorW, mirrorThickness * 0.55);
+
+        // 鏡子反光邊線
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-mirrorW / 2, mirrorY);
+        ctx.lineTo(mirrorW / 2, mirrorY);
+        ctx.stroke();
+
+        // 透明容器壓克力四壁外框
+        ctx.strokeStyle = state.darkRoom ? 'rgba(186, 230, 253, 0.7)' : 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = 4 * scale;
+        ctx.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
+
+        // 內層反光邊框 (立體壓克力質感)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 1.5 * scale;
+        ctx.strokeRect(-boxW / 2 + 3 * scale, -boxH / 2 + 3 * scale, boxW - 6 * scale, boxH - 6 * scale);
+
+        // 若處於課本模式，於容器右下與左下角畫出可旋轉提示圓點
+        if (state.mode === 'textbook') {
+          const handleColor = state.isDragging ? '#7c3aed' : 'rgba(124, 58, 237, 0.85)';
+          [
+            [-boxW / 2, boxH / 2],
+            [boxW / 2, boxH / 2]
+          ].forEach(([hx, hy]) => {
+            ctx.beginPath();
+            ctx.arc(hx, hy, 7 * scale, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2.5 * scale;
+            ctx.strokeStyle = handleColor;
+            ctx.stroke();
+          });
+        }
+
+        ctx.restore();
+      }
+
+      // 計算精確光線反射路徑
+      function computeOpticalPath(layout) {
+        const { scale, cx, cy, boxW, boxH, laserOrigin, laserDir } = layout;
+
+        // 若容器未擺放，光線直直向前射出
+        if (!state.boxPlaced) {
+          return {
+            hitMirror: false,
+            endPoint: {
+              x: laserOrigin.x + laserDir.x * 520 * scale,
+              y: laserOrigin.y + laserDir.y * 520 * scale
+            },
+            hitPoint: null,
+            reflectedEnd: null,
+            normal: null,
+            incidenceDeg: null,
+            matchedLine: null
+          };
+        }
+
+        // 計算旋轉後鏡子反光面的兩個端點 (世界座標)
+        const rotRad = (state.mirrorAngleDeg * Math.PI) / 180;
+        const cosR = Math.cos(rotRad);
+        const sinR = Math.sin(rotRad);
+        const halfM = (boxW - 12 * scale) / 2;
+        const localMY = -boxH / 2 + 6 * scale;
+
+        const toWorld = (lx, ly) => ({
+          x: cx + lx * cosR - ly * sinR,
+          y: cy + lx * sinR + ly * cosR
+        });
+
+        const m1 = toWorld(-halfM, localMY);
+        const m2 = toWorld(halfM, localMY);
+
+        // 鏡子法線 (指向容器內部下方，局部座標為 (0, 1))
+        const nx = -sinR;
+        const ny = cosR;
+
+        // 檢查雷射是否打中鏡子
+        const hit = raySegmentIntersect(
+          laserOrigin.x,
+          laserOrigin.y,
+          laserDir.x,
+          laserDir.y,
+          m1.x,
+          m1.y,
+          m2.x,
+          m2.y
+        );
+
+        // 確保光線是從反光面(正面)射入，即 dot(laserDir, normal) < 0
+        if (hit && (laserDir.x * nx + laserDir.y * ny) < 0) {
+          const dot = laserDir.x * nx + laserDir.y * ny;
+          // 反射方向向量 r = d - 2*(d·n)*n
+          const rx = laserDir.x - 2 * dot * nx;
+          const ry = laserDir.y - 2 * dot * ny;
+
+          // 入射角 (度)
+          const cosTheta = Math.min(1, Math.max(-1, -(laserDir.x * nx + laserDir.y * ny)));
+          const incidenceDeg = (Math.acos(cosTheta) * 180) / Math.PI;
+
+          // 延伸反射光線長度
+          const reflectLen = 280 * scale;
+          const reflectedEnd = {
+            x: hit.x + rx * reflectLen,
+            y: hit.y + ry * reflectLen
+          };
+
+          // 判斷反射光與習作 5 條線段的對應關係
+          // 計算反射光方向相對於正下方 (0, 1) 的角度 (往右為正)
+          const reflectAngleFromDownDeg = (Math.atan2(rx, ry) * 180) / Math.PI;
+          let matchedLine = null;
+          let minDiff = Infinity;
+          WORKBOOK_LINES.forEach((line) => {
+            const diff = Math.abs(reflectAngleFromDownDeg - line.angleDeg);
+            if (diff < 3.5 && diff < minDiff) {
+              minDiff = diff;
+              matchedLine = line;
+            }
+          });
+
+          return {
+            hitMirror: true,
+            hitPoint: { x: hit.x, y: hit.y },
+            reflectedDir: { x: rx, y: ry },
+            reflectedEnd,
+            normal: { x: nx, y: ny },
+            incidenceDeg,
+            matchedLine,
+            reflectAngleFromDownDeg
+          };
+        }
+
+        // 未打中鏡子，直接穿透
+        return {
+          hitMirror: false,
+          endPoint: {
+            x: laserOrigin.x + laserDir.x * 520 * scale,
+            y: laserOrigin.y + laserDir.y * 520 * scale
+          },
+          hitPoint: null,
+          reflectedEnd: null,
+          normal: null,
+          incidenceDeg: null,
+          matchedLine: null
+        };
+      }
+
+      // 繪製雷射光束 (依據煙霧濃度動態改變清晰度)
+      function drawLaserBeam(layout, rayData) {
+        const { scale, laserOrigin } = layout;
+
+        // 煙霧濃度越高，光束越清晰；無煙霧時僅有極微弱光跡 (呼應課本提示)
+        const smokeRatio = state.smokeLevel / 100;
+        const beamVisibility = state.boxPlaced
+          ? (0.14 + 0.86 * smokeRatio) * (state.darkRoom ? 1.15 : 1.0)
+          : 0.25;
+        const clampedVis = Math.min(1, beamVisibility);
+
+        const drawGlowingRay = (x1, y1, x2, y2, showArrow = true) => {
+          ctx.save();
+          ctx.lineCap = 'round';
+
+          // 外層紅色光暈
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${0.38 * clampedVis})`;
+          ctx.lineWidth = (7 + 3 * smokeRatio) * scale;
+          ctx.stroke();
+
+          // 中層主紅光
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = `rgba(244, 63, 94, ${0.95 * clampedVis})`;
+          ctx.lineWidth = 2.8 * scale;
+          ctx.stroke();
+
+          // 中心亮白核心 (煙霧夠濃時出現)
+          if (clampedVis > 0.35) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = `rgba(255, 241, 242, ${0.85 * clampedVis})`;
+            ctx.lineWidth = 1.1 * scale;
+            ctx.stroke();
+          }
+
+          // 方向箭頭 (幫助學生辨識光的行進方向)
+          if (showArrow && clampedVis > 0.25) {
+            const mx = (x1 + x2) / 2;
+            const my = (y1 + y2) / 2;
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            const arrowSize = 8 * scale;
+            ctx.translate(mx, my);
+            ctx.rotate(ang);
+            ctx.fillStyle = `rgba(225, 29, 72, ${Math.min(1, clampedVis + 0.15)})`;
+            ctx.beginPath();
+            ctx.moveTo(arrowSize, 0);
+            ctx.lineTo(-arrowSize * 0.6, -arrowSize * 0.55);
+            ctx.lineTo(-arrowSize * 0.6, arrowSize * 0.55);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
+        if (rayData.hitMirror && rayData.hitPoint) {
+          // 入射光
+          drawGlowingRay(laserOrigin.x, laserOrigin.y, rayData.hitPoint.x, rayData.hitPoint.y, true);
+          // 反射光
+          drawGlowingRay(rayData.hitPoint.x, rayData.hitPoint.y, rayData.reflectedEnd.x, rayData.reflectedEnd.y, true);
+
+          // 鏡面上的亮紅雷射光點 (即使沒煙霧也能看到鏡子上的紅點！)
+          ctx.save();
+          const ptGrad = ctx.createRadialGradient(
+            rayData.hitPoint.x, rayData.hitPoint.y, 0,
+            rayData.hitPoint.x, rayData.hitPoint.y, 10 * scale
+          );
+          ptGrad.addColorStop(0, '#ffffff');
+          ptGrad.addColorStop(0.35, '#fb7185');
+          ptGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+          ctx.fillStyle = ptGrad;
+          ctx.beginPath();
+          ctx.arc(rayData.hitPoint.x, rayData.hitPoint.y, 10 * scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 若開啟「顯示法線與角度」
+          if (state.showAngles && rayData.normal) {
+            const { hitPoint, normal, incidenceDeg } = rayData;
+            const nLen = 115 * scale;
+
+            ctx.save();
+            // 法線虛線
+            ctx.beginPath();
+            ctx.setLineDash([5 * scale, 4 * scale]);
+            ctx.moveTo(hitPoint.x, hitPoint.y);
+            ctx.lineTo(hitPoint.x + normal.x * nLen, hitPoint.y + normal.y * nLen);
+            ctx.strokeStyle = state.darkRoom ? '#38bdf8' : '#0284c7';
+            ctx.lineWidth = 1.8 * scale;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 法線標籤
+            ctx.fillStyle = state.darkRoom ? '#7dd3fc' : '#0369a1';
+            ctx.font = `bold ${Math.max(10, 11 * scale)}px "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('法線', hitPoint.x + normal.x * (nLen + 14 * scale), hitPoint.y + normal.y * (nLen + 14 * scale));
+
+            // 角度弧線與文字
+            const normalAngle = Math.atan2(normal.y, normal.x);
+            const incAngle = Math.atan2(laserOrigin.y - hitPoint.y, laserOrigin.x - hitPoint.x);
+            const refAngle = Math.atan2(rayData.reflectedEnd.y - hitPoint.y, rayData.reflectedEnd.x - hitPoint.x);
+
+            const arcR = 46 * scale;
+            // 入射角弧
+            ctx.beginPath();
+            ctx.arc(hitPoint.x, hitPoint.y, arcR, Math.min(normalAngle, incAngle), Math.max(normalAngle, incAngle));
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.5 * scale;
+            ctx.stroke();
+
+            // 反射角弧
+            ctx.beginPath();
+            ctx.arc(hitPoint.x, hitPoint.y, arcR + 6 * scale, Math.min(normalAngle, refAngle), Math.max(normalAngle, refAngle));
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.5 * scale;
+            ctx.stroke();
+
+            // 數值文字
+            const midInc = (normalAngle + incAngle) / 2;
+            const midRef = (normalAngle + refAngle) / 2;
+            const labelR = 72 * scale;
+            ctx.font = `bold ${Math.max(10, 11 * scale)}px "Inter", sans-serif`;
+            ctx.fillStyle = '#d97706';
+            ctx.fillText(`${incidenceDeg.toFixed(0)}°`, hitPoint.x + Math.cos(midInc) * labelR, hitPoint.y + Math.sin(midInc) * labelR);
+            ctx.fillStyle = '#059669';
+            ctx.fillText(`${incidenceDeg.toFixed(0)}°`, hitPoint.x + Math.cos(midRef) * (labelR + 6 * scale), hitPoint.y + Math.sin(midRef) * (labelR + 6 * scale));
+
+            ctx.restore();
+          }
+        } else if (rayData.endPoint) {
+          drawGlowingRay(laserOrigin.x, laserOrigin.y, rayData.endPoint.x, rayData.endPoint.y, true);
+        }
+      }
+
+      // 繪製雷射筆實體
+      function drawLaserPointer(layout) {
+        const { scale, laserOrigin, laserDir } = layout;
+        const angle = Math.atan2(laserDir.y, laserDir.x);
+
+        ctx.save();
+        ctx.translate(laserOrigin.x, laserOrigin.y);
+        ctx.rotate(angle);
+
+        const bodyLen = 68 * scale;
+        const bodyH = 16 * scale;
+
+        // 筆身陰影
+        ctx.shadowColor = 'rgba(0,0,0,0.25)';
+        ctx.shadowBlur = 8 * scale;
+        ctx.shadowOffsetY = 3 * scale;
+
+        // 金屬紅筆身
+        const bodyGrad = ctx.createLinearGradient(0, -bodyH / 2, 0, bodyH / 2);
+        bodyGrad.addColorStop(0, '#991b1b');
+        bodyGrad.addColorStop(0.35, '#ef4444');
+        bodyGrad.addColorStop(0.7, '#dc2626');
+        bodyGrad.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = bodyGrad;
+        roundRect(ctx, -bodyLen, -bodyH / 2, bodyLen - 8 * scale, bodyH, 5 * scale);
+        ctx.fill();
+
+        // 銀色前端發射口
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#cbd5e1';
+        roundRect(ctx, -10 * scale, -bodyH * 0.42, 10 * scale, bodyH * 0.84, 2 * scale);
+        ctx.fill();
+
+        // 開關按鈕
+        ctx.fillStyle = state.laserOn ? '#4ade80' : '#475569';
+        ctx.beginPath();
+        ctx.arc(-bodyLen * 0.42, 0, 3.8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 延伸模式下顯示可拖曳提示外圈
+        if (state.mode === 'extension') {
+          ctx.strokeStyle = 'rgba(124, 58, 237, 0.9)';
+          ctx.lineWidth = 2 * scale;
+          ctx.setLineDash([4 * scale, 3 * scale]);
+          ctx.beginPath();
+          ctx.arc(-bodyLen * 0.5, 0, 22 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // 繪製線香動畫
+      function drawIncenseStick(layout) {
+        const { scale, cx, cy, boxW, boxH } = layout;
+        const rotRad = (state.mirrorAngleDeg * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotRad);
+
+        // 線香從右上開口伸入容器內
+        const tipX = boxW * 0.12;
+        const tipY = -boxH * 0.05;
+        const endX = boxW * 0.72;
+        const endY = -boxH * 0.65;
+
+        // 香身
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 4 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        // 燃燒紅點
+        const pulse = 1 + Math.sin(Date.now() * 0.015) * 0.25;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 4.5 * scale * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 2 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 輔助：繪製圓角矩形
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // ==========================================
+      // 6. 動畫與物理更新迴圈
+      // ==========================================
+      function animate() {
+        // 更新煙霧粒子位置
+        if (state.smokeLevel > 0) {
+          smokeParticles.forEach((p) => {
+            p.nx += p.vx + Math.sin(Date.now() * 0.001 + p.phase) * 0.0008;
+            p.ny += p.vy + Math.cos(Date.now() * 0.0012 + p.phase) * 0.0008;
+            if (p.nx < -0.9 || p.nx > 0.9) p.vx *= -1;
+            if (p.ny < -0.85 || p.ny > 0.85) p.vy *= -1;
+          });
+        }
+
+        // 若正在充煙，持續增加煙霧濃度
+        if (state.isSmoking) {
+          state.smokeLevel = Math.min(100, state.smokeLevel + 0.85);
+          updateSmokeUI();
+          if (state.smokeLevel >= 100) {
+            state.isSmoking = false;
+            showToast('容器已充滿煙霧！現在開啟雷射筆就能清楚看到光線囉。', 'success');
+            updateStepProgress();
+          }
+        }
+
+        drawLab();
+        requestAnimationFrame(animate);
+      }
+
+      // ==========================================
+      // 7. 畫布滑鼠與觸控互動 (直接拖曳轉動容器或雷射筆)
+      // ==========================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function handlePointerDown(e) {
+        const pos = getPointerPos(e);
+        const layout = getLayout();
+
+        if (state.mode === 'textbook') {
+          if (!state.boxPlaced) return;
+          const dist = Math.hypot(pos.x - layout.cx, pos.y - layout.cy);
+          if (dist < layout.boxW * 0.85) {
+            state.isDragging = true;
+            state.dragStartAngle = Math.atan2(pos.y - layout.cy, pos.x - layout.cx);
+            state.initialValueOnDrag = state.mirrorAngleDeg;
+            canvas.style.cursor = 'grabbing';
+          }
+        } else {
+          // 延伸模式：拖曳改變雷射筆角度
+          const distToRef = Math.hypot(pos.x - layout.refPoint.x, pos.y - layout.refPoint.y);
+          if (distToRef > 40 && pos.y > layout.refPoint.y) {
+            state.isDragging = true;
+            updateLaserAngleFromPointer(pos, layout);
+            canvas.style.cursor = 'grabbing';
+          }
+        }
+      }
+
+      function handlePointerMove(e) {
+        const pos = getPointerPos(e);
+        const layout = getLayout();
+
+        if (!state.isDragging) {
+          // 懸停游標提示
+          if (state.mode === 'textbook' && state.boxPlaced) {
+            const dist = Math.hypot(pos.x - layout.cx, pos.y - layout.cy);
+            canvas.style.cursor = dist < layout.boxW * 0.75 ? 'grab' : 'default';
+          } else if (state.mode === 'extension') {
+            canvas.style.cursor = pos.y > layout.refPoint.y ? 'grab' : 'default';
+          } else {
+            canvas.style.cursor = 'default';
+          }
+          return;
+        }
+
+        if (e.cancelable) e.preventDefault();
+
+        if (state.mode === 'textbook') {
+          const currentAngle = Math.atan2(pos.y - layout.cy, pos.x - layout.cx);
+          let deltaDeg = ((currentAngle - state.dragStartAngle) * 180) / Math.PI;
+          // 處理跨越 -180/180 邊界
+          if (deltaDeg > 180) deltaDeg -= 360;
+          if (deltaDeg < -180) deltaDeg += 360;
+
+          const newAngle = Math.max(-25, Math.min(25, Math.round(state.initialValueOnDrag + deltaDeg)));
+          state.mirrorAngleDeg = newAngle;
+          mirrorAngleSlider.value = newAngle;
+          angleControlValue.textContent = `${newAngle > 0 ? '+' : ''}${newAngle}°`;
+          updateStepProgress();
+        } else {
+          updateLaserAngleFromPointer(pos, layout);
+        }
+      }
+
+      function updateLaserAngleFromPointer(pos, layout) {
+        const dx = pos.x - layout.refPoint.x;
+        const dy = Math.max(20, pos.y - layout.refPoint.y);
+        const deg = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+        const clamped = Math.max(-35, Math.min(15, deg));
+        state.laserAngleDeg = clamped;
+        laserAngleSlider.value = clamped;
+        angleControlValue.textContent = `${clamped > 0 ? '+' : ''}${clamped}°`;
+        updateStepProgress();
+      }
+
+      function handlePointerUp() {
+        state.isDragging = false;
+        canvas.style.cursor = 'default';
+      }
+
+      canvas.addEventListener('mousedown', handlePointerDown);
+      window.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mouseup', handlePointerUp);
+
+      canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+      window.addEventListener('touchmove', handlePointerMove, { passive: false });
+      window.addEventListener('touchend', handlePointerUp);
+
+      // ==========================================
+      // 8. UI 更新與控制事件綁定
+      // ==========================================
+      function updateSmokeUI() {
+        const pct = Math.round(state.smokeLevel);
+        smokePercentText.textContent = `${pct}%`;
+        smokeProgressBar.style.width = `${pct}%`;
+        if (pct === 0) {
+          smokeBadge.textContent = '無煙霧';
+          smokeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium';
+        } else if (pct < 80) {
+          smokeBadge.textContent = '充煙中...';
+          smokeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium';
+        } else {
+          smokeBadge.textContent = '煙霧充足';
+          smokeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
+        }
+      }
+
+      function updateLiveStats(rayData) {
+        const mDeg = state.mirrorAngleDeg;
+        statMirrorAngle.textContent = `${mDeg > 0 ? '+' : ''}${mDeg}°`;
+
+        if (!state.laserOn) {
+          statIncidenceAngle.textContent = '--';
+          statMatchedLine.textContent = '尚未開啟';
+          statMatchedLine.className = 'text-base sm:text-lg font-bold text-slate-400';
+          hitLineBadge.classList.add('hidden');
+          return;
+        }
+
+        if (!state.boxPlaced) {
+          statIncidenceAngle.textContent = '無鏡子';
+          statMatchedLine.textContent = '直線穿透';
+          statMatchedLine.className = 'text-base sm:text-lg font-bold text-amber-600';
+          hitLineBadge.classList.add('hidden');
+          return;
+        }
+
+        if (rayData.hitMirror) {
+          const degStr = `${rayData.incidenceDeg.toFixed(1)}°`;
+          statIncidenceAngle.textContent = `${degStr} / ${degStr}`;
+          if (rayData.matchedLine) {
+            statMatchedLine.textContent = rayData.matchedLine.label;
+            statMatchedLine.className = 'text-base sm:text-lg font-bold text-emerald-600';
+            hitLineText.textContent = rayData.matchedLine.label;
+            hitLineBadge.classList.remove('hidden');
+          } else {
+            statMatchedLine.textContent = `偏轉 ${rayData.reflectAngleFromDownDeg.toFixed(0)}°`;
+            statMatchedLine.className = 'text-base sm:text-lg font-bold text-purple-600';
+            hitLineBadge.classList.add('hidden');
+          }
+        } else {
+          statIncidenceAngle.textContent = '未照射到鏡面';
+          statMatchedLine.textContent = '未反射';
+          statMatchedLine.className = 'text-base sm:text-lg font-bold text-slate-400';
+          hitLineBadge.classList.add('hidden');
+        }
+      }
+
+      function updateStepProgress() {
+        const pills = document.querySelectorAll('.step-pill');
+        let currentStep = 1;
+        if (state.boxPlaced) currentStep = 2;
+        if (state.boxPlaced && state.smokeLevel >= 40) currentStep = 3;
+        if (state.boxPlaced && state.laserOn) currentStep = 4;
+        if (state.boxPlaced && state.laserOn && (state.records.length > 0 || state.mirrorAngleDeg !== 0 || state.laserAngleDeg !== -22)) {
+          currentStep = 5;
+        }
+
+        const hints = {
+          1: '步驟 1：點擊「放置透明容器與鏡子」開始準備實驗。',
+          2: '步驟 2：點擊「伸入線香充煙」，讓容器中充滿煙霧以便觀察光線。',
+          3: '步驟 3：點擊「開啟雷射筆」，觀察光照射到鏡子後的行進路線。',
+          4: '步驟 4：比對習作線段，按下「記錄目前結果」保存觀察資料。',
+          5: '步驟 5：轉動容器改變鏡子角度（或切換延伸模式），觀察反射方向如何變化！'
+        };
+        currentStepHint.textContent = hints[currentStep];
+
+        pills.forEach((pill) => {
+          const stepNum = Number(pill.dataset.step);
+          const circle = pill.querySelector('span:first-child');
+          if (stepNum < currentStep) {
+            pill.className = 'step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-emerald-50 border-emerald-200 text-emerald-800';
+            circle.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center mb-1';
+            circle.textContent = '✓';
+          } else if (stepNum === currentStep) {
+            pill.className = 'step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-purple-50 border-purple-400 text-purple-800 shadow-sm';
+            circle.className = 'w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center mb-1';
+            circle.textContent = stepNum;
+          } else {
+            pill.className = 'step-pill flex flex-col items-center p-2 rounded-xl border text-center transition-all bg-slate-50 border-slate-200 text-slate-500';
+            circle.className = 'w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center mb-1';
+            circle.textContent = stepNum;
+          }
+        });
+      }
+
+      // 步驟 1：放置/移除容器
+      toggleBoxBtn.addEventListener('click', () => {
+        state.boxPlaced = !state.boxPlaced;
+        if (state.boxPlaced) {
+          toggleBoxBtn.textContent = '移開透明容器';
+          toggleBoxBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold transition-all';
+          boxBadge.textContent = '已擺放';
+          boxBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
+          showToast('已將固定好鏡子的透明容器放置在習作頁面上！', 'info');
+        } else {
+          state.isSmoking = false;
+          state.smokeLevel = 0;
+          updateSmokeUI();
+          toggleBoxBtn.textContent = '放置透明容器與鏡子';
+          toggleBoxBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition-all';
+          boxBadge.textContent = '未擺放';
+          boxBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium';
+        }
+        updateStepProgress();
+      });
+
+      // 步驟 2：線香充煙
+      addSmokeBtn.addEventListener('click', () => {
+        if (!state.boxPlaced) {
+          showToast('請先完成步驟 1：放置透明容器與鏡子喔！', 'warning');
+          return;
+        }
+        if (state.smokeLevel >= 100) {
+          showToast('容器內已經充滿煙霧囉！', 'info');
+          return;
+        }
+        state.isSmoking = true;
+        showToast('正伸入點燃的線香，煙霧慢慢充滿容器中...', 'info');
+      });
+
+      clearSmokeBtn.addEventListener('click', () => {
+        state.isSmoking = false;
+        state.smokeLevel = 0;
+        updateSmokeUI();
+        showToast('已打開蓋子散去煙霧，你可以比較有煙與無煙時光線的清晰度！', 'info');
+      });
+
+      // 步驟 3：雷射筆開關
+      toggleLaserBtn.addEventListener('click', () => {
+        state.laserOn = !state.laserOn;
+        if (state.laserOn) {
+          laserBtnText.textContent = '關閉雷射筆';
+          laserBtnDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#4ade80]';
+          toggleLaserBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2';
+          laserBadge.textContent = '照射中';
+          laserBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-medium';
+          if (state.boxPlaced && state.smokeLevel < 30) {
+            showToast('提示：目前容器內煙霧較少，光路不明顯，試試看點燃線香充煙！', 'warning');
+          }
+        } else {
+          laserBtnText.textContent = '開啟雷射筆';
+          laserBtnDot.className = 'w-2.5 h-2.5 rounded-full bg-white/50';
+          toggleLaserBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2';
+          laserBadge.textContent = '已關閉';
+          laserBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium';
+        }
+        updateStepProgress();
+      });
+
+      // 角度滑桿控制
+      mirrorAngleSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.mirrorAngleDeg = val;
+        angleControlValue.textContent = `${val > 0 ? '+' : ''}${val}°`;
+        updateStepProgress();
+      });
+
+      resetMirrorAngleBtn.addEventListener('click', () => {
+        state.mirrorAngleDeg = 0;
+        mirrorAngleSlider.value = 0;
+        angleControlValue.textContent = '0°';
+      });
+
+      laserAngleSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.laserAngleDeg = val;
+        angleControlValue.textContent = `${val > 0 ? '+' : ''}${val}°`;
+        updateStepProgress();
+      });
+
+      resetLaserAngleBtn.addEventListener('click', () => {
+        state.laserAngleDeg = -22;
+        laserAngleSlider.value = -22;
+        angleControlValue.textContent = '-22°';
+      });
+
+      // 模式切換 (課本模式 vs 延伸挑戰模式)
+      function setMode(mode) {
+        state.mode = mode;
+        if (mode === 'textbook') {
+          modeTextbookBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-purple-600 text-white shadow-sm';
+          modeExtensionBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-purple-700';
+
+          // 固定雷射筆回預設角度 -22°
+          state.laserAngleDeg = -22;
+          laserAngleSlider.value = -22;
+
+          angleControlTitle.textContent = '步驟 5：轉動容器改變鏡子角度';
+          angleControlDesc.textContent = '固定雷射筆位置不動，左右滑動或直接在畫布上拖曳容器，觀察反射方向如何改變。';
+          angleControlValue.textContent = `${state.mirrorAngleDeg > 0 ? '+' : ''}${state.mirrorAngleDeg}°`;
+          mirrorSliderGroup.classList.remove('hidden');
+          laserSliderGroup.classList.add('hidden');
+          dragTipBadge.textContent = '可直接拖曳轉動透明容器';
+        } else {
+          modeExtensionBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-purple-600 text-white shadow-sm';
+          modeTextbookBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-purple-700';
+
+          // 固定鏡子歸零 0°
+          state.mirrorAngleDeg = 0;
+          mirrorAngleSlider.value = 0;
+
+          angleControlTitle.textContent = '延伸挑戰：固定鏡子、改變雷射角度';
+          angleControlDesc.textContent = '固定鏡子位置在 0°，試著改變雷射筆的照射角度，看看結果會不會不一樣？';
+          angleControlValue.textContent = `${state.laserAngleDeg > 0 ? '+' : ''}${state.laserAngleDeg}°`;
+          mirrorSliderGroup.classList.add('hidden');
+          laserSliderGroup.classList.remove('hidden');
+          dragTipBadge.textContent = '可直接拖曳改變雷射筆角度';
+          showToast('已切換至延伸挑戰模式：固定鏡子，自由移動雷射筆！', 'info');
+        }
+      }
+
+      modeTextbookBtn.addEventListener('click', () => setMode('textbook'));
+      modeExtensionBtn.addEventListener('click', () => setMode('extension'));
+
+      // 輔助顯示開關
+      toggleAngles.addEventListener('change', (e) => {
+        state.showAngles = e.target.checked;
+      });
+      toggleDarkRoom.addEventListener('change', (e) => {
+        state.darkRoom = e.target.checked;
+      });
+
+      // 記錄目前實驗結果
+      function renderRecords() {
+        if (state.records.length === 0) {
+          recordTableBody.innerHTML = `
+            <tr id="emptyRecordRow">
+              <td colspan="6" class="py-6 text-center text-slate-400">
+                尚無紀錄。請開啟雷射筆並點擊「記錄目前結果」！
+              </td>
+            </tr>`;
+          return;
+        }
+
+        recordTableBody.innerHTML = state.records.map((rec, idx) => `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2.5 px-3 font-semibold text-slate-600">#${idx + 1}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${rec.mode === '課本模式' ? 'bg-purple-100 text-purple-700' : 'bg-indigo-100 text-indigo-700'}">
+                ${rec.mode}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 font-medium text-slate-800">${rec.mirrorAngle}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-800">${rec.laserAngle}</td>
+            <td class="py-2.5 px-3 font-semibold text-rose-600">${rec.incidence}</td>
+            <td class="py-2.5 px-3 font-bold text-emerald-700">${rec.result}</td>
+          </tr>
+        `).join('');
+      }
+
+      recordResultBtn.addEventListener('click', () => {
+        if (!state.boxPlaced || !state.laserOn) {
+          showToast('請先放置容器並開啟雷射筆，才能記錄反射結果喔！', 'warning');
+          return;
+        }
+        const ray = state.rayResult;
+        const rec = {
+          mode: state.mode === 'textbook' ? '課本模式' : '延伸挑戰',
+          mirrorAngle: `${state.mirrorAngleDeg > 0 ? '+' : ''}${state.mirrorAngleDeg}°`,
+          laserAngle: `${state.laserAngleDeg > 0 ? '+' : ''}${state.laserAngleDeg}°`,
+          incidence: ray.hitMirror ? `${ray.incidenceDeg.toFixed(1)}°` : '未照射',
+          result: ray.hitMirror
+            ? (ray.matchedLine ? ray.matchedLine.label : `偏轉 ${ray.reflectAngleFromDownDeg.toFixed(0)}°`)
+            : '未反射'
+        };
+        state.records.push(rec);
+        renderRecords();
+        updateStepProgress();
+        showToast(`已記錄第 ${state.records.length} 筆觀察結果！`, 'success');
+      });
+
+      clearRecordsBtn.addEventListener('click', () => {
+        state.records = [];
+        renderRecords();
+      });
+
+      // 重置全部實驗
+      resetAllBtn.addEventListener('click', () => {
+        state.boxPlaced = false;
+        state.smokeLevel = 0;
+        state.isSmoking = false;
+        state.laserOn = false;
+        state.mirrorAngleDeg = 0;
+        state.laserAngleDeg = -22;
+        state.records = [];
+
+        mirrorAngleSlider.value = 0;
+        laserAngleSlider.value = -22;
+        toggleBoxBtn.textContent = '放置透明容器與鏡子';
+        toggleBoxBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition-all';
+        boxBadge.textContent = '未擺放';
+        boxBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium';
+
+        laserBtnText.textContent = '開啟雷射筆';
+        laserBtnDot.className = 'w-2.5 h-2.5 rounded-full bg-white/50';
+        toggleLaserBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2';
+        laserBadge.textContent = '已關閉';
+        laserBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium';
+
+        setMode('textbook');
+        updateSmokeUI();
+        renderRecords();
+        updateStepProgress();
+        showToast('實驗已重置，可以重新開始操作！', 'info');
+      });
+
+      // 討論問題互動測驗
+      const quizProgressBadge = document.getElementById('quizProgressBadge');
+      document.querySelectorAll('.quiz-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const q = btn.dataset.q;
+          const isCorrect = btn.dataset.correct === 'true';
+          const feedback = document.getElementById(`quizFeedback${q}`);
+
+          // 重置同題按鈕樣式
+          document.querySelectorAll(`.quiz-opt[data-q="${q}"]`).forEach((b) => {
+            b.className = 'quiz-opt text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-purple-400 text-xs text-slate-700 transition-all';
+          });
+
+          feedback.classList.remove('hidden');
+          if (isCorrect) {
+            btn.className = 'quiz-opt text-left px-3 py-2 rounded-lg bg-emerald-50 border-2 border-emerald-500 text-xs text-emerald-800 font-semibold transition-all';
+            feedback.className = 'mt-2 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800';
+            feedback.textContent = q === '1'
+              ? '答對了！光遇到鏡子會發生反射而改變行進方向，反射後仍維持直線前進。'
+              : '答對了！轉動容器改變鏡子角度時，光的反射方向也會跟著改變。';
+            state.quizSolved[q] = true;
+          } else {
+            btn.className = 'quiz-opt text-left px-3 py-2 rounded-lg bg-rose-50 border-2 border-rose-400 text-xs text-rose-800 font-semibold transition-all';
+            feedback.className = 'mt-2 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800';
+            feedback.textContent = '再觀察一次實驗台上的雷射光路試試看喔！';
+          }
+
+          const solvedCount = Object.values(state.quizSolved).filter(Boolean).length;
+          quizProgressBadge.textContent = `${solvedCount} / 2 完成`;
+          if (solvedCount === 2) {
+            quizProgressBadge.className = 'text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full';
+          }
+        });
+      });
+
+      // ==========================================
+      // 9. 初始化啟動
+      // ==========================================
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        updateSmokeUI();
+        updateStepProgress();
+        animate();
+      });
+    })();
+  </script>
+</body>
+</html>
