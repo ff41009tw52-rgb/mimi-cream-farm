@@ -104,6 +104,24 @@
             z-index: 1;
         }
 
+        .footer-nap-photo {
+            position: absolute;
+            top: 50%;
+            right: 197px;
+            width: 144px;
+            height: 108px;
+            box-sizing: border-box;
+            object-fit: cover;
+            border: 3px solid #fff9ed;
+            border-radius: 11px;
+            box-shadow: 0 3px 9px rgba(75, 44, 38, 0.3);
+            transform: translateY(-50%) rotate(-3deg);
+        }
+
+        @media (max-width: 1179px) {
+            .footer-nap-photo { display: none; }
+        }
+
         .cat-orange { color: #FFD700; filter: drop-shadow(2px 2px 0 #d35400); }
         .cat-ragdoll { color: var(--ragdoll-cream); filter: drop-shadow(2px 2px 0 #8D6E63); }
 
@@ -416,6 +434,7 @@
     <footer>
         <img src="picture/sleepy-cats.JPG" alt="休息一下" class="deco-img footer-cat" onerror="this.style.display='none'">
         <p>Created with ❤️ by 兩隻科學貓咪：橘咪咪與白奶油的主人</p>
+        <img src="picture/cat-portraits/mimi-cream-nap.jpg" alt="橘咪咪和白奶油在沙發上打盹" class="footer-nap-photo" width="1200" height="900" loading="lazy">
     </footer>
 
     <div class="subject-switcher" id="subject-switcher">
