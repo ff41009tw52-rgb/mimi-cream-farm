@@ -11,7 +11,6 @@
         /* --- 配色設定 --- */
         :root {
             --mimi-orange: #FF8C42;     /* 鮮豔橘 (橘咪咪) */
-            --ragdoll-cream: #EFEBE9;   /* 布偶貓的奶油灰白色 */
             --mimi-light: #FFAD60;      /* 淺橘 */
             --cream-bg: #FFF9E6;        /* 背景底色 */
             --farm-green: #76B947;      /* 農場綠 */
@@ -29,83 +28,55 @@
         }
 
         /* 頂部招牌 */
-        header {
+        .farm-header {
             background-color: var(--mimi-orange);
-            color: white;
-            padding: 2.5rem 1rem;
+            color: #482b1e;
+            padding: clamp(1rem, 3vw, 2rem) 1rem;
             text-align: center;
             border-bottom: 8px solid var(--farm-green);
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            position: relative; 
-            overflow: hidden; 
         }
 
-        header h1 {
-            margin: 0;
-            font-size: 2.5rem;
-            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
-            letter-spacing: 2px;
-            display: flex;
+        .farm-header-inner {
+            max-width: 1060px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 28%);
             align-items: center;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            position: relative; 
-            z-index: 2;
+            gap: clamp(1rem, 4vw, 3rem);
         }
 
-        /* 副標題小字 */
-        header .subtitle {
-            margin-top: 15px;
-            font-size: 1.1rem;
-            opacity: 0.95;
-            font-weight: bold;
+        .farm-header h1 {
+            margin: 0;
+            font-size: clamp(1.55rem, 4vw, 2.5rem);
+            line-height: 1.3;
             letter-spacing: 1px;
-            background-color: rgba(255, 255, 255, 0.2);
-            display: inline-block;
-            padding: 8px 20px;
-            border-radius: 50px;
-            position: relative;
-            z-index: 2;
         }
 
-        /* --- 裝飾圖片統一樣式 --- */
+        .farm-header .subtitle {
+            margin: 0.75rem 0 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+        }
+
         .deco-img {
+            display: block;
+            box-sizing: border-box;
+            height: auto;
             border: 4px solid white;
-            box-shadow: 3px 3px 10px rgba(0,0,0,0.2);
-            transition: transform 0.3s;
-            object-fit: cover;
-        }
-        .deco-img:hover {
-            transform: scale(1.05) rotate(0deg) !important;
-        }
-
-        /* 左上角：迎賓貓 */
-        .header-cat {
-            position: absolute;
-            left: 20px;
-            top: 50%;
-            transform: translateY(-50%) rotate(-5deg);
-            width: 140px; 
-            height: auto;
             border-radius: 15px;
-            z-index: 1; 
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.2);
         }
 
-        /* 左下角：頁尾貓 */
+        .header-cat {
+            width: 100%;
+            justify-self: center;
+        }
+
         .footer-cat {
-            position: absolute;
-            left: 20px;
-            bottom: -15px; 
-            width: 120px; 
-            height: auto;
-            border-radius: 15px 15px 15px 0; 
-            transform: rotate(3deg);
-            z-index: 1;
+            width: min(100%, 176px);
+            margin: 0 auto;
         }
-
-        .cat-orange { color: #FFD700; filter: drop-shadow(2px 2px 0 #d35400); }
-        .cat-ragdoll { color: var(--ragdoll-cream); filter: drop-shadow(2px 2px 0 #8D6E63); }
 
         .container {
             max-width: 1100px;
@@ -275,17 +246,8 @@
 
         footer {
             margin-top: 40px;
-            text-align: center; 
-            padding: 40px 20px; 
-            background-color: var(--soil-brown); 
-            color: var(--cream-bg); 
-            font-weight: bold;
-            position: relative;
-        }
-        
-        footer p {
-            position: relative;
-            z-index: 2;
+            padding: 24px 20px;
+            background-color: var(--soil-brown);
         }
 
         .feedback-float-btn {
@@ -313,21 +275,18 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.4);
         }
 
+        @media (max-width: 760px) {
+            .farm-header-inner {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.85rem;
+            }
+
+            .header-cat {
+                width: min(64vw, 240px);
+            }
+        }
+
         @media (max-width: 900px) {
-            .header-cat, .footer-cat {
-                position: static; 
-                display: block;
-                margin: 10px auto; 
-                transform: none;    
-            }
-            header { padding-top: 1rem; }
-            footer {
-                padding: 20px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 15px;
-            }
             .feedback-float-btn {
                 padding: 12px 20px;
                 font-size: 0.95rem;
@@ -363,15 +322,13 @@
 </head>
 <body>
 
-    <header>
-        <img src="picture/welcome-cats.JPG" alt="歡迎光臨" class="deco-img header-cat" onerror="this.style.display='none'">
-        <h1>
-            <i class="fas fa-cat cat-orange" aria-hidden="true"></i> 
-            橘咪咪與白奶油的科學農場 
-            <i class="fas fa-cat cat-ragdoll" aria-hidden="true"></i>
-        </h1>
-        <div class="subtitle">
-            這裡種的不是胡蘿蔔，而是充滿智慧的科學知識！請點選下方農地開始學習。
+    <header class="farm-header">
+        <div class="farm-header-inner">
+            <div>
+                <h1>橘咪咪與白奶油的科學農場</h1>
+                <p class="subtitle">選擇年級或遊戲開始學習。</p>
+            </div>
+            <img src="picture/cat-portraits/mimi-cream-cat-tree.jpg" alt="橘咪咪與白奶油從不同高度的貓跳台探頭" class="deco-img header-cat" width="1440" height="1080" fetchpriority="high">
         </div>
     </header>
 
@@ -379,18 +336,18 @@
         <div class="owner-avatar">
             <a href="about.html" class="owner-link" title="點擊查看橘咪咪的介紹">
                 <div class="owner-img-box">
-                    <img src="picture/mimi-solo.JPG" alt="橘咪咪園長" onerror="this.src='https://via.placeholder.com/120x120?text=🐱'">
+                    <img src="picture/cat-portraits/mimi-avatar.jpg" alt="橘咪咪園長" width="120" height="120" onerror="this.onerror=null; this.src='picture/mimi-solo.JPG'">
                 </div>
             </a>
-            <div class="owner-name"><i class="fas fa-paw cat-orange" aria-hidden="true"></i> 橘咪咪園長</div>
+            <div class="owner-name"><i class="fas fa-paw" aria-hidden="true"></i> 橘咪咪園長</div>
         </div>
         <div class="owner-avatar">
             <a href="about.html" class="owner-link" title="點擊查看白奶油的介紹">
                 <div class="owner-img-box">
-                    <img src="picture/cream-solo.JPG" alt="白奶油園長" onerror="this.src='https://via.placeholder.com/120x120?text=🐾'">
+                    <img src="picture/cat-portraits/cream-avatar.jpg" alt="白奶油園長" width="120" height="120" onerror="this.onerror=null; this.src='picture/cream-solo.JPG'">
                 </div>
             </a>
-            <div class="owner-name"><i class="fas fa-paw cat-ragdoll" aria-hidden="true"></i> 白奶油園長</div>
+            <div class="owner-name"><i class="fas fa-paw" aria-hidden="true"></i> 白奶油園長</div>
         </div>
     </div>
 
@@ -414,8 +371,7 @@
     </div> <!-- container end -->
 
     <footer>
-        <img src="picture/sleepy-cats.JPG" alt="休息一下" class="deco-img footer-cat" onerror="this.style.display='none'">
-        <p>Created with ❤️ by 兩隻科學貓咪：橘咪咪與白奶油的主人</p>
+        <img src="picture/cat-portraits/mimi-cream-nap.jpg" alt="橘咪咪與白奶油在沙發上一起打盹" class="deco-img footer-cat" width="1200" height="900" loading="lazy">
     </footer>
 
     <div class="subject-switcher" id="subject-switcher">
