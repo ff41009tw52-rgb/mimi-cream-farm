@@ -137,62 +137,6 @@
             text-align: justify;
         }
 
-        .cat-gallery {
-            max-width: 842px;
-            margin: 36px auto 0;
-        }
-
-        .cat-gallery h2 {
-            margin: 0 0 16px;
-            text-align: center;
-        }
-
-        .cat-gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px 30px;
-        }
-
-        .cat-gallery figure {
-            margin: 0;
-            overflow: hidden;
-            border-radius: 16px;
-            background: white;
-            box-shadow: var(--card-shadow);
-        }
-
-        .cat-gallery img {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .cat-gallery figcaption {
-            padding: 10px 16px;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .cat-gallery-pair {
-            grid-column: 1 / -1;
-            width: min(100%, 360px);
-            justify-self: center;
-        }
-
-        @media (max-width: 879px) {
-            .cat-gallery {
-                max-width: 406px;
-            }
-
-            .cat-gallery-grid {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-            .cat-gallery-pair {
-                width: 100%;
-            }
-        }
-
         /* 返回按鈕 */
         .footer-nav {
             text-align: center;
@@ -242,16 +186,6 @@
             transform: translateY(-5px);
             background-color: #33691E;
             box-shadow: 0 6px 15px rgba(0,0,0,0.4);
-        }
-
-        @media (max-width: 700px) {
-            header {
-                padding-top: 66px;
-            }
-
-            header h1 {
-                font-size: clamp(1.35rem, 4.7vw, 2rem);
-            }
         }
 
         /* 手機版調整：避免按鈕太大遮住內容 */
@@ -317,24 +251,6 @@
             </article>
 
         </div>
-
-        <section class="cat-gallery" aria-labelledby="cat-gallery-title">
-            <h2 id="cat-gallery-title">園長的日常</h2>
-            <div class="cat-gallery-grid">
-                <figure>
-                    <img src="picture/cat-portraits/mimi-in-cardboard-box.jpg" alt="橘咪咪坐在打開的紙箱裡看鏡頭" width="1200" height="900" loading="lazy">
-                    <figcaption>橘咪咪坐紙箱</figcaption>
-                </figure>
-                <figure>
-                    <img src="picture/cat-portraits/cream-in-cat-bed.jpg" alt="白奶油窩在有貓耳造型的米色貓床裡" width="1200" height="900" loading="lazy">
-                    <figcaption>白奶油窩在貓臉床</figcaption>
-                </figure>
-                <figure class="cat-gallery-pair">
-                    <img src="picture/cat-portraits/mimi-cream-shared-bed.jpg" alt="橘咪咪與白奶油挨在一起，分享灰色貓床" width="900" height="1200" loading="lazy">
-                    <figcaption>兩位園長一起休息</figcaption>
-                </figure>
-            </div>
-        </section>
 
         <div class="footer-nav">
             <a href="index.html" class="btn-back">回到農場首頁</a>
