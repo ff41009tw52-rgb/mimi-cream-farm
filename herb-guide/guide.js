@@ -49,7 +49,7 @@ if (typeof viewer.showModal === "function") {
         source: link.href,
       }];
 
-      const dish = link.closest(".plant").querySelector(".plant-dish");
+      const dish = link.closest(".plant").querySelector(".plant-dish[data-image]");
       if (dish) {
         slides.push({
           title: dish.querySelector("strong").textContent,
