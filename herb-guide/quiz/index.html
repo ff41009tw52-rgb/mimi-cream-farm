@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>植物辨識與香草知識甄選測驗</title>
+  <link rel="stylesheet" href="exam.css">
+  <script src="exam.js" defer></script>
+  <!--
+    照片來源與授權（依顯示順序）
+    1 國立中正大學校園生態圖鑑 https://ccunature.ccu.edu.tw/p/406-1236-28518,r3429.php?Lang=zh-tw
+    2 Forest & Kim Starr https://commons.wikimedia.org/wiki/File:Starr-080812-9691-Mentha_spicata-leaves-Makawao-Maui_(38797055411).jpg
+      CC BY 3.0 US https://creativecommons.org/licenses/by/3.0/us/
+    3 iamempire https://home.gamer.com.tw/artwork.php?sn=5158809
+    4 國立高雄餐旅大學廚藝學院 https://sca.nkuht.edu.tw/p/405-1026-36387,c6913.php?Lang=zh-tw
+    5 M108t https://commons.wikimedia.org/wiki/File:Zanthoxylum_ailanthoides_leaflets_in_Sakieda,_Ishigaki,_Okinawa.jpg
+      CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+    6 chiuluan https://commons.wikimedia.org/wiki/File:Mugwort_imported_from_iNaturalist_photo_180771010_on_26_August_2024.jpg
+      CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+    顯示範圍依投影比例裁切。
+  -->
+</head>
+<body>
+  <main>
+    <header>
+      <p>校園生態與香草服務隊</p>
+      <h1>植物辨識與香草知識甄選測驗</h1>
+    </header>
+    <form id="exam" method="post" autocomplete="off">
+      <div class="student">
+        <label><span>班級</span><input name="className" required maxlength="16" placeholder="例：四年三班"></label>
+        <label><span>座號</span><input name="seat" required inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2"></label>
+        <label><span>姓名</span><input name="studentName" required maxlength="24"></label>
+      </div>
+      <section class="part" aria-labelledby="plants-heading">
+        <div class="part-heading"><h2 id="plants-heading">一、香草植物圖片辨識</h2><span class="score-limit">每格 10 分，共 60 分</span></div>
+        <p class="help">觀察六張植物照片，替每種植物選出對應的編號。每個編號只能使用一次。</p>
+        <div class="plant-layout">
+          <div class="photo-grid">
+              <div class="photo" style="--focus:94%"><img src="photos/1.webp" alt="植物照片 1"><span class="photo-number" aria-hidden="true">1</span></div>
+              <div class="photo"><img src="photos/2.webp" alt="植物照片 2"><span class="photo-number" aria-hidden="true">2</span></div>
+              <div class="photo" style="--focus:39%"><img src="photos/3.webp" alt="植物照片 3"><span class="photo-number" aria-hidden="true">3</span></div>
+              <div class="photo"><img src="photos/4.webp" alt="植物照片 4"><span class="photo-number" aria-hidden="true">4</span></div>
+              <div class="photo"><img src="photos/5.webp" alt="植物照片 5"><span class="photo-number" aria-hidden="true">5</span></div>
+              <div class="photo"><img src="photos/6.webp" alt="植物照片 6"><span class="photo-number" aria-hidden="true">6</span></div>
+          </div>
+          <div class="plant-answers">
+              <label><span>小葉左手香</span><select class="plant-answer" name="plant1"><option value="">選編號</option><option value="1">1 號</option><option value="2">2 號</option><option value="3">3 號</option><option value="4">4 號</option><option value="5">5 號</option><option value="6">6 號</option></select></label>
+              <label><span>艾草</span><select class="plant-answer" name="plant2"><option value="">選編號</option><option value="1">1 號</option><option value="2">2 號</option><option value="3">3 號</option><option value="4">4 號</option><option value="5">5 號</option><option value="6">6 號</option></select></label>
+              <label><span>薄荷</span><select class="plant-answer" name="plant3"><option value="">選編號</option><option value="1">1 號</option><option value="2">2 號</option><option value="3">3 號</option><option value="4">4 號</option><option value="5">5 號</option><option value="6">6 號</option></select></label>
+              <label><span>月桃</span><select class="plant-answer" name="plant4"><option value="">選編號</option><option value="1">1 號</option><option value="2">2 號</option><option value="3">3 號</option><option value="4">4 號</option><option value="5">5 號</option><option value="6">6 號</option></select></label>
+              <label><span>刺蔥</span><select class="plant-answer" name="plant5"><option value="">選編號</option><option value="1">1 號</option><option value="2">2 號</option><option value="3">3 號</option><option value="4">4 號</option><option value="5">5 號</option><option value="6">6 號</option></select></label>
+              <label><span>芳香萬壽菊</span><select class="plant-answer" name="plant6"><option value="">選編號</option><option value="1">1 號</option><option value="2">2 號</option><option value="3">3 號</option><option value="4">4 號</option><option value="5">5 號</option><option value="6">6 號</option></select></label>
+          </div>
+        </div>
+      </section>
+      <section class="part" aria-labelledby="knowledge-heading">
+        <div class="part-heading"><h2 id="knowledge-heading">二、香草植物知識</h2><span class="score-limit">每題 5 分，共 40 分</span></div>
+        <p class="help">每題選出一個答案。</p>
+        <fieldset>
+          <legend>1. 小葉左手香的葉緣有什麼特徵？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q1" value="1"> <span>有尖尖的鋸齒</span></label>
+            <label class="option"><input type="radio" name="q1" value="2"> <span>有圓鈍的小齒</span></label>
+            <label class="option"><input type="radio" name="q1" value="3"> <span>整圈都很平滑</span></label>
+            <label class="option"><input type="radio" name="q1" value="4"> <span>往葉片裡裂得很深</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>2. 泡芳香萬壽菊茶時，哪一組材料和香氣搭配正確？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q2" value="1"> <span>用新鮮嫩葉泡，帶淡淡的果香</span></label>
+            <label class="option"><input type="radio" name="q2" value="2"> <span>用新鮮嫩葉泡，帶一點辛辣味</span></label>
+            <label class="option"><input type="radio" name="q2" value="3"> <span>用花朵泡，帶淡淡的果香</span></label>
+            <label class="option"><input type="radio" name="q2" value="4"> <span>用花朵泡，帶一點辛辣味</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>3. 哪種香草帶有柑橘香，可食部位也含膳食纖維、鈣和維生素 C？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q3" value="1"> <span>小葉左手香</span></label>
+            <label class="option"><input type="radio" name="q3" value="2"> <span>艾草</span></label>
+            <label class="option"><input type="radio" name="q3" value="3"> <span>月桃</span></label>
+            <label class="option"><input type="radio" name="q3" value="4"> <span>刺蔥</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>4. 小安想用香草葉包粽子。他可以選哪一種葉子？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q4" value="1"> <span>薄荷葉</span></label>
+            <label class="option"><input type="radio" name="q4" value="2"> <span>刺蔥葉</span></label>
+            <label class="option"><input type="radio" name="q4" value="3"> <span>月桃葉</span></label>
+            <label class="option"><input type="radio" name="q4" value="4"> <span>艾草葉</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>5. 薄荷葉帶有什麼香氣？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q5" value="1"> <span>濃濃的草本香</span></label>
+            <label class="option"><input type="radio" name="q5" value="2"> <span>柑橘的果香</span></label>
+            <label class="option"><input type="radio" name="q5" value="3"> <span>淡淡的辛辣香</span></label>
+            <label class="option"><input type="radio" name="q5" value="4"> <span>清涼、微甜的香氣</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>6. 小文想做刺蔥煎蛋。她該把哪個部位切碎拌進蛋液？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q6" value="1"> <span>花苞</span></label>
+            <label class="option"><input type="radio" name="q6" value="2"> <span>新鮮嫩葉</span></label>
+            <label class="option"><input type="radio" name="q6" value="3"> <span>根</span></label>
+            <label class="option"><input type="radio" name="q6" value="4"> <span>嫩枝</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>7. 芳香萬壽菊開花時，小花是什麼顏色？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q7" value="1"> <span>淡紫色</span></label>
+            <label class="option"><input type="radio" name="q7" value="2"> <span>白色</span></label>
+            <label class="option"><input type="radio" name="q7" value="3"> <span>金黃色</span></label>
+            <label class="option"><input type="radio" name="q7" value="4"> <span>淺粉紅色</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>8. 做艾草粿時，艾草加在哪個部分？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="q8" value="1"> <span>外層的粿皮</span></label>
+            <label class="option"><input type="radio" name="q8" value="2"> <span>包在裡面的餡料</span></label>
+            <label class="option"><input type="radio" name="q8" value="3"> <span>蒸粿時底下的墊葉</span></label>
+            <label class="option"><input type="radio" name="q8" value="4"> <span>蒸好後抹在表面的油</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="part" aria-labelledby="bonus-heading">
+        <div class="part-heading"><h2 id="bonus-heading">三、加分題</h2><span class="score-limit">答對加 5 分</span></div>
+        <p class="help">答錯或未作答都不扣分。</p>
+        <fieldset>
+          <legend>請問「校園香草植物圖鑑」網站的製作人是誰？</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="bonus" value="1"> <span>許恒維老師</span></label>
+            <label class="option"><input type="radio" name="bonus" value="2"> <span>陳冠瑋老師</span></label>
+            <label class="option"><input type="radio" name="bonus" value="3"> <span>李俊澔老師</span></label>
+            <label class="option"><input type="radio" name="bonus" value="4"> <span>林炘樺老師</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <div class="submit-area">
+        <p id="progress" role="status">已作答 0／14 題，加分題未作答</p>
+        <button id="submit" type="submit" disabled>交卷</button>
+      </div>
+    </form>
+    <section class="result" id="finished" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading" tabindex="-1">交卷完成</h2>
+      <p id="student-result"></p>
+      <dl>
+        <div class="total"><dt>正式成績</dt><dd><strong id="base-result"></strong>／100</dd></div>
+        <div><dt>植物圖片辨識</dt><dd id="plant-result"></dd></div>
+        <div><dt>香草植物知識</dt><dd id="knowledge-result"></dd></div>
+        <div><dt>加分題（另計）</dt><dd id="bonus-result"></dd></div>
+      </dl>
+      <p class="help">請把這個畫面給老師確認，再開始下一份測驗。</p>
+      <button id="restart" type="button">下一位作答</button>
+    </section>
+  </main>
+</body>
+</html>
