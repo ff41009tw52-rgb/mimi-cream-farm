@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>香草服務隊成績登記</title>
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #f6f5ee;
+  --white: #fff;
+  --ink: #1c2a24;
+  --muted: #496051;
+  --green: #24553f;
+  --green-dark: #173d2c;
+  --line: #d7dfd5;
+  --pale: #eaf1e9;
+  --alert: #962c28;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.45 system-ui, "Microsoft JhengHei", sans-serif;
+}
+main {
+  width: min(100% - 2rem, 67.5rem);
+  margin-inline: auto;
+  padding-block: clamp(1.4rem, 4vw, 3rem);
+}
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .9rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--green);
+}
+h1, p { margin: 0; }
+h1 { font-size: clamp(1.4rem, 3vw, 2.2rem); line-height: 1.2; }
+.summary { color: var(--muted); margin-top: .45rem; }
+button, input { font: inherit; }
+button {
+  min-height: 2.75rem;
+  padding: .5rem .8rem;
+  border-radius: .4rem;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { background: var(--green-dark); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #a76718; outline-offset: 3px; }
+.sheet {
+  margin-top: 1rem;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  border-radius: .55rem;
+  background: var(--white);
+}
+table {
+  width: 100%;
+  min-width: 39rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+thead { background: var(--pale); color: var(--green-dark); }
+thead th {
+  text-align: left;
+  padding: .7rem .75rem;
+  vertical-align: middle;
+}
+thead th:first-child { width: 23%; }
+thead small {
+  display: block;
+  font-size: .77rem;
+  color: var(--muted);
+  font-weight: 550;
+}
+tbody tr:nth-child(even) { background: #fbfcf9; }
+tbody th, td {
+  text-align: left;
+  padding: .42rem .75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+tbody tr:last-child > * { border-bottom: 0; }
+.student-name { display: block; white-space: nowrap; font-weight: 700; }
+.student-position { display: block; font-size: .8rem; font-weight: 450; color: var(--muted); }
+.score {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: .38rem .58rem;
+  border: 1px solid #8a9b8c;
+  border-radius: .35rem;
+  background: var(--white);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.score[aria-invalid="true"] { border: 2px solid var(--alert); }
+.status { margin-top: .9rem; color: var(--muted); font-size: .9rem; }
+.status[data-tone="alert"] { color: var(--alert); }
+@media (max-width: 42rem) {
+  main { width: calc(100% - 1rem); }
+  thead th:first-child, tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 1px 0 var(--line);
+  }
+  thead th:first-child { background: var(--pale); }
+  tbody th { background: var(--white); }
+  tbody tr:nth-child(even) th { background: #fbfcf9; }
+}
+@media print {
+  body { background: white; }
+  main { width: 100%; padding: 0; }
+  button, .status { display: none; }
+  .sheet { overflow: visible; border: 0; }
+  table { min-width: 0; }
+  tbody tr { break-inside: avoid; }
+  .score { min-height: 1.6rem; padding: .1rem .3rem; border-color: #9c9c9c; }
+}
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="toolbar">
+      <div>
+        <h1>香草服務隊成績登記</h1>
+        <p id="summary" class="summary">已匯入 0 人 · 每項滿分 100 分</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" id="import">匯入名單</button>
+        <button type="button" id="download" disabled>匯出 CSV</button>
+        <input id="import-file" type="file" accept=".html,.htm,.csv" hidden>
+      </div>
+    </header>
+    <p class="status" id="import-status" role="status">首次使用請選取原本的成績登記 HTML，或從原檔匯出的 CSV。</p>
+    <div class="sheet" tabindex="0" role="region" aria-label="學生評分表">
+      <table id="scores" aria-label="學生評分表">
+        <thead>
+          <tr>
+            <th scope="col">學生</th>
+            <th scope="col">考試成績</th>
+            <th scope="col">背誦表現</th>
+            <th scope="col">實作表現</th>
+            <th scope="col">其他</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </div>
+    <p class="status" role="status" id="save-status"></p>
+  </main>
+  <script>
+'use strict';
+
+function parseScore(value, field, badInput = false) {
+  if (badInput) return { error: '請輸入有效的數字。' };
+  if (value === '') return { value: '' };
+
+  const number = Number(value);
+  if (!Number.isFinite(number)) return { error: '請輸入有效的數字。' };
+  if (number > Number(field.max)) return { error: `每項最高 ${field.max} 分，請調整超過上限的欄位。` };
+  if (field.min !== '' && number < Number(field.min)) return { error: `考試成績最低為 ${field.min} 分。` };
+
+  return { value: String(number) };
+}
+
+function makeCsv(records) {
+  const escape = value => '"' + String(value).replaceAll('"', '""') + '"';
+  return '\ufeff' + records.map(record => record.map(escape).join(',')).join('\r\n') + '\r\n';
+}
+
+const table = document.querySelector('#scores');
+const download = document.querySelector('#download');
+const summary = document.querySelector('#summary');
+const status = document.querySelector('#save-status');
+const storagePrefix = 'herb-team-grades:2026-12-03:';
+const imported = loadRoster();
+renderRows(imported.students);
+const fields = [...table.querySelectorAll('input.score')];
+const rows = [...table.tBodies[0].rows];
+const fieldByStorageKey = new Map();
+const invalid = new Map();
+const unsaved = new Set();
+let storageReadable = true;
+let started = false;
+
+for (const field of fields) {
+  const key = storagePrefix + field.closest('tr').dataset.id + ':' + field.name;
+  fieldByStorageKey.set(key, field);
+  try {
+    field.value = localStorage.getItem(key) ?? imported.scores[key] ?? '';
+    const saved = parseScore(field.value, field);
+    if (saved.error) {
+      invalid.set(field, saved.error);
+      field.setAttribute('aria-invalid', 'true');
+    }
+  } catch {
+    storageReadable = false;
+  }
+
+  field.addEventListener('input', () => {
+    const result = parseScore(field.value, field, field.validity.badInput);
+    if (result.error) {
+      invalid.set(field, result.error);
+      field.setAttribute('aria-invalid', 'true');
+    } else {
+      invalid.delete(field);
+      field.removeAttribute('aria-invalid');
+      started = true;
+      try {
+        localStorage.setItem(key, result.value);
+        unsaved.delete(field);
+      } catch {
+        unsaved.add(field);
+      }
+    }
+    renderStatus();
+  });
+}
+
+function renderStatus() {
+  const complete = rows.filter(row =>
+    [...row.querySelectorAll('input.score')].every(field => field.value !== '' && !invalid.has(field))
+  ).length;
+  summary.textContent = `四項已填 ${complete}／${rows.length} 人 · 每項滿分 100 分`;
+  download.disabled = rows.length === 0 || invalid.size > 0;
+  status.dataset.tone = invalid.size || !storageReadable || unsaved.size ? 'alert' : 'normal';
+  if (invalid.size) status.textContent = invalid.values().next().value;
+  else if (!storageReadable || unsaved.size) status.textContent = '瀏覽器目前無法儲存部分成績。請先匯出 CSV。';
+  else if (started) status.textContent = '成績已儲存在此瀏覽器。';
+  else status.textContent = '成績會自動儲存在此瀏覽器。用這個瀏覽器回到本頁即可續填。';
+}
+
+download.addEventListener('click', () => {
+  const records = [['班級', '座號', '姓名', '考試成績', '背誦表現', '實作表現', '其他']];
+  for (const row of rows) {
+    const grades = [...row.querySelectorAll('input.score')].map(field =>
+      parseScore(field.value, field).value
+    );
+    records.push([row.dataset.className, row.dataset.seat, row.dataset.studentName, ...grades]);
+  }
+  const file = new Blob([makeCsv(records)], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = '香草服務隊甄選成績.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+window.addEventListener('storage', event => {
+  const field = fieldByStorageKey.get(event.key);
+  if (!field || invalid.has(field) || unsaved.has(field)) return;
+  field.value = event.newValue ?? '';
+  const saved = parseScore(field.value, field);
+  if (saved.error) {
+    invalid.set(field, saved.error);
+    field.setAttribute('aria-invalid', 'true');
+  }
+  renderStatus();
+});
+
+function loadRoster() {
+  const empty = { students: [], scores: {} };
+  try {
+    const value = JSON.parse(localStorage.getItem(storagePrefix + 'roster') ?? 'null');
+    if (Array.isArray(value?.students) && value.scores && typeof value.scores === 'object') {
+      return { students: value.students.map(validateStudent), scores: value.scores };
+    }
+  } catch {
+    // An unavailable or malformed local roster can be imported again.
+  }
+  return empty;
+}
+
+function validateStudent(student) {
+  const classMatch = student.className?.match(/^([1-6])\s*年\s*(\d{1,2})\s*班$/);
+  const studentName = student.studentName?.trim();
+  const seat = student.seat?.trim();
+  if (!classMatch || !/^[1-9]\d?$/.test(String(Number(classMatch[2]))) ||
+      !/^\d{1,2}$/.test(seat ?? '') || Number(seat) === 0 ||
+      !/^[\p{L}][\p{L}\p{M} ・·‧-]{0,39}$/u.test(studentName ?? '')) {
+    throw new Error('名單需要有效的班級、座號和姓名。');
+  }
+  const grade = Number(classMatch[1]);
+  const section = Number(classMatch[2]);
+  const seatLabel = seat.padStart(2, '0');
+  return { id: `${grade}-${section}-${seatLabel}`, className: `${grade} 年 ${section} 班`, seat: seatLabel, studentName };
+}
+
+function renderRows(students) {
+  const labels = { exam: '考試成績', recitation: '背誦表現', practice: '實作表現', other: '其他' };
+  const fragment = document.createDocumentFragment();
+  for (const student of students) {
+    const row = document.createElement('tr');
+    Object.assign(row.dataset, student);
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    const name = document.createElement('span');
+    name.className = 'student-name';
+    name.textContent = student.studentName;
+    const position = document.createElement('span');
+    position.className = 'student-position';
+    position.textContent = `${student.className}　${student.seat} 號`;
+    heading.append(name, position);
+    row.append(heading);
+    for (const [key, title] of Object.entries(labels)) {
+      const cell = document.createElement('td');
+      const field = document.createElement('input');
+      field.className = 'score';
+      field.type = 'number';
+      field.name = key;
+      field.max = '100';
+      if (key === 'exam') field.min = '0';
+      field.step = 'any';
+      field.inputMode = 'decimal';
+      field.autocomplete = 'off';
+      field.setAttribute('aria-label', `${student.studentName} ${title}`);
+      cell.append(field);
+      row.append(cell);
+    }
+    fragment.append(row);
+  }
+  table.tBodies[0].append(fragment);
+}
+
+function parseCsv(text) {
+  const records = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).map(line => {
+    const parts = [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^",]*))(?=,|$)/g)];
+    if (parts.map(part => part[0]).join('') !== line) throw new Error('CSV 格式無法讀取。');
+    return parts.map(part => part[1] === undefined ? part[2] : part[1].replaceAll('""', '"'));
+  });
+  const official = ['班級', '座號', '姓名', '考試成績', '背誦表現', '實作表現', '其他'];
+  if (records[0].join(',') !== official.join(',')) throw new Error('請選取成績登記頁匯出的 CSV。');
+  return records.slice(1).map(row => {
+    if (row.length !== official.length) throw new Error('CSV 欄位數不符。');
+    const [className, seat, studentName, ...grades] = row;
+    return { student: validateStudent({className, seat, studentName}), grades };
+  });
+}
+
+function parseHtml(text) {
+  const doc = new DOMParser().parseFromString(text, 'text/html');
+  return [...doc.querySelectorAll('#scores tbody tr[data-id]')].map(row => ({
+    student: validateStudent(row.dataset), grades: [],
+  }));
+}
+
+const importStatus = document.querySelector('#import-status');
+const importFile = document.querySelector('#import-file');
+document.querySelector('#import').addEventListener('click', () => importFile.click());
+if (rows.length) importStatus.textContent = `已載入 ${rows.length} 位學生。`;
+
+importFile.addEventListener('change', async () => {
+  const file = importFile.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error('檔案過大，請選取成績登記 HTML 或 CSV。');
+    const content = await file.text();
+    const incoming = /\.csv$/i.test(file.name) ? parseCsv(content) : parseHtml(content);
+    if (!incoming.length) throw new Error('找不到學生名單，請選取原本的成績登記 HTML 或 CSV。');
+    const students = new Map(imported.students.map(student => [student.id, student]));
+    const scores = { ...imported.scores };
+    const columns = ['exam', 'recitation', 'practice', 'other'];
+    for (const {student, grades} of incoming) {
+      const existing = students.get(student.id);
+      if (existing && existing.studentName !== student.studentName) {
+        throw new Error('有相同班級與座號、姓名卻不同的資料。請先核對名單。');
+      }
+      students.set(student.id, student);
+      for (const [i, grade] of grades.entries()) {
+        const key = storagePrefix + student.id + ':' + columns[i];
+        if (grade !== '' && Number.isFinite(Number(grade)) && scores[key] === undefined) scores[key] = grade;
+      }
+    }
+    localStorage.setItem(storagePrefix + 'roster', JSON.stringify({students: [...students.values()], scores}));
+    location.reload();
+  } catch (error) {
+    importStatus.textContent = error.name === 'QuotaExceededError' || error.name === 'SecurityError'
+      ? '瀏覽器無法儲存匯入的名單。請確認瀏覽器允許網站儲存資料。'
+      : error.message;
+    importStatus.dataset.tone = 'alert';
+  } finally {
+    importFile.value = '';
+  }
+});
+
+renderStatus();
+  </script>
+</body>
+</html>
