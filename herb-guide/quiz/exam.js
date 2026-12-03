@@ -17,7 +17,8 @@ const allNames = [...studentFields.map(field => field.name), ...regularNames, 'b
 function grade(answers) {
   const plant = plantKey.filter((key, index) => answers[`plant${index + 1}`] === key).length * 10;
   const knowledge = knowledgeKey.filter((key, index) => answers[`q${index + 1}`] === key).length * 5;
-  return { plant, knowledge, base: plant + knowledge, bonus: answers.bonus === '2' ? 5 : 0 };
+  const bonus = answers.bonus === '2' ? 5 : 0;
+  return { plant, knowledge, bonus, total: plant + knowledge + bonus };
 }
 
 function currentAnswers() {
@@ -60,7 +61,7 @@ function updateCount(answers) {
 function showResult(answers) {
   const scores = grade(answers);
   document.querySelector('#student-result').textContent = `${answers.className}　${answers.seat} 號　${answers.studentName}`;
-  document.querySelector('#base-result').textContent = scores.base;
+  document.querySelector('#total-result').textContent = scores.total;
   document.querySelector('#plant-result').textContent = `${scores.plant}／60`;
   document.querySelector('#knowledge-result').textContent = `${scores.knowledge}／40`;
   document.querySelector('#bonus-result').textContent = `+${scores.bonus}／5`;

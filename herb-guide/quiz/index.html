@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>植物辨識與香草知識甄選測驗</title>
   <link rel="stylesheet" href="exam.css">
-  <script src="exam.js" defer></script>
+  <script src="exam.js?v=2" defer></script>
   <!--
     照片來源與授權（依顯示順序）
     1 國立中正大學校園生態圖鑑 https://ccunature.ccu.edu.tw/p/406-1236-28518,r3429.php?Lang=zh-tw
@@ -154,10 +154,10 @@
       <h2 id="result-heading" tabindex="-1">交卷完成</h2>
       <p id="student-result"></p>
       <dl>
-        <div class="total"><dt>正式成績</dt><dd><strong id="base-result"></strong>／100</dd></div>
+        <div class="total"><dt>總分（含加分）</dt><dd><strong id="total-result"></strong>／105</dd></div>
         <div><dt>植物圖片辨識</dt><dd id="plant-result"></dd></div>
         <div><dt>香草植物知識</dt><dd id="knowledge-result"></dd></div>
-        <div><dt>加分題（另計）</dt><dd id="bonus-result"></dd></div>
+        <div><dt>加分題</dt><dd id="bonus-result"></dd></div>
       </dl>
       <p class="help">請把這個畫面給老師確認，再開始下一份測驗。</p>
       <button id="restart" type="button">下一位作答</button>
