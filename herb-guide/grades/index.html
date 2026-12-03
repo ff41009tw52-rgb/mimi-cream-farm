@@ -281,9 +281,16 @@ window.addEventListener('storage', event => {
 
 async function unlockTeacherRoster(existing) {
   const teacherKey = new URLSearchParams(location.hash.slice(1)).get('teacher');
-  if (teacherKey === null) return { data: existing, message: '' };
+  const teacherView = new URLSearchParams(location.search).has('teacher');
+  if (teacherKey === null) {
+    const message = teacherView && existing.students.length === 0
+      ? '請從聊天中的完整教師連結開啟，系統會自動載入學生名單。'
+      : '';
+    return { data: existing, message };
+  }
 
-  history.replaceState(history.state, '', location.pathname + location.search);
+  document.querySelector('#import-status').textContent = '正在載入學生名單…';
+
   if (!/^[A-Za-z0-9_-]{43}$/.test(teacherKey) || !globalThis.crypto?.subtle) {
     return { data: existing, message: '無法解鎖名單，請從原本的教師連結開啟。' };
   }
@@ -318,10 +325,16 @@ async function unlockTeacherRoster(existing) {
   const data = { students: [...students.values()], scores: existing.scores };
   try {
     localStorage.setItem(storagePrefix + 'roster', JSON.stringify(data));
-    return { data, message: '' };
   } catch {
     return { data, message: '本次名單已開啟，但瀏覽器無法儲存名單。' };
   }
+
+  try {
+    history.replaceState(history.state, '', location.pathname + location.search);
+  } catch {
+    // The roster is ready even if the browser restricts address changes.
+  }
+  return { data, message: '' };
 }
 
 function loadRoster() {
