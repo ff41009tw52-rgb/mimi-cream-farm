@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <title>香草服務隊成績登記</title>
   <style>
@@ -164,6 +165,7 @@ tbody tr:last-child > * { border-bottom: 0; }
     <p class="status" role="status" id="save-status"></p>
   </main>
   <script>
+(async () => {
 'use strict';
 
 function parseScore(value, field, badInput = false) {
@@ -188,7 +190,9 @@ const download = document.querySelector('#download');
 const summary = document.querySelector('#summary');
 const status = document.querySelector('#save-status');
 const storagePrefix = 'herb-team-grades:2026-12-03:';
-const imported = loadRoster();
+const teacherRoster = {"iv":"E4TmKhXOQUVns1Qr","ciphertext":"w1Bnm8xmwIFyB-v6pIAIn6fhqleq_ciFH7lYcPA1X74Ret2KedLMT6HfLBDTFibPSbleJBrnTv9r5MroIUX80OnqU8c7aEnXZ-Im11Qt7nQVSBpb9ruj8gKNqCCFjQCdSk4ChAbcx9HLBtoYB1tg_5bxWtsYSRfdBKBpI8SKGeGAmk_ae7eY2dM0vOlEGjeXkmeVViWAmCfSZq9CWawQ0D5fCZtSamODrwd_DH3K0G6BUz1hKRneTQnoOviGyEsxd7Hj1GFKPykuj8_T0LBXelK9uf7SgEzWkiwFfN-Sf7JPN1n6eTxYgIXgbOF9IpeJpFU8MW_jRGNik_1FBOTQY2ytlDya3BmuLS8384JU2yGr1JX-rRo5vCRpMSLObl3Wz7wgVUZ3Tu9dqdap5km1jhRVWlYii786BD7M-5txsEAlm3vBB6TZq6xjDOdxT9W9LxMWrUB7V1bygewaLxY4NjviX--jLHNY7tef0BcxHIuDdH2NG2vSWJlYtKuleA2osVWraFlfhMPzJnGGxk4ys3Q5FOGepemR2sWZ-q88bKUV-YXZ4eheu68gpWfGErrVCAKcgk1-6j6ikIkPWk4L5VyAgjhbuUTwlJI1xESncilQUHAkNfk23u-b-1lT6VCtrEiUDD-__q46EMb5eil-8yVvGt8PoHGQRzBJMPXPAJ_1Yam661K-aIglMzRlmvuP7e5PGJy_LHa66p_8fIYHzCQbAp_4OMxF0lgEWvjID3BYe0Uzs2aJoUGAJEDChC1zG8yiV_2HKosP144L4eCnKehqfSegdMMbknLID3WRsxguWSopmsXabBZjMjerhjbGTMJ-3a9upoUbSBDjDzHqwUjBF_2PN38XUztXngzHWa8tALMnwc2mxR3GNL2mlJr8xJqoNV-uwXU58AsP4_8bLMeL8KLuKpGLHRBDZeQ9hhXFV3QDa9UzsEsDlwjM8coLQgJrd6PVz_I9DAsI7a2l16hAPtZTs5mtUpu_AMJID4Hk-K6n52yE5wG--aaW4rCa2VbfeALaP8Ge7I8BdWP3yqxrxsLRUgq2-Q27KEhGg5d4G7OqCX7OwUU7sc3bwHqKhiWFm-v4qhFPewet5dWMFpXmefJt4svPexXb8RPoXQkVyZheWHa76EjcqYiYuVnpjDtLCX1PCBuY25De5aSYFfcrbVPW00M2zeqx70kvswTwrvxb5Xd20yhmU-qoeYd2kqeFGG494kDfCQWFdqkmQUKRpCXMAWYLK_yqY4PKBumGLtN-x4scJiDt3BPhpMdyKoL8I5YhKiacDOC0eT-Gkq7I2xcPkDoAU5vDr1SzlRwFc9cirtTMj1xtOTQuQDjn8ZwaDYCH"};
+const unlocked = await unlockTeacherRoster(loadRoster());
+const imported = unlocked.data;
 renderRows(imported.students);
 const fields = [...table.querySelectorAll('input.score')];
 const rows = [...table.tBodies[0].rows];
@@ -274,6 +278,51 @@ window.addEventListener('storage', event => {
   }
   renderStatus();
 });
+
+async function unlockTeacherRoster(existing) {
+  const teacherKey = new URLSearchParams(location.hash.slice(1)).get('teacher');
+  if (teacherKey === null) return { data: existing, message: '' };
+
+  history.replaceState(history.state, '', location.pathname + location.search);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(teacherKey) || !globalThis.crypto?.subtle) {
+    return { data: existing, message: '無法解鎖名單，請從原本的教師連結開啟。' };
+  }
+
+  const decode = value => Uint8Array.from(
+    atob(value.replaceAll('-', '+').replaceAll('_', '/')),
+    character => character.charCodeAt(0)
+  );
+
+  let roster;
+  try {
+    const key = await crypto.subtle.importKey('raw', decode(teacherKey), 'AES-GCM', false, ['decrypt']);
+    const plaintext = await crypto.subtle.decrypt({
+      name: 'AES-GCM',
+      iv: decode(teacherRoster.iv),
+      additionalData: new TextEncoder().encode('herb-team-grades:teacher-roster:v1'),
+    }, key, decode(teacherRoster.ciphertext));
+    roster = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plaintext)).map(validateStudent);
+  } catch {
+    return { data: existing, message: '無法解鎖名單，請從原本的教師連結開啟。' };
+  }
+
+  const students = new Map(existing.students.map(student => [student.id, student]));
+  for (const student of roster) {
+    const saved = students.get(student.id);
+    if (saved && saved.studentName !== student.studentName) {
+      return { data: existing, message: '已有相同班級與座號、姓名卻不同的資料，請先核對名單。' };
+    }
+    students.set(student.id, student);
+  }
+
+  const data = { students: [...students.values()], scores: existing.scores };
+  try {
+    localStorage.setItem(storagePrefix + 'roster', JSON.stringify(data));
+    return { data, message: '' };
+  } catch {
+    return { data, message: '本次名單已開啟，但瀏覽器無法儲存名單。' };
+  }
+}
 
 function loadRoster() {
   const empty = { students: [], scores: {} };
@@ -364,7 +413,12 @@ function parseHtml(text) {
 const importStatus = document.querySelector('#import-status');
 const importFile = document.querySelector('#import-file');
 document.querySelector('#import').addEventListener('click', () => importFile.click());
-if (rows.length) importStatus.textContent = `已載入 ${rows.length} 位學生。`;
+if (unlocked.message) {
+  importStatus.textContent = unlocked.message;
+  importStatus.dataset.tone = "alert";
+} else if (rows.length) {
+  importStatus.textContent = `已載入 ${rows.length} 位學生。`;
+}
 
 importFile.addEventListener('change', async () => {
   const file = importFile.files[0];
@@ -401,6 +455,7 @@ importFile.addEventListener('change', async () => {
 });
 
 renderStatus();
+})();
   </script>
 </body>
 </html>
