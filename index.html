@@ -6,7 +6,7 @@
     <title>橘咪咪與白奶油的科學農場</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="ai-assistant/ai-assistant.css?v=20260920-bottom-chat" rel="stylesheet">
-    <link href="assets/learning-worlds/science-switcher.css" rel="stylesheet">
+    <link href="assets/learning-worlds/science-switcher.css?v=20261203-feedback" rel="stylesheet">
     <style>
         /* --- 配色設定 --- */
         :root {
@@ -317,31 +317,6 @@
             z-index: 2;
         }
 
-        .feedback-float-btn {
-            position: fixed; 
-            bottom: 30px;
-            right: 30px;
-            background-color: var(--mimi-orange);
-            color: white;
-            padding: 15px 25px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            z-index: 9999;
-            border: 3px solid white;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .feedback-float-btn:hover {
-            transform: scale(1.1) translateY(-5px);
-            background-color: #FF7043;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-        }
-
         @media (max-width: 900px) {
             .header-cat, .footer-cat {
                 position: static; 
@@ -357,12 +332,6 @@
                 align-items: center;
                 gap: 15px;
             }
-            .feedback-float-btn {
-                padding: 12px 20px;
-                font-size: 0.95rem;
-                bottom: 20px;
-                right: 20px;
-            }
             .filter-btn {
                 font-size: 1rem;
                 padding: 8px 18px;
@@ -371,8 +340,7 @@
     
         .filter-btn:focus-visible,
         .open-btn:focus-visible,
-        .owner-link:focus-visible,
-        .feedback-float-btn:focus-visible {
+        .owner-link:focus-visible {
             outline: 4px solid #1F5D1F;
             outline-offset: 4px;
         }
@@ -478,6 +446,10 @@
         <p>Created with ❤️ by 兩隻科學貓咪：橘咪咪與白奶油的主人</p>
         <img src="picture/cat-portraits/mimi-cream-nap.jpg" alt="橘咪咪和白奶油在沙發上打盹" class="footer-nap-photo" width="1200" height="900" loading="lazy">
     </footer>
+
+    <a href="feedback.html" class="feedback-float-btn" title="有問題請找我們">
+        <i class="fas fa-comment-dots" aria-hidden="true"></i> 回報問題
+    </a>
 
     <div class="subject-switcher" id="subject-switcher">
         <nav class="subject-switcher__panel" id="subject-switcher-panel" aria-label="其他學習網站與回報問題" hidden>

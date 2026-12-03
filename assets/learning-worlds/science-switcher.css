@@ -14,3 +14,46 @@
 @media(max-width:620px){.subject-switcher{right:12px;bottom:14px;gap:8px}.subject-switcher__toggle{min-height:52px;padding:9px 11px;font-size:14px}.subject-switcher__panel{width:160px;padding:8px}.subject-switcher__panel a{padding:7px 9px;font-size:14px}}
 @media(max-width:350px){.subject-switcher__toggle{padding:8px;font-size:13px}.subject-switcher__panel{width:144px}}
 @media(prefers-reduced-motion:reduce){.subject-switcher *{transition:none!important}}
+
+.feedback-float-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 170px;
+  z-index: 10009;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 2px solid #fff8eb;
+  border-radius: 13px;
+  background: #ffaf70;
+  box-shadow: 0 3px 0 #a5512c, 0 5px 11px #45291f38;
+  color: #502717;
+  font: 800 15px "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .18s ease, transform .18s ease;
+}
+.feedback-float-btn .fa-comment-dots::before { content: "\f4ad"; }
+.feedback-float-btn:hover { background-color: #ffc894; }
+.feedback-float-btn:active { transform: translateY(2px); }
+.feedback-float-btn:focus-visible { outline: 3px solid #1a5eaa; outline-offset: 3px; }
+body:has(.science-assistant.is-open) .feedback-float-btn { visibility: hidden; }
+
+@media (max-width: 620px) {
+  .feedback-float-btn {
+    left: 12px;
+    right: auto;
+    bottom: 14px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  body:has(.subject-switcher__toggle[aria-expanded="true"]) .feedback-float-btn {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-float-btn { transition: none; }
+}
