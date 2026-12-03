@@ -388,6 +388,36 @@
             white-space: nowrap;
             border: 0;
         }
+
+        .farm-warm-link {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding-inline: 12px;
+            border: 1px solid #ab5a2f;
+            border-radius: 8px;
+            background: var(--cream-bg);
+            color: var(--soil-brown);
+            font-size: .92rem;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 0 #ab5a2f;
+        }
+        .farm-warm-link:hover { text-decoration: underline; }
+        .farm-warm-link:focus-visible { outline: 3px solid #6c381d; outline-offset: 3px; }
+
+        @media (max-width: 1050px) {
+            .farm-warm-link {
+                position: static;
+                display: flex;
+                width: max-content;
+                margin: 10px auto 0;
+            }
+        }
 </style>
 </head>
 <body>
@@ -402,6 +432,7 @@
         <div class="subtitle">
             這裡種的不是胡蘿蔔，而是充滿智慧的科學知識！請點選下方農地開始學習。
         </div>
+        <a class="farm-warm-link" href="farm-warm.html">暖橘版首頁</a>
     </header>
 
     <div class="owners-section">

@@ -238,6 +238,12 @@
       .map(({ game }) => game);
   };
 
+  // Alternate homepages use the same sorted catalogue with their own card layout.
+  if (document.currentScript?.hasAttribute('data-catalog-only')) {
+    window.FARM_HOME_GAMES = Object.freeze(getGames());
+    return;
+  }
+
   const createIcon = (className) => {
     const icon = document.createElement('i');
     icon.className = className || 'fas fa-flask';
