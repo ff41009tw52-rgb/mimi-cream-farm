@@ -7,7 +7,6 @@
   --line: #d9ddcd;
   --forest: #133b2c;
   --mist: #e8efdc;
-  --yellow: #f3d875;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -40,8 +39,6 @@ h1, h2, h3, p, dl, figure { margin: 0; }
 h1 { font-size: clamp(43px, 5.7vw, 78px); line-height: 1.08; font-weight: 900; letter-spacing: -.035em; }
 h1 span { display: block; }
 .hero-description { margin-top: 21px; color: #e0ead9; max-width: 24em; font-size: clamp(15px, 1.7vw, 18px); }
-.hero-link { display: inline-flex; align-items: center; gap: 15px; background: var(--yellow); color: #1e3826; padding: 10px 19px; margin-top: 24px; border-radius: 50px; font-size: 15px; font-weight: 800; text-decoration: none; }
-.hero-link:hover { background: #ffe798; }
 .hero-photo { position: relative; min-height: 310px; background: #375845; }
 .hero-photo img { height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: center 48%; }
 .hero-photo figcaption { position: absolute; bottom: 18px; right: 18px; padding: 6px 13px; border-radius: 50px; background: rgba(14, 42, 30, .91); color: #fff; font-size: 13px; }
@@ -116,7 +113,6 @@ dialog p { padding: 8px 5px 0; font-size: 14px; }
   .hero-photo { min-height: 220px; }
   .hero-photo figcaption { bottom: 10px; right: 10px; }
   .hero-description { margin-top: 13px; }
-  .hero-link { margin-top: 19px; }
   .plants { margin-top: 34px; }
   .section-intro { gap: 6px; }
   .plant-nav { margin-block: 14px 17px; gap: 6px; }
