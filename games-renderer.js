@@ -251,6 +251,13 @@
     return icon;
   };
 
+  const updatedPreviews = new Set([
+    "grade4-light-reflection", "air-and-combustion", "qingxi-earth-atlas", "science-review-4a", "fish-breathing-review",
+    "fish-breathing-lab", "game-01", "game-02", "game-04", "game-07",
+    "game-08", "game-15", "game-16", "game-20", "game-22",
+    "game-27", "game-31", "game-33", "game-39", "game-41",
+  ]);
+
   const previewIds = document.currentScript?.hasAttribute('data-game-previews')
     ? new Set([
         "grade4-battery-circuits",
@@ -314,7 +321,8 @@
     preview.height = 320;
     preview.alt = '';
     preview.addEventListener('error', () => { preview.hidden = true; }, { once: true });
-    const revision = (gameId === "game-18" || gameId === "game-19") ? 3 : 2;
+    const revision = updatedPreviews.has(gameId) ? 4
+      : (gameId === "game-18" || gameId === "game-19") ? 3 : 2;
     preview.src = `assets/game-previews/${gameId}.webp?v=${revision}`;
     header.append(preview);
   };
