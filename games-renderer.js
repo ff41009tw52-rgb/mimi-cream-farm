@@ -314,7 +314,7 @@
     preview.height = 320;
     preview.alt = '';
     preview.addEventListener('error', () => { preview.hidden = true; }, { once: true });
-    preview.src = `assets/game-previews/${gameId}.webp`;
+    preview.src = `assets/game-previews/${gameId}.webp?v=2`;
     header.append(preview);
   };
 
