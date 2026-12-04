@@ -251,6 +251,73 @@
     return icon;
   };
 
+  const previewIds = document.currentScript?.hasAttribute('data-game-previews')
+    ? new Set([
+        "grade4-battery-circuits",
+        "grade4-bulb-circuits",
+        "grade4-light-reflection",
+        "air-and-combustion",
+        "plant-helper",
+        "herb-cutting-journal",
+        "qingxi-earth-atlas",
+        "campus-herb-guide",
+        "class-aquarium",
+        "minan-bird-observation",
+        "science-review-4a",
+        "youyou-aquarium",
+        "fish-breathing-review",
+        "fish-breathing-lab",
+        "aquatic-observation",
+        "game-39",
+        "game-41",
+        "oppenheimer-history",
+        "game-40",
+        "game-26",
+        "game-27",
+        "game-28",
+        "game-30",
+        "game-31",
+        "game-32",
+        "game-33",
+        "game-35",
+        "game-25",
+        "game-22",
+        "game-24",
+        "game-20",
+        "game-21",
+        "game-04",
+        "game-01",
+        "game-02",
+        "game-03",
+        "game-05",
+        "game-07",
+        "game-08",
+        "game-09",
+        "game-11",
+        "game-12",
+        "game-14",
+        "game-19",
+        "game-15",
+        "game-18",
+        "game-16",
+        "game-17",
+      ])
+    : new Set();
+
+  const addGamePreview = (header, gameId) => {
+    if (!previewIds.has(gameId)) return;
+    const preview = document.createElement('img');
+    preview.className = 'game-preview';
+    preview.loading = 'lazy';
+    preview.decoding = 'async';
+    preview.width = 640;
+    preview.height = 320;
+    preview.alt = '';
+    preview.addEventListener('error', () => { preview.hidden = true; }, { once: true });
+    preview.src = `assets/game-previews/${gameId}.webp`;
+    header.append(preview);
+  };
+
   const createGameCard = (game) => {
     const card = document.createElement('div');
     card.className = 'science-card';
@@ -267,6 +334,7 @@
     badge.className = 'grade-badge';
     badge.textContent = game.gradeLabel;
     header.append(badge, createIcon(game.icon));
+    addGamePreview(header, game.id);
 
     const body = document.createElement('div');
     body.className = 'card-body';

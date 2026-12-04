@@ -1,0 +1,22 @@
+/* Shared game screenshots for the original and Relaxed homepages. */
+.card-icon-header {
+  overflow: hidden;
+}
+
+.card-icon-header .game-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.card-icon-header .game-preview[hidden] {
+  display: none;
+}
+
+.card-icon-header .grade-badge {
+  z-index: 1;
+}
