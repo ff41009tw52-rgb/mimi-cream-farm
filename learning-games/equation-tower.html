@@ -36,7 +36,7 @@ details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var
 .tile[data-kind=subtract]{background:linear-gradient(180deg,#f7e4dc,#ecd2c9)}
 .bundle{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;max-width:124px;padding:8px 4px 4px;margin-top:9px;border:1.5px solid #b28d52;border-radius:12px;background:#f3e3b9;transform:translateY(-4px);box-shadow:0 7px 13px #70552a28}
 .bundle.preview-flip{background:#e5e7f3;border-color:#778aab;animation:turn-pile 205ms ease-out}
-.bundle-label{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 5px;border-radius:5px;background:#795d33;color:#fff8e9;font-size:.65rem;font-weight:790;white-space:nowrap;pointer-events:none;z-index:2}
+.bundle-label{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:1px 5px;border-radius:5px;background:#795d33;color:#fff8e9;font-size:.86rem;font-weight:790;line-height:1.25;white-space:nowrap;pointer-events:none;z-index:2}
 .preview-flip .bundle-label{background:#3d5677}
 .bundle .tile.selected{outline:0;transform:none;box-shadow:0 3px 0 #735c4a31}
 .bundle .tile:hover:not(:disabled){transform:none}
@@ -45,85 +45,107 @@ details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var
 .tower-ghost span.tile{display:flex;align-items:center;justify-content:center}
 .tower.is-dragging .tile.dragged{opacity:.38}
 .preview .check{margin-top:6px}
-.solution{padding:9px 10px;margin-top:8px;border-radius:8px;background:#eeeedd;color:var(--greenDark);font-size:.83rem}
+.solution{padding:9px 10px;margin-top:8px;border-radius:8px;background:#eeeedd;color:var(--greenDark);font-size:1rem}
 .solution .equation{font-weight:840;overflow-wrap:anywhere}
 .solution ol{padding-left:20px;margin:6px 0 0;line-height:1.45}
 .solution li+li{margin-top:4px}
 .solution .bonus-solution{margin-top:9px;font-size:inherit}
 .bonus-solution .equation{margin-top:6px}
-@media(max-width:670px){.levelbar{flex-wrap:wrap}.levels{justify-content:flex-start}.tile{min-height:37px}.starter-mark{font-size:.6rem;padding:2px 3px}.solution{flex:0 0 100%}}
+@media(max-width:670px){.levelbar{flex-wrap:wrap}.levels{justify-content:flex-start}.tile{min-height:37px}.solution{flex:0 0 100%}}
 
-.starter-mark{font-size:.64rem;padding:2px 4px;border-radius:5px;background:#efe0fc;color:#4b306b;font-weight:850;line-height:1.16}
-.card-key{display:flex;align-items:center;gap:5px 15px;flex-wrap:wrap;margin:0 0 10px;color:#655541;font-size:.81rem}
+.starter-mark{font-size:.85rem;padding:3px 5px;border-radius:5px;background:#efe0fc;color:#4b306b;font-weight:850;line-height:1.16}
+.card-key{display:flex;align-items:center;gap:5px 15px;flex-wrap:wrap;margin:0 0 10px;color:#655541;font-size:1rem}
 .card-key>span{display:inline-flex;align-items:center;gap:5px}
 .card-key strong{font-weight:850;padding:2px 6px;border-radius:5px;white-space:nowrap}
 .card-key .key-starter{background:#62408a;color:#fffaf6}
 .card-key .key-operator{background:#f5d2a9;color:#65351e}
 /* Let the board take the spare viewport height and grow with taller stacks. */
 main.page{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding-top:clamp(10px,2vh,20px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
-h1{font-size:clamp(2.3rem,5.5vw,3.9rem);margin-bottom:5px}
+h1{font-size:clamp(2.3rem,5.5vw,3.9rem);font-weight:850;letter-spacing:-.035em;margin-bottom:5px}
 .intro{margin-bottom:10px}
+.intro p{font-size:clamp(1rem,1.5vw,1.2rem)}
+.tabbar button{min-height:44px;font-size:1.1rem}
 .bench,.playfield,.arena{display:flex;flex:1 0 auto;flex-direction:column}
 .bench{align-items:stretch;gap:9px}
+.playfield{--board-gutter:clamp(10px,1.3vw,18px)}
 .towers{flex:1 0 auto}
 .scoreboard{padding:6px;border:1px solid #dfd4bf;border-radius:14px;background:#f0e6d2;box-shadow:none}
 .scoreboard .figures{gap:5px}
-.scoreboard .figure{display:flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:4px 6px;border-radius:8px;background:#fffbf2}
+.scoreboard .figure{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:4px 6px;border-radius:8px;background:#fffbf2}
 .scoreboard .figure:first-child{background:#f3d9a9}
-.scoreboard .figure span{font-size:.82rem;white-space:nowrap}
-.scoreboard .figure strong{font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.05}
-.levelbar{padding-top:12px;padding-bottom:9px}
-.coach{min-height:62px;margin-bottom:9px;padding-top:8px;padding-bottom:8px}
-.coach p{font-size:1.07rem}
-.coach small{font-size:.94rem}
-.arena{padding-top:9px;padding-bottom:9px}
+.scoreboard .figure span{font-size:1.06rem;white-space:nowrap}
+.scoreboard .figure strong{font-size:clamp(1.5rem,3.2vw,2.15rem);line-height:1.05}
+.levelbar{padding:12px var(--board-gutter) 9px}
+.level-title h2{font-size:1.42rem}
+.level-title small{font-size:1rem}
+.levels button{min-width:38px;min-height:38px;font-size:1rem}
+.coach{min-height:62px;margin:0 var(--board-gutter) 9px;padding:8px 14px}
+.coach-icon{flex-basis:36px;width:36px;height:36px;font-size:1.08rem}
+.coach p{font-size:clamp(1.12rem,1.63vw,1.37rem);line-height:1.35}
+.coach small{font-size:1.04rem;line-height:1.4}
+.arena{padding:9px var(--board-gutter)}
 .tower{min-height:222px}
 .lesson .tower{min-height:180px}
-.tower-label{font-size:1rem}
+.tower-label{font-size:1.2rem}
+.empty{font-size:1rem;color:#6a5945}
+.goal .empty{color:#526549}
 .stack{min-height:0}
-.tile{max-width:clamp(152px,17vw,234px);min-height:clamp(44px,7.6svh,80px);font-size:clamp(1.34rem,2.7svh,1.9rem)}
+.tile{max-width:clamp(152px,17vw,234px);min-height:clamp(44px,7.6svh,80px);font-size:clamp(1.55rem,3.28svh,2.12rem)}
 .bundle{max-width:clamp(162px,18vw,246px)}
-.drop{min-height:44px;font-size:.93rem}
-.goal-preview{align-self:center;width:min(100%,274px);min-height:34px;padding:5px 7px;margin:0 0 5px;border:1px solid #bbcaaa;border-radius:9px;background:#fffdf5;color:#4a6146;text-align:center;font-size:.9rem;line-height:1.26}
+.drop{min-height:48px;font-size:1.04rem;line-height:1.25}
+.tower .drop:disabled{opacity:.8}
+.goal-preview{align-self:center;width:min(100%,274px);min-height:36px;padding:5px 7px;margin:0 0 5px;border:1px solid #bbcaaa;border-radius:9px;background:#fffdf5;color:#4a6146;text-align:center;font-size:1.04rem;line-height:1.32}
 .goal-preview.needs-start{background:#f4edf9;border-color:#d8c4e4;color:#553b70}
 .goal-preview p{overflow-wrap:anywhere}
-.goal-preview .equation{font-size:1.12rem;font-weight:840;color:#274d3a}
+.goal-preview .equation{font-size:1.25rem;font-weight:840;color:#274d3a}
 .goal-preview .equation strong{color:#993e20}
-.goal-preview .progress{margin-top:3px;font-size:.73rem}
-.goal-preview .check{min-height:25px;margin-top:4px;padding:2px 5px;font-size:.71rem}
+.goal-preview .progress{margin-top:3px;font-size:.92rem}
+.goal-preview .check{min-height:34px;margin-top:4px;padding:2px 5px;font-size:.91rem}
 .controls{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:54px;padding:7px 12px}
-.controls .basic{min-height:44px}
+.controls .basic{min-height:46px;font-size:1.1rem}
 .tool-actions,.advance{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
 .tool-actions .basic{min-width:76px}
 .tool-actions [data-action="flip"][aria-pressed="true"]{background:#eee2f7;border-color:#b69acb;color:#563779}
-.selection-tools{min-height:0;margin:0;justify-content:center;font-size:.81rem;color:#5f523f}
-.selection-tools .basic{min-height:28px}
+.selection-tools{min-height:0;margin:0;justify-content:center;font-size:1rem;color:#5f523f}
+.selection-tools .basic{min-height:34px;font-size:1rem}
 .advance{border-top:1px solid #ebdfca;padding-top:8px}
 #help .tips{padding:10px 12px}
+#help .basic.small,#help .tip-copy{font-size:1rem}
 #help .solution{line-height:1.45}
 @media(max-width:670px){
   .intro p{margin-bottom:7px}
+  .tabbar button{font-size:1rem}
   .levelbar{padding-top:9px;padding-bottom:7px}
+  .level-title h2{font-size:1.2rem}
+  .level-title small{font-size:.9rem}
+  .levels button{min-width:34px;min-height:34px}
   .coach{min-height:54px}
-  .coach p{font-size:.95rem}
-  .coach small{font-size:.82rem}
-  .scoreboard .figure{gap:4px;min-height:34px;padding:3px}
-  .scoreboard .figure span{font-size:.72rem}
+  .coach-icon{flex-basis:30px;width:30px;height:30px;font-size:1rem}
+  .coach p{font-size:1.06rem}
+  .coach small{font-size:.94rem}
+  .scoreboard .figure{gap:3px 5px;min-height:37px;padding:3px}
+  .scoreboard .figure span{font-size:.88rem}
+  .card-key{font-size:.9rem}
+  .starter-mark{font-size:.73rem;padding:2px 3px}
+  .bundle-label{font-size:.72rem}
   .tower{min-height:191px}
   .lesson .tower{min-height:158px}
-  .tower-label{font-size:.84rem}
-  .tile{min-height:clamp(39px,5.3svh,50px);font-size:clamp(1.12rem,4vw,1.35rem)}
-  .drop{font-size:.78rem}
-  .goal-preview{padding:4px 2px;font-size:.7rem}
-  .goal-preview .equation{font-size:.8rem}
-  .goal-preview .progress{font-size:.65rem}
-  .goal-preview .check{min-height:25px}
+  .tower-label{font-size:.96rem}
+  .empty{font-size:.9rem}
+  .tile{min-height:clamp(39px,5.3svh,50px);font-size:clamp(1.3rem,4.7vw,1.5rem)}
+  .drop{font-size:.88rem}
+  .goal-preview{padding:4px 2px;font-size:.84rem}
+  .goal-preview .equation{font-size:.98rem}
+  .goal-preview .progress{font-size:.8rem}
+  .goal-preview .check{min-height:32px;font-size:.86rem}
+  .controls .basic{font-size:1rem}
   .tool-actions .basic{min-width:58px}
   #help .tips{display:block}
 }
+@media(max-width:380px){.scoreboard .figure{flex-wrap:wrap}}
 .page-end{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
-.page-end #rules{flex:1 1 130px;margin:0}
-.return-link{font-size:.88rem}.return-link a{display:inline-block;padding:8px 2px;color:var(--greenDark);font-weight:750}
+.page-end #rules{flex:1 1 130px;margin:0;font-size:1rem}
+.return-link{font-size:1rem}.return-link a{display:inline-block;padding:8px 2px;color:var(--greenDark);font-weight:750}
 </style>
 </head>
 <body>
