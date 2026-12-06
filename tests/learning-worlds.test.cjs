@@ -30,18 +30,19 @@ for (const [subject, count, playable] of [
   ['math', 10, ['equation-tower', 'valley-rescue', 'fraction-rail', 'pizza', 'angles']]
 ]) {
   const {ids, buttons, navs, games} = run(subject);
+  const visibleCount = subject === 'math' ? playable.length : count;
   assert.equal(games.length, count);
   assert.equal(new Set(games.map(g => g.id)).size, count);
   for (const g of games) {
     for (const field of ['id','title','grades','topic','description','icon','cover','url','status','order','publishedAt','featured']) assert.ok(field in g, field);
     if (g.status === 'coming-soon') assert.equal(g.url, '');
   }
-  assert.equal(ids['all-games'].children.length, count);
+  assert.equal(ids['all-games'].children.length, visibleCount);
   assert.equal(ids['featured-games'].children.length, 2);
   const links = descendants(ids['all-games']).filter(n => n.tagName === 'a');
   assert.deepEqual(links.map(n => n.href), playable.map(game => `https://example.org/farm/learning-games/${game}.html`));
   for (const game of playable) assert.ok(fs.existsSync(path.join(root, 'learning-games', `${game}.html`)));
-  assert.equal(ids['filter-status'].textContent, `全部年級｜${playable.length} 款可以玩、${count - playable.length} 款準備中`);
+  assert.equal(ids['filter-status'].textContent, subject === 'math' ? `全部年級｜${playable.length} 款可以玩` : `全部年級｜${playable.length} 款可以玩、${count - playable.length} 款準備中`);
   for (const grade of ['3','5','6']) {
     buttons.find(b => b.dataset.grade === grade).events.click();
     const expected = subject === 'math' && grade !== '3' ? ['math-equation-tower'] : [];
@@ -51,15 +52,18 @@ for (const [subject, count, playable] of [
     assert.equal(buttons.filter(b => b.attrs['aria-pressed'] === 'true').length, 1);
   }
   ids['show-all'].events.click();
-  assert.equal(ids['all-games'].children.length, count); assert.ok(buttons[0].focused);
+  assert.equal(ids['all-games'].children.length, visibleCount); assert.ok(buttons[0].focused);
   buttons.find(b => b.dataset.grade === '4').events.click();
-  assert.equal(ids['all-games'].children.length, count);
+  assert.equal(ids['all-games'].children.length, visibleCount);
   for (const nav of navs) {
     assert.deepEqual(nav.children.map(n => n.href), ['index.html','chinese.html','math.html']);
     assert.equal(nav.children.filter(n => n.attrs['aria-current'] === 'page').length, 1);
   }
   const html = fs.readFileSync(path.join(root, `${subject}.html`), 'utf8');
-  for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) assert.ok(fs.existsSync(path.join(root, match[1])), `missing ${match[1]}`);
+  for (const [, href] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
+    const url = new URL(href, 'https://ff41009tw52-rgb.github.io/mimi-cream-farm/');
+    assert.ok(fs.existsSync(path.join(root, url.pathname.replace('/mimi-cream-farm/', ''))), `missing ${href}`);
+  }
   assert.equal((html.match(/href="about.html"/g)||[]).length, 2);
   assert.ok(!/localStorage|sessionStorage/.test(renderer));
 }
@@ -81,4 +85,4 @@ assert.equal(descendants(future.ids['all-games']).filter(n => n.tagName === 'a')
 assert.equal(descendants(future.ids['all-games']).find(n => n.tagName === 'a').href, 'https://example.org/farm/new.html');
 const science = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.doesNotMatch(science, /learning-worlds\/(?:home\.(?:js|css)|games-data\.js)/);
-console.log('PASS: 17 cards, 8 playable games, every grade, empty/reset states, navigation, assets and safe links.');
+console.log('PASS: 12 visible cards, 8 playable games, every grade, empty/reset states, navigation, assets and safe links.');

@@ -38,7 +38,7 @@
   const isReady = game => game.status === 'published' && Boolean(safeUrl(game.url));
   const timestamp = game => Date.parse(game.publishedAt || '') || 0;
   const source = window.LEARNING_GAMES?.[subject];
-  const games = Array.isArray(source) ? [...source].filter(g => g.status !== 'hidden').sort((a, b) =>
+  const games = Array.isArray(source) ? source.filter(g => subject === 'math' ? isReady(g) : g.status !== 'hidden').sort((a, b) =>
     Number(isReady(b)) - Number(isReady(a)) ||
     (isReady(a) && isReady(b) ? timestamp(b) - timestamp(a) : 0) ||
     (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id)
@@ -84,7 +84,10 @@
     empty.hidden = selected.length > 0;
     const gradeName = grade === 'all' ? '全部年級' : labels[grade];
     if (!selected.length) {
-      document.getElementById('empty-title').textContent = grade === 'all' ? '遊戲還在準備中' : `${gradeName}的遊戲還在準備中`;
+      const prefix = grade === 'all' ? '' : gradeName;
+      document.getElementById('empty-title').textContent = subject === 'math'
+        ? `${prefix}目前沒有上架的遊戲`
+        : `${prefix && prefix + '的'}遊戲還在準備中`;
     }
     const ready = selected.filter(isReady).length;
     const preparing = selected.length - ready;
