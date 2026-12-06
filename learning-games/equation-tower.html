@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f1e4">
+<title>方程式塔｜橘咪咪與白奶油</title>
+<style>
+:root{--paper:#fffaf1;--bg:#f7f0e3;--text:#2d2d23;--muted:#6a5d4d;--line:#e5d7c0;--green:#285441;--greenDark:#204433;--greenPale:#e7edda;--orange:#a34421;--orangePale:#f9e2cc;--yellow:#f7e9c2;--radius:22px;--card:#edbe8a;--shadow:0 9px 24px #4d32190c}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 0 0,#f9dfc175,transparent 55%),var(--bg);font-family:system-ui,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;min-height:100vh;line-height:1.5}button{border:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #2b667e;outline-offset:3px}button:disabled:not(.tile){opacity:.55}
+.page{max-width:1150px;padding:0 30px;margin:auto}
+main.page{padding-top:32px;padding-bottom:38px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:19px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.45rem,6.4vw,4.45rem);font-weight:920;letter-spacing:-.065em;line-height:1.06;margin-bottom:11px}.intro p{color:var(--muted);font-size:1.03rem}.tabbar{display:flex;gap:4px;background:#eae1cf;padding:4px;border-radius:13px;flex-shrink:0}.tabbar button{padding:8px 12px;border-radius:10px;background:transparent;white-space:nowrap;color:#685544;font-weight:750}.tabbar button[aria-pressed=true]{background:#fffaf0;color:#364b32;box-shadow:0 2px 3px #42280f14}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:start}.bench>*{min-width:0}.playfield{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:#fffaf2;box-shadow:var(--shadow);overflow:hidden}.levelbar{padding:16px 19px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.level-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.level-title h2{font-size:1.26rem;line-height:1.15;letter-spacing:-.02em}.level-title small{font-size:.83rem;font-weight:750;color:#86532e}.levels{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.levels button{background:#f1e8d7;min-width:33px;min-height:33px;border-radius:8px;font-size:.88rem;font-weight:830;color:#655342;padding:3px}.levels button[aria-current=true]{background:var(--green);color:white}.levels button.cleared:not([aria-current=true]){background:#e2e9d5;color:#345139}
+.coach{min-height:75px;display:flex;align-items:center;gap:12px;margin:0 16px 13px;padding:12px 14px;border-radius:14px;border:1px solid #ebd6b4;background:#f9edda}.coach.step{background:#fbefcc;border-color:#ecd499}.coach.good{background:#e8eedb;border-color:#cddbbb}.coach.warn{background:#f9e4d5;border-color:#ecc0a3}.coach-icon{flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#edcc8a;color:#5c3d1c;font-size:.94rem;font-weight:900}.good .coach-icon{background:#c7d8b6;color:#214735}.coach p{font-size:.96rem;font-weight:735;line-height:1.45}.coach small{display:block;margin-top:3px;color:#70543f;font-size:.85rem;line-height:1.3}
+.arena{padding:17px 16px 14px;background-color:#f6eddd;background-image:radial-gradient(#b58f6631 1px,transparent 1.4px);background-size:16px 16px;border-top:1px solid #ecdfc9;border-bottom:1px solid #ecdfc9}
+.towers{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1.4vw,14px)}.tower{display:flex;flex-direction:column;align-items:stretch;position:relative;min-width:0;padding:5px 7px 9px;border:1px solid #e3d5bc;background:#fff9edba;border-radius:15px;min-height:318px}.tower.goal{background:#e8ecdb;border-color:#c7cfb3}.tower.hotdrop,.tower.drag-hover{box-shadow:inset 0 0 0 2px #558166;background:#e0ebd8}.tower-label{text-align:center;font-size:.87rem;color:#695541;font-weight:840;padding:3px 0 8px}.goal .tower-label{color:#335742}.stack{min-height:180px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding-bottom:7px}.empty{margin:auto;color:#8a7960;font-size:.82rem;font-weight:720}.pile-name{display:inline-block}.goal .empty{color:#657457}
+.tile{width:100%;max-width:108px;min-height:39px;display:block;position:relative;border-radius:8px;border:1px solid #cc8a57;background:#f6d1a2;color:#65351e;box-shadow:0 3px 0 #ca8b5a28;font-variant-numeric:tabular-nums;font-size:1.22rem;font-weight:900;line-height:1.07;padding:3px 4px;white-space:nowrap;cursor:grab;transition:background .13s ease,transform .14s ease,box-shadow .14s ease}.tile:hover:not(:disabled){background:#f5c48b;transform:translateY(-1px)}.tile[data-kind=multiply]{background:#dce8d0;border-color:#a0b68b;color:#2d5238}.tile[data-kind=subtract]{background:#f1d8d3;border-color:#cb9c93;color:#713d3b}.tile.selected{outline:2px solid #315f4b;outline-offset:-2px;box-shadow:0 2px 7px #2b573941;transform:translateY(-1px)}.tile:disabled{cursor:default}.tile:disabled:not(.selected){box-shadow:none}.guided{outline:3px solid #a76a28!important;outline-offset:2px;z-index:1}.guided:focus-visible{outline-color:#245e76!important}
+.drop{min-height:40px;font-size:.83rem;padding:5px;border-radius:8px;border:1px dashed #bfae94;background:#fff8ea;color:#675744;font-weight:790;transition:background .14s ease}.tower.goal .drop{background:#f0f3e6;border-color:#a6b694;color:#355d48}.drop.active,.drop:hover:not(:disabled),.tower.goal .drop.active{background:var(--green);border-color:var(--green);color:#fff;border-style:solid}
+.selection-tools{display:flex;min-height:50px;gap:7px;align-items:center;margin-top:7px;flex-wrap:wrap}.selection-tools .data{color:#524c3b;font-size:.87rem;font-weight:760;min-width:78px;flex:1;line-height:1.35}.chips{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:3px}.chip{padding:2px 5px;border-radius:4px;background:#fff8e9;border:1px solid #dbccb4;font-weight:850;color:#57452d}.controls{min-height:62px;padding:11px 16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.controls .right{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.basic{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d7c7ac;background:#fffaf0;color:#4d4232;font-weight:770;padding:7px 10px;min-height:40px;border-radius:8px;white-space:nowrap}.basic:hover:not(:disabled){filter:brightness(.96)}.basic.filled{background:var(--green);border-color:var(--green);color:white}.basic.on{background:#dedfc9;border-color:#8d9e72;color:#324c30}.basic.ghost{background:transparent}.basic.small{min-height:34px;font-size:.85rem;padding:4px 7px}
+.side{display:flex;flex-direction:column;gap:12px}.scoreboard{background:var(--greenDark);color:white;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}.scoreboard h2{font-size:.94rem;letter-spacing:.03em;font-weight:800;color:#d3e4cd;margin-bottom:10px}.figures{display:grid;grid-template-columns:repeat(var(--stats),minmax(0,1fr));gap:6px}.figure{padding:5px 3px;text-align:center;background:#f8f5e0;border-radius:11px;color:#34503b}.figure:first-child{background:#f5dcae;color:#623f24}.figure span{display:block;font-size:.78rem;font-weight:820}.figure strong{display:block;font-variant-numeric:tabular-nums;font-weight:900;font-size:clamp(1.8rem,4.5vw,2.7rem);line-height:1.12}
+.preview,.tips{background:#fffaf1;border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow)}.preview h3,.tips h3{font-size:.96rem;margin-bottom:.4rem}.preview p{font-size:.9rem;color:var(--muted);line-height:1.5}.preview .equation{font-size:1.09rem;color:var(--greenDark);font-weight:900;overflow-wrap:anywhere}.preview .equation strong{color:var(--orange)}.preview .progress{margin-top:.4rem}.tips .tip-actions{display:flex;gap:5px;flex-wrap:wrap}.tip-copy{font-size:.9rem;color:var(--muted);margin-top:.5rem}
+details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:#5f5242}details summary{cursor:pointer;font-weight:770}details ul{margin:7px 0 3px;padding-left:20px}details li{margin:4px 0}.fine{font-size:.82rem;color:var(--muted);margin-top:.5rem}
+@media(max-width:850px){.page{padding-left:18px;padding-right:18px}.bench{grid-template-columns:minmax(0,1fr) 218px;gap:11px}.levelbar{padding:13px 13px 10px}.towers{gap:6px}.tower{padding-left:4px;padding-right:4px}.intro{align-items:flex-start}.tabbar button{padding-left:8px;padding-right:8px}}
+@media(max-width:670px){.page{padding-left:12px;padding-right:12px}main.page{padding-top:20px}.intro{display:block;margin-bottom:12px}h1{margin-bottom:5px}.intro p{font-size:.91rem;margin-bottom:10px}.tabbar{display:inline-flex}.bench{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "game"}.side{grid-area:side;display:grid;grid-template-columns:1.03fr .97fr;gap:7px}.playfield{grid-area:game}.scoreboard,.preview{padding:8px 10px;border-radius:13px}.scoreboard h2{margin-bottom:3px}.figures{gap:4px}.figure{padding:4px 2px}.figure span{font-size:.69rem}.figure strong{font-size:1.58rem}.preview h3{margin-bottom:.2rem}.preview .equation{font-size:.96rem}.preview p{font-size:.77rem}.tips{grid-column:1/-1;padding:7px 9px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}.tips h3,.tip-copy{margin:0}.tips .tip-actions{margin-left:auto}.tip-copy{flex:0 0 100%;font-size:.84rem}.tips .basic.small{min-height:30px}.levelbar{padding:10px}.level-title h2{font-size:1.08rem}.level-title small{font-size:.76rem}.levels button{min-height:30px;min-width:28px}.coach{margin:0 8px 8px;padding:8px;min-height:57px;gap:7px}.coach-icon{height:26px;width:26px;flex-basis:26px}.coach p{font-size:.89rem}.coach small{font-size:.76rem}.arena{padding:9px 7px}.tower{min-height:230px;border-radius:11px}.tower-label{font-size:.77rem;padding-bottom:4px}.stack{min-height:133px}.tile{min-height:34px;font-size:1.02rem}.drop{min-height:38px;font-size:.74rem}.selection-tools{min-height:42px}.selection-tools .data{font-size:.78rem}.selection-tools .basic,.controls .basic{min-height:37px;font-size:.88rem}.controls{min-height:55px;padding:7px 8px}.controls .right{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.levels .random{background:#e8efdc;border:1px solid #b0bf9e;color:#29503b;min-width:83px;padding:3px 8px}
+.levels .random[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.tower.available{border:1px dashed #8c9c70;background-color:#f5f3df}
+.tower.goal.available{background-color:#e3ecd8;border-color:#64836d}
+.tower.drag-hover{outline:2px solid #426e52;outline-offset:-2px}
+.tile{max-width:108px;min-height:41px;background:linear-gradient(180deg,#ffdcab,#efbe87);border-radius:10px;box-shadow:0 4px 0 #b9774238,inset 0 1px 0 #ffffff9c;touch-action:none}
+.tile[data-kind=number]{display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#704d9a,#58377d);border-color:#4b306b;color:#fffaf6;border-radius:14px 14px 9px 9px;box-shadow:0 4px 0 #50336b40,inset 0 1px 0 #ffffff65}
+.tile[data-kind=number]:hover:not(:disabled){background:#62408a}
+.tile[data-kind=multiply]{background:linear-gradient(180deg,#e7efdd,#c9dbbc)}
+.tile[data-kind=subtract]{background:linear-gradient(180deg,#f7e4dc,#ecd2c9)}
+.bundle{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;max-width:124px;padding:8px 4px 4px;margin-top:9px;border:1.5px solid #b28d52;border-radius:12px;background:#f3e3b9;transform:translateY(-4px);box-shadow:0 7px 13px #70552a28}
+.bundle.preview-flip{background:#e5e7f3;border-color:#778aab;animation:turn-pile 205ms ease-out}
+.bundle-label{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 5px;border-radius:5px;background:#795d33;color:#fff8e9;font-size:.65rem;font-weight:790;white-space:nowrap;pointer-events:none;z-index:2}
+.preview-flip .bundle-label{background:#3d5677}
+.bundle .tile.selected{outline:0;transform:none;box-shadow:0 3px 0 #735c4a31}
+.bundle .tile:hover:not(:disabled){transform:none}
+@keyframes turn-pile{0%{transform:translateY(-4px) scaleY(.62);opacity:.8}100%{transform:translateY(-4px) scaleY(1);opacity:1}}
+.tower-ghost{position:fixed;top:0;left:0;z-index:10;display:flex;flex-direction:column;align-items:stretch;gap:5px;width:var(--ghost-width,88px);pointer-events:none;opacity:.97;filter:drop-shadow(0 9px 11px #30251a50)}
+.tower-ghost span.tile{display:flex;align-items:center;justify-content:center}
+.tower.is-dragging .tile.dragged{opacity:.38}
+.preview .check{margin-top:6px}
+.solution{padding:9px 10px;margin-top:8px;border-radius:8px;background:#eeeedd;color:var(--greenDark);font-size:.83rem}
+.solution .equation{font-weight:840;overflow-wrap:anywhere}
+.solution ol{padding-left:20px;margin:6px 0 0;line-height:1.45}
+.solution li+li{margin-top:4px}
+.solution .bonus-solution{margin-top:9px;font-size:inherit}
+.bonus-solution .equation{margin-top:6px}
+@media(max-width:670px){.levelbar{flex-wrap:wrap}.levels{justify-content:flex-start}.tile{min-height:37px}.starter-mark{font-size:.6rem;padding:2px 3px}.solution{flex:0 0 100%}}
+
+.starter-mark{font-size:.64rem;padding:2px 4px;border-radius:5px;background:#efe0fc;color:#4b306b;font-weight:850;line-height:1.16}
+.card-key{display:flex;align-items:center;gap:5px 15px;flex-wrap:wrap;margin:0 0 10px;color:#655541;font-size:.81rem}
+.card-key>span{display:inline-flex;align-items:center;gap:5px}
+.card-key strong{font-weight:850;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.card-key .key-starter{background:#62408a;color:#fffaf6}
+.card-key .key-operator{background:#f5d2a9;color:#65351e}
+/* Keep the task, board and controls in one reading column. */
+main.page{padding-top:24px}
+h1{font-size:clamp(2.3rem,5.5vw,3.65rem)}
+.intro{margin-bottom:13px}
+.bench{grid-template-columns:minmax(0,1fr);grid-template-areas:none;gap:9px}
+.playfield{grid-area:auto}
+.scoreboard{padding:6px;border:1px solid #dfd4bf;border-radius:14px;background:#f0e6d2;box-shadow:none}
+.scoreboard .figures{gap:5px}
+.scoreboard .figure{display:flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:4px 6px;border-radius:8px;background:#fffbf2}
+.scoreboard .figure:first-child{background:#f3d9a9}
+.scoreboard .figure span{font-size:.82rem;white-space:nowrap}
+.scoreboard .figure strong{font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.05}
+.arena{padding-top:11px;padding-bottom:12px}
+.tower{min-height:232px}
+.lesson .tower{min-height:190px}
+.stack{min-height:0}
+.tile{max-width:136px}
+.bundle{max-width:144px}
+.goal-preview{align-self:center;width:min(100%,215px);min-height:32px;padding:5px 7px;margin:0 0 5px;border:1px solid #bbcaaa;border-radius:9px;background:#fffdf5;color:#4a6146;text-align:center;font-size:.81rem;line-height:1.26}
+.goal-preview.needs-start{background:#f4edf9;border-color:#d8c4e4;color:#553b70}
+.goal-preview p{overflow-wrap:anywhere}
+.goal-preview .equation{font-size:.98rem;font-weight:840;color:#274d3a}
+.goal-preview .equation strong{color:#993e20}
+.goal-preview .progress{margin-top:3px;font-size:.73rem}
+.goal-preview .check{min-height:25px;margin-top:4px;padding:2px 5px;font-size:.71rem}
+.controls{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:10px 12px}
+.tool-actions,.advance{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.tool-actions .basic{min-width:64px}
+.tool-actions [data-action="flip"][aria-pressed="true"]{background:#eee2f7;border-color:#b69acb;color:#563779}
+.selection-tools{min-height:0;margin:0;justify-content:center;font-size:.81rem;color:#5f523f}
+.selection-tools .basic{min-height:28px}
+.advance{border-top:1px solid #ebdfca;padding-top:8px}
+#help .tips{padding:10px 12px}
+#help .solution{line-height:1.45}
+@media(max-width:670px){
+  main.page{padding-top:16px}
+  .scoreboard .figure{gap:4px;min-height:34px;padding:3px}
+  .scoreboard .figure span{font-size:.72rem}
+  .tower{min-height:191px}
+  .lesson .tower{min-height:158px}
+  .goal-preview{padding:4px 2px;font-size:.7rem}
+  .goal-preview .equation{font-size:.8rem}
+  .goal-preview .progress{font-size:.65rem}
+  .goal-preview .check{min-height:25px}
+  .controls .basic{min-height:41px}
+  .tool-actions .basic{min-width:58px}
+  #help .tips{display:block}
+}
+.return-link{margin-top:12px;font-size:.88rem}.return-link a{display:inline-block;padding:10px 2px;color:var(--greenDark);font-weight:750}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="intro"><div><h1>方程式塔</h1><p>幫橘咪咪搬積木，用最少的步數疊出目標數。</p></div><nav id="modes" class="tabbar" aria-label="遊戲模式"></nav></div>
+<div class="bench"><aside id="score" aria-label="目標和步數"></aside><section id="game" class="playfield" aria-label="積木工作台"></section><aside id="help" aria-label="提示與解法" hidden></aside></div>
+<details id="rules"><summary>遊戲規則</summary><ul><li>紫色數字牌放在出貨塔最上面，一座算式只用一張。下面接運算牌，例如「＋3」或「×2」。在 A、B、C，紫色數字牌可以先留在下面。</li><li>從紫色數字牌開始往下讀，先算乘法，再算加減。</li><li>點一張牌，再點要放的塔。開放整疊時，這張牌和上方的牌會一起選中。</li><li>一次放下計 1 步。翻轉並搬運，或整疊原地翻轉，都計 1 步。點選、預覽、取消都不計步。</li><li>困難關的 A、B、C 開局各有 3 張牌。算式答對就過關，達到加碼層數或疊得更高，也會達成加碼挑戰。紫色數字牌也算一層。</li></ul></details>
+<p class="return-link"><a href="../math.html#games">← 回數學遊戲清單</a></p>
+</main>
+<script>
+const makeMove=(from,take,to,flip=false)=>({from,take,to,flip});
+const tutorials=[
+  {id:"T1",name:"搬一張",mode:"teach",target:7,rule:"single",piles:[["4"],["+3"],[]],
+    steps:[makeMove(1,1,2),makeMove(0,1,2)],done:"4＋3＝7。兩張牌各搬一次，共 2 步。"},
+  {id:"T2",name:"一起搬",mode:"teach",target:9,rule:"bundle",piles:[["4"],["+2","+3"],[]],
+    steps:[makeMove(1,2,2),makeMove(0,1,2)],done:"4＋2＋3＝9。整疊搬是 1 步，再放數字牌是 1 步。"},
+  {id:"T3",name:"翻過來再放",mode:"teach",target:13,rule:"flip",piles:[["5"],["+3","×2"],[]],
+    steps:[makeMove(1,2,2,true),makeMove(0,1,2)],done:"5×2＋3＝13。翻轉並整疊搬只用 2 步，單張搬運最少要 3 步。"}
+];
+const standard=[
+  {id:"N1",name:"兩條算式",mode:"normal",target:8,rule:"bundle",piles:[["5"],["+3"],["+1","+2"],[]]},
+  {id:"N2",name:"加一點，減一點",mode:"normal",target:8,rule:"bundle",piles:[["+4","7"],["−2","+3"],[]]},
+  {id:"N3",name:"同一道題，單張搬",mode:"normal",target:13,rule:"single",piles:[["5"],["+3","×2"],[]]},
+  {id:"N4",name:"找一個暫放區",mode:"normal",target:17,rule:"flip",piles:[["+2","5"],["+1","×3"],["−2"],[]]},
+  {id:"N5",name:"先想哪個要乘",mode:"normal",target:17,rule:"flip",piles:[["×2","4"],["−2","+6"],["5","+3"],[]]},
+  {id:"N6",name:"兩種減法",mode:"normal",target:7,rule:"bundle",piles:[["9","+2"],["−4","−2"],[]]},
+  {id:"N7",name:"一樣是 2，擺在哪？",mode:"normal",target:14,rule:"flip",piles:[["4","+2"],["+2","×3"],[]]}
+];
+const hard=[
+  {id:"H1",name:"同一個 8，多種疊法",mode:"hard",target:8,height:3,rule:"flip",
+    piles:[["5","−4","+6"],["+3","−5","+6"],["+1","+2","−4"],[]],
+    heightRoute:[makeMove(2,2,3),makeMove(0,1,3)]},
+  {id:"H2",name:"多疊一點，值一樣",mode:"hard",target:14,height:4,rule:"flip",
+    piles:[["7","−2","+6"],["+2","×2","+5"],["+1","−1","−5"],[]],
+    heightRoute:[makeMove(2,2,3),makeMove(1,1,2),makeMove(1,1,3),makeMove(0,1,3)]},
+  {id:"H3",name:"先乘，再接兩張",mode:"hard",target:19,height:4,rule:"flip",
+    piles:[["+2","3","−2"],["×3","+2","+7"],["5","−1","+4"],[]],
+    heightRoute:[makeMove(0,1,3),makeMove(1,2,3),makeMove(2,1,3)]},
+  {id:"H4",name:"12 的另一種疊法",mode:"hard",target:12,height:4,rule:"flip",
+    piles:[["−5","3","×4"],["+3","×2","−1"],["+3","+1","−4"],[]],
+    heightRoute:[makeMove(2,1,3),makeMove(1,2,3,true),makeMove(0,1,2),makeMove(0,1,3)]}
+];
+const groups={teach:tutorials,normal:standard,hard};
+const modes={teach:"教學",normal:"一般關",hard:"困難關"};
+const modeControl=document.querySelector("#modes");
+const game=document.querySelector("#game");
+const score=document.querySelector("#score");
+const helpPanel=document.querySelector("#help");
+const canAnimate=()=> !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const labelTile=tile=>tile.replace("+","＋");
+const isNumber=tile=>/^\d+$/.test(tile);
+const tileKind=tile=>isNumber(tile)?"number":tile.startsWith("×")?"multiply":tile.startsWith("−")?"subtract":"plus";
+const tileFace=(tile,kind,teaching)=> (teaching&&kind==="number"?'<span class="starter-mark" aria-hidden="true">頂牌</span>':"")+labelTile(tile);
+const goalIndex=piles=>piles.length-1;
+const stackName=(index,piles)=>index===goalIndex(piles)?"出貨塔":"ABC"[index];
+const copyPiles=piles=>piles.map(stack=>stack.slice());
+const stateKey=piles=>piles.map(stack=>stack.join(",")).join("|");
+const canGroup=rule=>rule==="bundle"||rule==="flip";
+const sameMove=(a,b)=>a.from===b.from&&a.take===b.take&&a.to===b.to&&a.flip===b.flip;
+function valueOf(pile){
+  if(!pile.length||!isNumber(pile[0])) return null;
+  let total=0,term=Number(pile[0]);
+  for(const card of pile.slice(1)){
+    const op=card[0];
+    const n=Number(card.slice(1));
+    if(op==="×") term*=n;
+    else if(op==="+"||op==="−"){total+=term;term=op==="+"?n:-n;}
+    else return null;
+  }
+  return total+term;
+}
+function isGoal(piles,level){
+  return valueOf(piles.at(-1))===level.target;
+}
+function reachesBonus(stack,level){
+  return level.mode==="hard"&&stack.length>=level.height&&valueOf(stack)===level.target;
+}
+function replay(piles,level,moves){
+  for(const move of moves){
+    piles=shifted(piles,level.rule,move);
+    if(!piles) return null;
+  }
+  return piles;
+}
+function shifted(piles,rule,move){
+  const {from,take,to,flip}=move;
+  if(!piles[from]||!piles[to]||!Number.isInteger(take)||take<1||take>piles[from].length) return null;
+  if((take>1&&!canGroup(rule))||(flip&&(rule!=="flip"||take<2))||(from===to&&!flip)) return null;
+  const picked=piles[from].slice(0,take);
+  if(flip) picked.reverse();
+  const updated=piles.slice();
+  updated[from]=piles[from].slice(take);
+  updated[to]=picked.concat(updated[to]);
+  if(from===to&&stateKey(updated)===stateKey(piles)) return null;
+  return updated;
+}
+function shortest(start,level,maxDepth=Infinity,budget=null){
+  if(isGoal(start,level)) return {moves:[],board:start};
+  const queue=[{board:start,prev:-1,move:null,depth:0}];
+  const seen=new Set([stateKey(start)]);
+  const output=goalIndex(start);
+  for(let cursor=0;cursor<queue.length;cursor++){
+    const node=queue[cursor], board=node.board;
+    if(node.depth>=maxDepth) continue;
+    if(budget&&budget.remaining--<=0) return null;
+    const atLimit=node.depth+1===maxDepth;
+    for(let from=0;from<board.length;from++){
+      const count=canGroup(level.rule)?board[from].length:Math.min(1,board[from].length);
+      for(let take=1;take<=count;take++) for(let to=0;to<board.length;to++){
+        const testsGoal=from===output||to===output;
+        if(atLimit&&!testsGoal) continue;
+        const variants=level.rule==="flip"&&take>1?[false,true]:[false];
+        for(const flip of variants){
+          if(from===to&&!flip) continue;
+          const move=makeMove(from,take,to,flip);
+          const result=shifted(board,level.rule,move);
+          if(!result) continue;
+          if(testsGoal&&isGoal(result,level)){
+            const moves=[move];
+            let step=node;
+            while(step.prev>=0){moves.push(step.move);step=queue[step.prev];}
+            return {moves:moves.reverse(),board:result};
+          }
+          if(atLimit) continue;
+          const key=stateKey(result);
+          if(seen.has(key)) continue;
+          seen.add(key);
+          queue.push({board:result,prev:cursor,move,depth:node.depth+1});
+        }
+      }
+    }
+  }
+  return null;
+}
+function shuffle(items,rng){
+  const copy=items.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(rng()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function randomHardPuzzle(recent,rng){
+  const roll=(min,max)=>min+Math.floor(rng()*(max-min+1));
+  const extra=()=> (rng()<.5?"+":"−")+roll(1,7);
+  const subtraction=()=> "−"+roll(1,7);
+  let candidate=null;
+  for(let attempt=0;attempt<12;attempt++){
+    const head=roll(4,10), first=roll(1,5), second=roll(1,5), factor=roll(2,4);
+    const template=roll(0,2);
+    let sources, target, height, route, name;
+    if(template===0){
+      sources=[[subtraction(),String(head),extra()],["+"+(first+second),extra(),extra()],["+"+first,"+"+second,extra()]];
+      target=head+first+second;
+      height=3;
+      route=[makeMove(2,2,3),makeMove(0,1,2),makeMove(0,1,3)];
+      name="加法搬運";
+    }else if(template===1){
+      sources=[[String(head),subtraction(),subtraction()],[extra(),"×"+factor,extra()],["+"+first,"−"+first,extra()]];
+      target=head*factor;
+      height=4;
+      route=[makeMove(2,2,3),makeMove(1,1,2),makeMove(1,1,3),makeMove(0,1,3)];
+      name="乘加減搬運";
+    }else{
+      sources=[[subtraction(),String(head),extra()],["×"+factor,"+"+(first+second),extra()],["+"+first,"+"+second,extra()]];
+      target=head*factor+first+second;
+      height=4;
+      route=[makeMove(2,2,3),makeMove(1,1,3),makeMove(0,1,2),makeMove(0,1,3)];
+      name="乘加搬運";
+    }
+    const order=shuffle([0,1,2],rng);
+    const piles=[...order.map(index=>sources[index]),[]];
+    const position=index=>index===3?3:order.indexOf(index);
+    const heightRoute=route.map(move=>makeMove(position(move.from),move.take,position(move.to),move.flip));
+    const signature=["hard",target,height,stateKey(piles)].join("/");
+    if(recent.includes(signature)&&attempt<11) continue;
+    const level={mode:"hard",target,height,rule:"flip",piles,name,signature,isRandom:true,heightRoute};
+    const bonusBoard=replay(piles,level,heightRoute);
+    const proof=shortest(piles,level,3);
+    if(bonusBoard&&reachesBonus(bonusBoard.at(-1),level)&&proof){
+      candidate={...level,proof};
+      break;
+    }
+  }
+  return candidate;
+}
+function randomPuzzle(mode,recent=[],rng=Math.random){
+  if(mode==="hard") return randomHardPuzzle(recent,rng);
+  const budget={remaining:4500};
+  const roll=(min,max)=>min+Math.floor(rng()*(max-min+1));
+  const choose=list=>list[roll(0,list.length-1)];
+  const operator=signs=>choose(signs)+roll(1,6);
+  const register=(piles,expression,rule,min,max,avoidRecent)=>{
+    const target=valueOf(expression);
+    if(target<5||target>45) return null;
+    const height=null;
+    const signature=[mode,target,height,rule,stateKey(piles)].join("/");
+    if(avoidRecent&&recent.includes(signature)) return null;
+    const name=expression.some(card=>card.startsWith("×"))?"乘加搬運":"加減搬運";
+    const level={mode,target,height,rule,piles,name,signature,isRandom:true};
+    const proof=shortest(piles,level,max,avoidRecent?budget:null);
+    if(!proof||proof.moves.length<min) return null;
+    level.proof=proof;
+    return level;
+  };
+  for(let attempt=0;attempt<10&&budget.remaining>0;attempt++){
+    const multiplication=rng()<.43;
+    const expression=[String(roll(3,12))];
+    const length=roll(2,3);
+    for(let i=1;i<length;i++) expression.push(operator(["+","+","−"]));
+    if(multiplication) expression[roll(1,length-1)]="×"+roll(2,4);
+    const total=roll(5,6);
+    const deck=expression.slice();
+    while(deck.length<total) deck.push(operator(["+","+","−"]));
+    if(rng()<.35) deck[deck.length-1]=String(roll(2,12));
+    const rule=multiplication||rng()<.45?"flip":"bundle";
+    const sourceCount=rng()<.48?3:2;
+    const piles=Array.from({length:sourceCount+1},()=>[]);
+    shuffle(deck,rng).forEach((card,i)=>{
+      piles[i<sourceCount?i:roll(0,sourceCount-1)].push(card);
+    });
+    const result=register(piles,expression,rule,2,5,true);
+    if(result) return result;
+  }
+  // Guaranteed templates retain a verifiable solution if the random draws miss the step range.
+  const first=roll(4,8), second=roll(2,5), third=roll(1,5);
+  const expression=[String(first),"+"+second,"+"+third];
+  const piles=[[expression[0]],expression.slice(1),["−"+roll(1,4)],[]];
+  return register(piles,expression,"bundle",2,5,false);
+}
+const recordKey="mimi-equation-tower-v1";
+let records={};
+try{records=JSON.parse(localStorage.getItem(recordKey)||"{}")||{};}catch{}
+function saveBest(level,moves){
+  if(!Number.isInteger(records[level.id])||moves<records[level.id]) records[level.id]=moves;
+  try{localStorage.setItem(recordKey,JSON.stringify(records));}catch{}
+}
+const proofs=new Map();
+const recentRandom=[];
+let state=null;
+let gesture=null;
+let suppressClick=false;
+let keyboard=false;
+let tipRequest=0;
+const button=(text,action,arg="",style="",opts={})=>`<button type="button" class="${style}" data-action="${action}" data-arg="${arg}" ${opts.disabled?"disabled":""}${opts.aria?` aria-label="${opts.aria}"`:""}${opts.current?` aria-current="true"`:""}${opts.pressed!==undefined?` aria-pressed="${opts.pressed}"`:""}${opts.extra?` ${opts.extra}`:""}>${text}</button>`;
+const item=(text,number)=>`<div class="figure"><span>${text}</span><strong>${number}</strong></div>`;
+const eq=pile=>pile.length?[labelTile(pile[0]),...pile.slice(1).map(x=>`${labelTile(x[0])} ${x.slice(1)}`)].join(" "):"";
+const highlighted=(yes)=>yes?" guided":"";
+function expected(){
+  return state.level.mode==="teach"?state.level.steps[state.history.length]:null;
+}
+function activeLessonFocus(){
+  const e=expected();
+  if(!e) return null;
+  if(!state.pick) return `[data-action=pick][data-arg="${e.from}-${e.take-1}"]`;
+  if(e.flip!==state.pick.flip) return "[data-action=flip]";
+  return `[data-action=drop][data-arg="${e.to}"]`;
+}
+function enter(mode,index,focus=false){
+  const list=groups[mode];
+  if(!list?.[index]) return;
+  startLevel(list[index],index,focus);
+}
+function startLevel(level,index,focus=false){
+  if(!level.proof&&!proofs.has(level.id)) proofs.set(level.id,shortest(level.piles,level,level.mode==="hard"?3:Infinity));
+  ++tipRequest;
+  clearGesture();
+  state={level,index,piles:copyPiles(level.piles),pick:null,history:[],done:false,
+    notice:null,tip:null,check:false,review:false,helpOpen:false,generating:false};
+  render(focus?(level.isRandom?"[data-action=random]":"[data-action=level][aria-current=true]"):null);
+}
+function solutionFor(level){
+  return level.proof??proofs.get(level.id);
+}
+function requestRandom(){
+  const previous=state;
+  if(previous.generating||previous.level.mode==="teach") return;
+  const focus=keyboard;
+  previous.generating=true;
+  render();
+  setTimeout(()=>{
+    if(state!==previous) return;
+    const level=randomPuzzle(previous.level.mode,recentRandom);
+    if(!level){
+      previous.generating=false;
+      notice("暫時無法出題。","可以再按一次隨機出題。");
+      render();
+      return;
+    }
+    recentRandom.push(level.signature);
+    if(recentRandom.length>26) recentRandom.shift();
+    startLevel(level,null,focus);
+  },25);
+}
+function coach(){
+  const {level,history,done,notice,pick}=state;
+  const moves=history.length;
+  if(done){
+    const best=solutionFor(level)?.moves.length;
+    const subtitle=level.done??(moves===best?"這就是最少步數。":`還能試試看用 ${best} 步完成。`);
+    return {kind:"good",icon:"✓",title:`完成！用了 ${moves} 步。`,subtitle};
+  }
+  if(state.generating) return {kind:"step",icon:"↻",title:"正在出題並核對最少步數。",subtitle:""};
+  if(notice) return notice;
+  const next=expected();
+  if(next){
+    let title="",subtitle="";
+    const card=state.piles[next.from][next.take-1];
+    if(!pick){
+      title=`點 ${stackName(next.from,state.piles)} 的${isNumber(card)?"紫色頂牌":""}「${labelTile(card)}」。`;
+      subtitle=next.take>1?"這張牌和它上方的牌會一起被選中。":isNumber(card)?"純數字的頂牌是算式的開頭。":"先拿起這張牌。";
+    }else if(next.flip!==pick.flip){
+      title="點「翻轉」。";
+      subtitle="看一看，哪張變成最上面？";
+    }else{
+      title="點「放到出貨塔」。";
+      subtitle=next.flip?"整疊翻轉和搬過去，合計 1 步。":next.take>1?"一起搬過去，算 1 步。":isNumber(card)?"把紫色頂牌疊在算式最上面。":"把選中的牌放下。";
+    }
+    return {kind:"step",icon:String(state.history.length+1),title,subtitle};
+  }
+  const name=stackName(goalIndex(state.piles),state.piles);
+  if(pick) return {kind:"",icon:"↘",title:"選一座塔，把牌放下。",subtitle:pick.flip?"你選的牌疊會翻轉後放入。":""};
+  return {kind:"",icon:"↗",title:`把積木疊到${name}，算出 ${level.target}。`,subtitle:level.mode==="hard"?`算式答對就過關。疊到 ${level.height} 層以上可以加碼。`:level.rule==="single"?"這一關每步只能搬目前最上面一張。":""};
+}
+function towerMarkup(stack,index){
+  const {piles,pick,level,done,generating}=state;
+  const next=expected();
+  const goal=goalIndex(piles)===index;
+  const hot=next&&pick&&next.to===index&&pick.flip===next.flip;
+  const name=stackName(index,piles);
+  const selectedHere=pick?.from===index;
+  const take=selectedHere?pick.take:0;
+  const legal=Boolean(pick&&(pick.from!==index||(pick.flip&&pick.take>1)));
+  const cards=stack.map((tile,row)=>{
+    const selected=row<take;
+    const guide=next&&!pick&&next.from===index&&next.take===row+1;
+    const kind=tileKind(tile);
+    return button(tileFace(tile,kind,level.mode==="teach"),"pick",`${index}-${row}`,"tile"+(selected?" selected":"")+highlighted(guide),{
+      disabled:done||generating||(row>0&&!canGroup(level.rule)&&(!legal||selectedHere)),pressed:selected,
+      aria:`${name}第 ${row+1} 張，${kind==="number"?(level.mode==="teach"?"頂牌":"紫色數字牌"):"運算牌"} ${labelTile(tile)}`,extra:`data-kind="${kind}" data-tile="${index}-${row}"`
+    });
+  });
+  const grabbed=cards.slice(0,take);
+  if(selectedHere&&pick.flip) grabbed.reverse();
+  const group=take?`<div class="bundle${pick.flip?" preview-flip":""}"><span class="bundle-label">${pick.flip?"翻轉預覽":`已選 ${take} 張`}</span>${grabbed.join("")}</div>`:"";
+  const text=pick?.from===index&&pick.flip?"原地翻轉":goal?"放到出貨塔":"放到這裡";
+  return `<section class="tower${goal?" goal":""}${hot?" hotdrop":""}${legal&&!done?" available":""}" aria-label="${name}" data-column="${index}"><div class="tower-label">${name}</div>${goal?goalReadout(stack):""}<div class="stack">${group}${cards.slice(take).join("")||(!take?'<span class="empty">空位</span>':"")}</div>${button(text,"drop",index,"drop"+(legal?" active":"")+highlighted(hot),{disabled:!legal||done||generating,aria:goal?text:`${name}，${text}`})}</section>`;
+}
+function describeMove(piles,move){
+  const origin=stackName(move.from,piles);
+  const card=labelTile(piles[move.from][move.take-1]);
+  const chosen=move.take>1?`最上面 ${move.take} 張（選「${card}」）`:`最上面的「${card}」`;
+  if(move.from===move.to) return `${origin}的${chosen}原地翻轉。`;
+  return `${origin}的${chosen}${move.flip?"翻轉後":""}放到${stackName(move.to,piles)}。`;
+}
+function routeMarkup(level,moves){
+  let piles=level.piles;
+  const list=moves.map(move=>{
+    const text=describeMove(piles,move);
+    piles=shifted(piles,level.rule,move);
+    return `<li>${text}</li>`;
+  }).join("");
+  return `<p class="equation">${eq(piles.at(-1))} ＝ <strong>${level.target}</strong></p><ol>${list}</ol>`;
+}
+function solutionMarkup(level){
+  const proof=solutionFor(level);
+  if(!proof) return "";
+  const bonus=level.heightRoute?`<details class="bonus-solution"><summary>加碼疊法</summary>${routeMarkup(level,level.heightRoute)}</details>`:"";
+  return `<div class="solution"><p>從起始盤面出發，最少 ${proof.moves.length} 步。</p>${routeMarkup(level,proof.moves)}${bonus}</div>`;
+}
+function goalReadout(stack){
+  const {level,done,check,generating,history}=state;
+  const value=valueOf(stack);
+  let text;
+  if(value!==null){
+    text=`<p class="equation">${eq(stack)} ＝ <strong>${done||check?value:"？"}</strong></p>`;
+  }else if(!stack.length){
+    text="<p>把積木搬到這裡</p>";
+  }else{
+    text=isNumber(stack[0])
+      ?"<p>下方請接運算牌。</p>"
+      :"<p>請把紫色頂牌放最上面。</p>";
+  }
+  if(level.mode==="hard"){
+    const bonus=reachesBonus(stack,level);
+    text+=`<p class="progress">${bonus?`加碼達成 · ${stack.length} 層`:`已疊 ${stack.length} 層 · 加碼 ${level.height} 層`}</p>`;
+  }
+  if(check&&!done&&value!==null&&value!==level.target){
+    text+=`<p class="progress">${value<level.target?"少":"多"} ${Math.abs(value-level.target)}</p>`;
+  }
+  if(done){
+    const best=solutionFor(level)?.moves.length;
+    text+=`<p class="progress">最少 ${best} 步${best===history.length?" · 已達成":""}</p>`;
+  }else if(level.mode!=="teach"&&value!==null){
+    text+=button("檢查","check","","basic small check",{disabled:generating,pressed:check,aria:"檢查算式"});
+  }
+  return `<div class="goal-preview${value===null&&stack.length?" needs-start":""}" aria-live="polite">${text}</div>`;
+}
+function render(focus=null){
+  const {level,piles,index,pick,done,history,tip,generating,review,helpOpen}=state;
+  const list=groups[level.mode];
+  const teaching=level.mode==="teach";
+  const next=expected();
+  modeControl.innerHTML=Object.entries(modes).map(([id,name])=>button(name,"mode",id,"",{pressed:id===level.mode})).join("");
+  const levels=list.map((entry,i)=>button(String(i+1),"level",i,Number.isInteger(records[entry.id])?"cleared":"",{current:i===index,aria:`第 ${i+1} 關，${entry.name}`})).join("");
+  const randomButton=teaching?"":button(generating?"出題中…":"隨機出題","random","","basic small random",{
+    disabled:generating,pressed:level.isRandom??false
+  });
+  const guide=coach();
+  const flipAllowed=level.rule==="flip"&&pick?.take>1&&!done&&!generating;
+  const flipButton=button("↕ 翻轉","flip","","basic"+(pick?.flip?" on":"")+highlighted(next&&pick&&pick.flip!==next.flip),{
+    disabled:!flipAllowed,pressed:Boolean(pick?.flip),aria:pick?.flip?"翻轉，已預覽倒序":"翻轉"
+  });
+  const helpButton=teaching?"":button(done?"解法":"提示","help","","basic ghost",{
+    disabled:generating,extra:`aria-expanded="${helpOpen}" aria-controls="help"`
+  });
+  const nextLabel=level.isRandom?"再出一題 →":index+1<list.length?"下一關 →":teaching?"進入一般關 →":level.mode==="normal"?"挑戰困難關 →":"回到第一關";
+  const compare=done&&level.id==="T3"?button("只搬單張再試","compare","","basic ghost"):"";
+  const key=teaching?'<p class="card-key"><span><strong class="key-starter">頂牌</strong>放算式最上面</span><span><strong class="key-operator">運算牌</strong>接在下面</span></p>':"";
+  const context=pick?`<div class="selection-tools">${pick.flip?"<p>放下才計步</p>":""}${button("取消選擇","cancel","","basic ghost small",{disabled:generating})}</div>`:"";
+  const advance=done?`<div class="advance">${compare}${button(nextLabel,"next","","basic filled",{disabled:generating})}</div>`:"";
+  game.innerHTML=`
+    <div class="levelbar">
+      <div class="level-title"><small>${level.isRandom?"隨機題":`第 ${index+1} 關`}</small><h2>${level.name}</h2></div>
+      <div class="levels" aria-label="選關">${levels}${randomButton}</div>
+    </div>
+    <div class="coach ${guide.kind}" role="status" aria-live="polite">
+      <div class="coach-icon" aria-hidden="true">${guide.icon}</div>
+      <div><p>${guide.title}</p>${guide.subtitle?`<small>${guide.subtitle}</small>`:""}</div>
+    </div>
+    <div class="arena ${teaching?"lesson":""}">
+      ${key}
+      <div class="towers" style="--cols:${piles.length}">${piles.map(towerMarkup).join("")}</div>
+    </div>
+    <div class="controls">
+      <div class="tool-actions" role="group" aria-label="盤面操作">
+        ${flipButton}
+        ${button("↶ 復原","undo","","basic",{disabled:!history.length||generating})}
+        ${button(done?"再玩一次":"↺ 重排","reset","","basic ghost",{disabled:generating})}
+        ${helpButton}
+      </div>
+      ${context}
+      ${advance}
+    </div>`;
+  score.innerHTML=`<div class="scoreboard" aria-label="本關任務"><div class="figures" style="--stats:${level.mode==="hard"?3:2}">${item("目標數",level.target)}${item("步數",history.length)}${level.mode==="hard"?item("加碼層數",level.height):""}</div></div>`;
+  helpPanel.hidden=teaching||!helpOpen;
+  let tips="";
+  if(!helpPanel.hidden){
+    const helpButtons=done?"":`${button("算式提示","tip","math","basic small",{disabled:generating})}${button("搬運提示","tip","move","basic small",{disabled:generating})}`;
+    const showProof=button(review?"收起解法":"看參考解","review","","basic small",{disabled:generating,pressed:review});
+    tips=`<section class="tips"><div class="tip-actions">${helpButtons}${showProof}</div>${tip?`<p class="tip-copy" role="status">${tip}</p>`:""}${review?solutionMarkup(level):""}</section>`;
+  }
+  helpPanel.innerHTML=tips;
+  if(focus) document.querySelector(focus)?.focus({preventScroll:true});
+}
+function notice(title,subtitle="",kind="warn"){
+  state.notice={title,subtitle,kind,icon:"!"};
+}
+function pickedGroup(from,take){
+  if(state.done||!state.piles[from]||take>(canGroup(state.level.rule)?state.piles[from].length:Math.min(1,state.piles[from].length))) return false;
+  const next=expected();
+  if(next&&(next.from!==from||next.take!==take)){
+    notice("先試試框起來的那張牌。","跟著提示，做完這一步再往下。");
+    render();
+    return false;
+  }
+  state.pick={from,take,flip:false};
+  state.notice=null;
+  return true;
+}
+function select(arg){
+  const [from,row]=arg.split("-").map(Number);
+  if(state.pick&&state.pick.from!==from){
+    commit(from);
+    return;
+  }
+  const take=row+1;
+  if(state.pick?.from===from&&state.pick.flip&&take<=state.pick.take) return;
+  if(state.pick?.from===from&&state.pick.take===take&&!state.pick.flip){
+    state.pick=null;
+    state.notice=null;
+    render(keyboard?`[data-action=pick][data-arg="${arg}"]`:null);
+    return;
+  }
+  if(pickedGroup(from,take)) render(keyboard?(activeLessonFocus()??`[data-action=pick][data-arg="${arg}"]`):null);
+}
+function sourceRects(move){
+  if(!canAnimate()) return [];
+  return Array.from({length:move.take},(_,i)=>game.querySelector(`[data-tile="${move.from}-${i}"]`)?.getBoundingClientRect());
+}
+function animateCards(rects,move){
+  rects.forEach((old,i)=>{
+    const card=game.querySelector(`[data-tile="${move.to}-${move.flip?move.take-1-i:i}"]`);
+    if(!old||!card?.animate) return;
+    const now=card.getBoundingClientRect();
+    card.animate([{transform:`translate(${old.left-now.left}px,${old.top-now.top}px)`,zIndex:5},{transform:"translate(0,0)",zIndex:5}],{duration:235, easing:"cubic-bezier(.2,.75,.35,1)"});
+  });
+}
+function commit(to,originRects=null){
+  const {pick,piles,level,done,history}=state;
+  if(done||!pick||state.generating) return;
+  const move=makeMove(pick.from,pick.take,to,pick.flip);
+  const step=expected();
+  if(step&&!sameMove(move,step)){
+    const needsFlip=step.flip&&!move.flip;
+    notice(needsFlip?"先點「翻轉」，再放下。":"這一步要放到出貨塔。");
+    render(keyboard?activeLessonFocus():null);
+    return;
+  }
+  const newPiles=shifted(piles,level.rule,move);
+  if(!newPiles) return;
+  const rects=originRects??sourceRects(move);
+  history.push(piles);
+  state.piles=newPiles;
+  state.pick=null;
+  state.tip=null;
+  state.notice=null;
+  state.check=false;
+  ++tipRequest;
+  state.done=isGoal(newPiles,level);
+  if(state.done) {
+    if(!level.isRandom) saveBest(level,history.length);
+    if(level.mode==="teach"&&history.length!==level.steps.length) throw Error("Tutorial step data");
+  }
+  render(keyboard?(state.done?"[data-action=next]":activeLessonFocus()??`[data-tile="${move.to}-0"]`):null);
+  animateCards(rects,move);
+}
+function askTip(kind){
+  const request=++tipRequest;
+  const current=state;
+  state.tip="正在找一個提示…";
+  render();
+  setTimeout(()=>{
+    if(request!==tipRequest||state!==current) return;
+    const {piles,level}=state;
+    const hard=level.mode==="hard";
+    const answer=hard&&kind==="math"?solutionFor(level)
+      :hard?shortest(piles,level,4,{remaining:2200}):shortest(piles,level);
+    if(!answer?.moves.length) state.tip="可以先復原一步，或打開參考解從頭試。";
+    else if(kind==="math") state.tip=`可以試著疊成 ${eq(answer.board.at(-1))}。`;
+    else state.tip=describeMove(piles,answer.moves[0]);
+    render(keyboard?`[data-action=tip][data-arg="${kind}"]`:null);
+  },25);
+}
+const actions={
+  mode:mode=>enter(mode,0,keyboard),
+  level:index=>enter(state.level.mode,Number(index),keyboard),
+  reset:()=>startLevel(state.level,state.index,keyboard),
+  random:requestRandom,
+  compare:()=>enter("normal",2,keyboard),
+  next:()=>{
+    if(state.level.isRandom){requestRandom();return;}
+    const mode=state.level.mode;
+    if(state.index+1<groups[mode].length) enter(mode,state.index+1,keyboard);
+    else enter(mode==="teach"?"normal":mode==="normal"?"hard":"hard",0,keyboard);
+  },
+  pick:select,
+  drop:index=>commit(Number(index)),
+  flip:()=>{
+    if(state.level.rule!=="flip"||!state.pick||state.pick.take<2) return;
+    state.pick.flip=!state.pick.flip;
+    state.notice=null;
+    render(keyboard?(activeLessonFocus()??"[data-action=flip]"):null);
+  },
+  cancel:()=>{
+    const before=state.pick;
+    state.pick=null;state.notice=null;
+    render(keyboard?(activeLessonFocus()??`[data-tile="${before.from}-${before.take-1}"]`):null);
+  },
+  undo:()=>{
+    if(!state.history.length) return;
+    state.piles=state.history.pop();
+    state.pick=null;state.done=false;state.tip=null;state.notice=null;state.check=false;
+    ++tipRequest;
+    render(keyboard?(activeLessonFocus()??"[data-action=undo]:not(:disabled)"):null);
+  },
+  help:()=>{state.helpOpen=!state.helpOpen;render(keyboard?"[data-action=help]":null);},
+  tip:askTip,
+  check:()=>{state.check=true;render(keyboard?"[data-action=check]":null);},
+  review:()=>{state.review=!state.review;render(keyboard?"[data-action=review]":null);}
+};
+function clearGesture(){
+  if(!gesture) return;
+  gesture.ghost?.remove();
+  gesture.tower?.classList.remove("is-dragging");
+  gesture.hover?.classList.remove("drag-hover");
+  gesture.tower?.querySelectorAll(".dragged").forEach(card=>card.classList.remove("dragged"));
+  gesture=null;
+}
+function dragGhost(current){
+  const ghost=document.createElement("div");
+  ghost.className="tower-ghost";
+  ghost.setAttribute("aria-hidden","true");
+  const cards=state.piles[current.from].slice(0,current.take);
+  if(current.flip) cards.reverse();
+  ghost.innerHTML=cards.map(card=>{
+    const kind=tileKind(card);
+    return `<span class="tile" data-kind="${kind}">${tileFace(card,kind,state.level.mode==="teach")}</span>`;
+  }).join("");
+  current.width=Math.max(40,current.source.getBoundingClientRect().width);
+  ghost.style.setProperty("--ghost-width",`${current.width}px`);
+  document.body.append(ghost);
+  return ghost;
+}
+function positionGesture(event){
+  const moving=gesture;
+  moving.ghost.style.transform=`translate3d(${Math.round(event.clientX-moving.width/2)}px,${Math.round(event.clientY-16)}px,0)`;
+  const candidate=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-column]");
+  const canPlace=candidate&&(Number(candidate.dataset.column)!==moving.from||moving.flip);
+  const hover=canPlace?candidate:null;
+  if(hover!==moving.hover){
+    moving.hover?.classList.remove("drag-hover");
+    hover?.classList.add("drag-hover");
+    moving.hover=hover;
+  }
+}
+document.addEventListener("pointerdown",()=>{suppressClick=false;});
+document.addEventListener("click",event=>{
+  if(suppressClick&&event.detail!==0){suppressClick=false;return;}
+  const control=event.target.closest("[data-action]");
+  if(!control){
+    const target=event.target.closest("[data-column]");
+    if(target&&state.pick&&!state.done){keyboard=false;commit(Number(target.dataset.column));}
+    return;
+  }
+  if(control.disabled || (state.generating&&control.dataset.action!=="mode"&&control.dataset.action!=="level")) return;
+  keyboard=event.detail===0;
+  actions[control.dataset.action]?.(control.dataset.arg);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||(!gesture&&!state.pick)) return;
+  clearGesture();
+  if(state.pick) actions.cancel();
+});
+game.addEventListener("pointerdown",event=>{
+  if(gesture||state.done||state.generating||event.button!==0||event.isPrimary===false) return;
+  const source=event.target.closest("[data-action=pick]");
+  if(!source||source.disabled) return;
+  const [from,row]=source.dataset.arg.split("-").map(Number);
+  if(state.pick&&state.pick.from!==from) return;
+  const current=state.pick?.from===from&&row<state.pick.take?state.pick:null;
+  gesture={
+    id:event.pointerId, x:event.clientX, y:event.clientY, source, from,
+    take:current?.take??row+1, flip:current?.flip??false, before:state.pick,
+    active:false, tower:source.closest("[data-column]"), hover:null, ghost:null
+  };
+});
+window.addEventListener("pointermove",event=>{
+  const current=gesture;
+  if(!current||event.pointerId!==current.id) return;
+  if(!current.active){
+    if(Math.hypot(event.clientX-current.x,event.clientY-current.y)<9) return;
+    keyboard=false;
+    const step=expected();
+    const matchesLesson=!step||(step.from===current.from&&step.take===current.take);
+    if(!matchesLesson){
+      suppressClick=true;
+      clearGesture();
+      pickedGroup(current.from,current.take);
+      return;
+    }
+    current.active=true;
+    state.pick={from:current.from,take:current.take,flip:current.flip};
+    state.notice=null;
+    current.source.setPointerCapture?.(current.id);
+    current.ghost=dragGhost(current);
+    current.tower.classList.add("is-dragging");
+    current.tower.querySelectorAll("[data-tile]").forEach(card=>{
+      if(Number(card.dataset.arg.split("-")[1])<current.take) card.classList.add("dragged");
+    });
+  }
+  event.preventDefault();
+  positionGesture(event);
+},{passive:false});
+window.addEventListener("pointerup",event=>{
+  if(!gesture||event.pointerId!==gesture.id) return;
+  const current=gesture;
+  if(current.active) positionGesture(event);
+  const destination=current.hover?Number(current.hover.dataset.column):null;
+  const boxes=current.ghost&&canAnimate()?Array.from(current.ghost.children,card=>card.getBoundingClientRect()):null;
+  if(current.flip) boxes?.reverse();
+  clearGesture();
+  if(!current.active) return;
+  suppressClick=true;
+  if(destination!==null) commit(destination,boxes);
+  else {
+    state.pick=current.before;
+    render();
+  }
+});
+window.addEventListener("pointercancel",event=>{
+  if(!gesture||event.pointerId!==gesture.id) return;
+  const before=gesture.before;
+  clearGesture();
+  state.pick=before;
+  render();
+});
+enter("teach",0);
+
+
+</script>
+</body>
+</html>

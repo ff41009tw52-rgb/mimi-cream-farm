@@ -123,6 +123,25 @@
   ],
   "math": [
     {
+      "id": "math-equation-tower",
+      "title": "方程式塔",
+      "grades": [
+        "4",
+        "5",
+        "6"
+      ],
+      "topic": "整數加減乘、計算順序",
+      "description": "搬動或翻轉積木，把算式疊到出貨塔，試著用最少步數算出目標數。",
+      "icon": "＝",
+      "artwork": "blocks",
+      "cover": "",
+      "url": "learning-games/equation-tower.html",
+      "status": "published",
+      "publishedAt": "2026-12-06T11:49:17+08:00",
+      "order": 0,
+      "featured": false
+    },
+    {
       "id": "math-valley-rescue",
       "title": "橘咪咪的山谷救援",
       "grades": [

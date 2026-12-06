@@ -27,7 +27,7 @@ function run(subject, data) {
 const descendants = node => node.children.flatMap(n => [n, ...descendants(n)]);
 for (const [subject, count, playable] of [
   ['chinese', 7, ['food-radio', 'kitchen', 'characters']],
-  ['math', 9, ['valley-rescue', 'fraction-rail', 'pizza', 'angles']]
+  ['math', 10, ['equation-tower', 'valley-rescue', 'fraction-rail', 'pizza', 'angles']]
 ]) {
   const {ids, buttons, navs, games} = run(subject);
   assert.equal(games.length, count);
@@ -44,8 +44,9 @@ for (const [subject, count, playable] of [
   assert.equal(ids['filter-status'].textContent, `全部年級｜${playable.length} 款可以玩、${count - playable.length} 款準備中`);
   for (const grade of ['3','5','6']) {
     buttons.find(b => b.dataset.grade === grade).events.click();
-    assert.equal(ids['all-games'].children.length, 0);
-    assert.equal(ids['empty-state'].hidden, false);
+    const expected = subject === 'math' && grade !== '3' ? ['math-equation-tower'] : [];
+    assert.deepEqual(ids['all-games'].children.map(card => card.dataset.gameId), expected);
+    assert.equal(ids['empty-state'].hidden, expected.length > 0);
     assert.equal(ids['featured-empty'].hidden, false);
     assert.equal(buttons.filter(b => b.attrs['aria-pressed'] === 'true').length, 1);
   }
@@ -80,4 +81,4 @@ assert.equal(descendants(future.ids['all-games']).filter(n => n.tagName === 'a')
 assert.equal(descendants(future.ids['all-games']).find(n => n.tagName === 'a').href, 'https://example.org/farm/new.html');
 const science = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.doesNotMatch(science, /learning-worlds\/(?:home\.(?:js|css)|games-data\.js)/);
-console.log('PASS: 16 cards, 7 playable games, every grade, empty/reset states, navigation, assets and safe links.');
+console.log('PASS: 17 cards, 8 playable games, every grade, empty/reset states, navigation, assets and safe links.');
