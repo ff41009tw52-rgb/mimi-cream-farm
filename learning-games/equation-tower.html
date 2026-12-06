@@ -8,7 +8,7 @@
 <style>
 :root{--paper:#fffaf1;--bg:#f7f0e3;--text:#2d2d23;--muted:#6a5d4d;--line:#e5d7c0;--green:#285441;--greenDark:#204433;--greenPale:#e7edda;--orange:#a34421;--orangePale:#f9e2cc;--yellow:#f7e9c2;--radius:22px;--card:#edbe8a;--shadow:0 9px 24px #4d32190c}
 *,*::before,*::after{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 0 0,#f9dfc175,transparent 55%),var(--bg);font-family:system-ui,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;min-height:100vh;line-height:1.5}button{border:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #2b667e;outline-offset:3px}button:disabled:not(.tile){opacity:.55}
-.page{max-width:1150px;padding:0 30px;margin:auto}
+.page{max-width:1260px;padding:0 clamp(10px,2vw,24px);margin:auto}
 main.page{padding-top:32px;padding-bottom:38px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:19px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.45rem,6.4vw,4.45rem);font-weight:920;letter-spacing:-.065em;line-height:1.06;margin-bottom:11px}.intro p{color:var(--muted);font-size:1.03rem}.tabbar{display:flex;gap:4px;background:#eae1cf;padding:4px;border-radius:13px;flex-shrink:0}.tabbar button{padding:8px 12px;border-radius:10px;background:transparent;white-space:nowrap;color:#685544;font-weight:750}.tabbar button[aria-pressed=true]{background:#fffaf0;color:#364b32;box-shadow:0 2px 3px #42280f14}
 .bench{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:start}.bench>*{min-width:0}.playfield{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:#fffaf2;box-shadow:var(--shadow);overflow:hidden}.levelbar{padding:16px 19px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.level-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.level-title h2{font-size:1.26rem;line-height:1.15;letter-spacing:-.02em}.level-title small{font-size:.83rem;font-weight:750;color:#86532e}.levels{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.levels button{background:#f1e8d7;min-width:33px;min-height:33px;border-radius:8px;font-size:.88rem;font-weight:830;color:#655342;padding:3px}.levels button[aria-current=true]{background:var(--green);color:white}.levels button.cleared:not([aria-current=true]){background:#e2e9d5;color:#345139}
 .coach{min-height:75px;display:flex;align-items:center;gap:12px;margin:0 16px 13px;padding:12px 14px;border-radius:14px;border:1px solid #ebd6b4;background:#f9edda}.coach.step{background:#fbefcc;border-color:#ecd499}.coach.good{background:#e8eedb;border-color:#cddbbb}.coach.warn{background:#f9e4d5;border-color:#ecc0a3}.coach-icon{flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#edcc8a;color:#5c3d1c;font-size:.94rem;font-weight:900}.good .coach-icon{background:#c7d8b6;color:#214735}.coach p{font-size:.96rem;font-weight:735;line-height:1.45}.coach small{display:block;margin-top:3px;color:#70543f;font-size:.85rem;line-height:1.3}
@@ -60,9 +60,9 @@ details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var
 .card-key .key-starter{background:#62408a;color:#fffaf6}
 .card-key .key-operator{background:#f5d2a9;color:#65351e}
 /* Keep the task, board and controls in one reading column. */
-main.page{padding-top:24px}
-h1{font-size:clamp(2.3rem,5.5vw,3.65rem)}
-.intro{margin-bottom:13px}
+main.page{padding-top:clamp(10px,2vh,20px);padding-bottom:12px}
+h1{font-size:clamp(2.3rem,5.5vw,3.65rem);margin-bottom:5px}
+.intro{margin-bottom:10px}
 .bench{grid-template-columns:minmax(0,1fr);grid-template-areas:none;gap:9px}
 .playfield{grid-area:auto}
 .scoreboard{padding:6px;border:1px solid #dfd4bf;border-radius:14px;background:#f0e6d2;box-shadow:none}
@@ -71,12 +71,14 @@ h1{font-size:clamp(2.3rem,5.5vw,3.65rem)}
 .scoreboard .figure:first-child{background:#f3d9a9}
 .scoreboard .figure span{font-size:.82rem;white-space:nowrap}
 .scoreboard .figure strong{font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.05}
-.arena{padding-top:11px;padding-bottom:12px}
-.tower{min-height:232px}
-.lesson .tower{min-height:190px}
+.levelbar{padding-top:12px;padding-bottom:9px}
+.coach{min-height:62px;margin-bottom:9px;padding-top:8px;padding-bottom:8px}
+.arena{padding-top:9px;padding-bottom:9px}
+.tower{min-height:222px}
+.lesson .tower{min-height:180px}
 .stack{min-height:0}
-.tile{max-width:136px}
-.bundle{max-width:144px}
+.tile{max-width:152px;min-height:44px;font-size:1.34rem}
+.bundle{max-width:162px}
 .goal-preview{align-self:center;width:min(100%,215px);min-height:32px;padding:5px 7px;margin:0 0 5px;border:1px solid #bbcaaa;border-radius:9px;background:#fffdf5;color:#4a6146;text-align:center;font-size:.81rem;line-height:1.26}
 .goal-preview.needs-start{background:#f4edf9;border-color:#d8c4e4;color:#553b70}
 .goal-preview p{overflow-wrap:anywhere}
@@ -84,7 +86,7 @@ h1{font-size:clamp(2.3rem,5.5vw,3.65rem)}
 .goal-preview .equation strong{color:#993e20}
 .goal-preview .progress{margin-top:3px;font-size:.73rem}
 .goal-preview .check{min-height:25px;margin-top:4px;padding:2px 5px;font-size:.71rem}
-.controls{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:10px 12px}
+.controls{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:54px;padding:7px 12px}
 .tool-actions,.advance{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
 .tool-actions .basic{min-width:64px}
 .tool-actions [data-action="flip"][aria-pressed="true"]{background:#eee2f7;border-color:#b69acb;color:#563779}
@@ -94,11 +96,14 @@ h1{font-size:clamp(2.3rem,5.5vw,3.65rem)}
 #help .tips{padding:10px 12px}
 #help .solution{line-height:1.45}
 @media(max-width:670px){
-  main.page{padding-top:16px}
+  .intro p{margin-bottom:7px}
+  .levelbar{padding-top:9px;padding-bottom:7px}
+  .coach{min-height:54px}
   .scoreboard .figure{gap:4px;min-height:34px;padding:3px}
   .scoreboard .figure span{font-size:.72rem}
   .tower{min-height:191px}
   .lesson .tower{min-height:158px}
+  .tile{min-height:39px;font-size:1.12rem}
   .goal-preview{padding:4px 2px;font-size:.7rem}
   .goal-preview .equation{font-size:.8rem}
   .goal-preview .progress{font-size:.65rem}
@@ -107,15 +112,19 @@ h1{font-size:clamp(2.3rem,5.5vw,3.65rem)}
   .tool-actions .basic{min-width:58px}
   #help .tips{display:block}
 }
-.return-link{margin-top:12px;font-size:.88rem}.return-link a{display:inline-block;padding:10px 2px;color:var(--greenDark);font-weight:750}
+.page-end{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+.page-end #rules{flex:1 1 130px;margin:0}
+.return-link{font-size:.88rem}.return-link a{display:inline-block;padding:8px 2px;color:var(--greenDark);font-weight:750}
 </style>
 </head>
 <body>
 <main class="page">
 <div class="intro"><div><h1>方程式塔</h1><p>幫橘咪咪搬積木，用最少的步數疊出目標數。</p></div><nav id="modes" class="tabbar" aria-label="遊戲模式"></nav></div>
 <div class="bench"><aside id="score" aria-label="目標和步數"></aside><section id="game" class="playfield" aria-label="積木工作台"></section><aside id="help" aria-label="提示與解法" hidden></aside></div>
+<footer class="page-end">
 <details id="rules"><summary>遊戲規則</summary><ul><li>紫色數字牌放在出貨塔最上面，一座算式只用一張。下面接運算牌，例如「＋3」或「×2」。在 A、B、C，紫色數字牌可以先留在下面。</li><li>從紫色數字牌開始往下讀，先算乘法，再算加減。</li><li>點一張牌，再點要放的塔。開放整疊時，這張牌和上方的牌會一起選中。</li><li>一次放下計 1 步。翻轉並搬運，或整疊原地翻轉，都計 1 步。點選、預覽、取消都不計步。</li><li>困難關的 A、B、C 開局各有 3 張牌。算式答對就過關，達到加碼層數或疊得更高，也會達成加碼挑戰。紫色數字牌也算一層。</li></ul></details>
 <p class="return-link"><a href="../math.html#games">← 回數學遊戲清單</a></p>
+</footer>
 </main>
 <script>
 const makeMove=(from,take,to,flip=false)=>({from,take,to,flip});
