@@ -134,7 +134,7 @@
       "description": "搬動或翻轉積木，把算式疊到出貨塔，試著用最少步數算出目標數。",
       "icon": "＝",
       "artwork": "blocks",
-      "cover": "",
+      "cover": "assets/math-workshop/equation-tower.webp",
       "url": "learning-games/equation-tower.html",
       "status": "published",
       "publishedAt": "2026-12-06T11:49:17+08:00",

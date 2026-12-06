@@ -9,9 +9,9 @@
   <link rel="canonical" href="https://ff41009tw52-rgb.github.io/mimi-cream-farm/math.html">
   <link rel="preload" as="image" href="assets/math-workshop/workbench.webp">
   <link rel="stylesheet" href="fonts/classroom/classroom.css">
-  <link rel="stylesheet" href="assets/math-workshop/workshop.css">
-  <script src="assets/learning-worlds/games-data.js" defer></script>
-  <script src="assets/learning-worlds/home.js?v=math-published" defer></script>
+  <link rel="stylesheet" href="assets/math-workshop/workshop.css?v=math-display">
+  <script src="assets/learning-worlds/games-data.js?v=tower-cover" defer></script>
+  <script src="assets/learning-worlds/home.js?v=math-display" defer></script>
 </head>
 <body class="learning-world" data-subject="math">
   <a class="skip-link" href="#games">跳到遊戲清單</a>
@@ -44,28 +44,33 @@
         </a>
       </div>
     </section>
-    <div class="catalog shell" id="games" tabindex="-1">
-      <div class="filter-row">
-        <div class="filter-nav" role="group" aria-label="選年級看遊戲">
-          <button type="button" class="filter-btn" data-grade="all" aria-pressed="true" aria-controls="featured-games all-games">全部年級</button>
-          <button type="button" class="filter-btn" data-grade="3" aria-pressed="false" aria-controls="featured-games all-games">三年級</button>
-          <button type="button" class="filter-btn" data-grade="4" aria-pressed="false" aria-controls="featured-games all-games">四年級</button>
-          <button type="button" class="filter-btn" data-grade="5" aria-pressed="false" aria-controls="featured-games all-games">五年級</button>
-          <button type="button" class="filter-btn" data-grade="6" aria-pressed="false" aria-controls="featured-games all-games">六年級</button>
+    <div class="display-floor">
+      <div class="catalog" id="games" tabindex="-1">
+        <div class="filter-row">
+          <div class="filter-nav" role="group" aria-label="選年級看遊戲">
+            <button type="button" class="filter-btn" data-grade="all" aria-pressed="true" aria-controls="all-games">全部年級</button>
+            <button type="button" class="filter-btn" data-grade="3" aria-pressed="false" aria-controls="all-games">三年級</button>
+            <button type="button" class="filter-btn" data-grade="4" aria-pressed="false" aria-controls="all-games">四年級</button>
+            <button type="button" class="filter-btn" data-grade="5" aria-pressed="false" aria-controls="all-games">五年級</button>
+            <button type="button" class="filter-btn" data-grade="6" aria-pressed="false" aria-controls="all-games">六年級</button>
+          </div>
+          <p id="filter-status" role="status" aria-live="polite">遊戲清單載入中…</p>
         </div>
-        <p id="filter-status" role="status" aria-live="polite">遊戲清單載入中…</p>
+        <noscript><p>請在瀏覽器開啟 JavaScript，就能看到遊戲清單。</p><p><a href="index.html">自然科學</a> · <a href="chinese.html">國語</a> · <a href="math.html">數學</a></p></noscript>
+        <section class="game-section" aria-labelledby="all-heading">
+          <div class="section-heading"><h2 id="all-heading">遊戲清單</h2><span class="section-note" id="game-count"></span></div>
+          <div class="game-grid" id="all-games"></div>
+          <div class="empty-state" id="empty-state" hidden><h3 id="empty-title">目前沒有上架的遊戲</h3><p>可以先看看其他年級的遊戲。</p><button type="button" id="show-all">看全部年級</button></div>
+        </section>
       </div>
-      <noscript><p>請在瀏覽器開啟 JavaScript，就能看到遊戲清單。</p><p><a href="index.html">自然科學</a> · <a href="chinese.html">國語</a> · <a href="math.html">數學</a></p></noscript>
-      <section class="game-section" aria-labelledby="featured-heading">
-        <div class="section-heading"><h2 id="featured-heading">推薦遊戲</h2></div>
-        <div class="featured-grid" id="featured-games"></div>
-        <p class="featured-empty" id="featured-empty" hidden>這裡還沒有推薦遊戲。</p>
-      </section>
-      <section class="game-section" aria-labelledby="all-heading">
-        <div class="section-heading"><h2 id="all-heading">遊戲清單</h2><span class="section-note" id="game-count"></span></div>
-        <div class="game-grid" id="all-games"></div>
-        <div class="empty-state" id="empty-state" hidden><h3 id="empty-title">目前沒有上架的遊戲</h3><p>可以先看看其他年級的遊戲。</p><button type="button" id="show-all">看全部年級</button></div>
-      </section>
+      <div class="side-photos photos-mimi">
+        <a class="portrait mimi" href="about.html" aria-label="橘咪咪站在貓跳台上，看介紹"><img src="assets/cat-gallery/life-mimi-perch.webp" loading="lazy" alt="橘咪咪站在貓跳台上"></a>
+        <a class="portrait mimi" href="about.html" aria-label="橘咪咪窩在圓形貓屋裡，看介紹"><img src="assets/cat-gallery/life-mimi-cubby.webp" loading="lazy" alt="橘咪咪窩在圓形貓屋裡"></a>
+      </div>
+      <div class="side-photos photos-cream">
+        <a class="portrait cream" href="about.html" aria-label="白奶油躺在紙箱裡，看介紹"><img src="assets/cat-gallery/life-cream-box.webp" loading="lazy" alt="白奶油躺在紙箱裡"></a>
+        <a class="portrait cream" href="about.html" aria-label="白奶油趴在碗架旁，看介紹"><img src="assets/cat-gallery/life-cream-bowls.webp" loading="lazy" alt="白奶油趴在碗架旁"></a>
+      </div>
     </div>
   </main>
   <footer class="site-footer">

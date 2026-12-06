@@ -15,6 +15,7 @@ class Element {
 }
 function run(subject, data) {
   const ids = Object.fromEntries(['all-games','featured-games','empty-state','featured-empty','empty-title','filter-status','game-count','show-all'].map(id => [id, new Element()]));
+  if (subject === 'math') delete ids['featured-games'];
   const buttons = ['all','3','4','5','6'].map(grade => { const b = new Element('button'); b.dataset.grade = grade; return b; });
   const navs = [new Element('nav'), new Element('nav')];
   const document = { body: { dataset: { subject } }, baseURI: `https://example.org/farm/${subject}.html`, createElement: tag => new Element(tag), getElementById: id => ids[id], querySelectorAll: selector => selector === '[data-world-nav]' ? navs : buttons };
@@ -27,7 +28,7 @@ function run(subject, data) {
 const descendants = node => node.children.flatMap(n => [n, ...descendants(n)]);
 for (const [subject, count, playable] of [
   ['chinese', 7, ['food-radio', 'kitchen', 'characters']],
-  ['math', 10, ['equation-tower', 'valley-rescue', 'fraction-rail', 'pizza', 'angles']]
+  ['math', 10, ['valley-rescue', 'fraction-rail', 'equation-tower', 'pizza', 'angles']]
 ]) {
   const {ids, buttons, navs, games} = run(subject);
   const visibleCount = subject === 'math' ? playable.length : count;
@@ -38,7 +39,8 @@ for (const [subject, count, playable] of [
     if (g.status === 'coming-soon') assert.equal(g.url, '');
   }
   assert.equal(ids['all-games'].children.length, visibleCount);
-  assert.equal(ids['featured-games'].children.length, 2);
+  if (subject === 'chinese') assert.equal(ids['featured-games'].children.length, 2);
+  else assert.ok(ids['all-games'].children.every(card => card.tagName === 'a'));
   const links = descendants(ids['all-games']).filter(n => n.tagName === 'a');
   assert.deepEqual(links.map(n => n.href), playable.map(game => `https://example.org/farm/learning-games/${game}.html`));
   for (const game of playable) assert.ok(fs.existsSync(path.join(root, 'learning-games', `${game}.html`)));
@@ -64,7 +66,7 @@ for (const [subject, count, playable] of [
     const url = new URL(href, 'https://ff41009tw52-rgb.github.io/mimi-cream-farm/');
     assert.ok(fs.existsSync(path.join(root, url.pathname.replace('/mimi-cream-farm/', ''))), `missing ${href}`);
   }
-  assert.equal((html.match(/href="about.html"/g)||[]).length, 2);
+  assert.equal((html.match(/href="about.html"/g)||[]).length, subject === 'math' ? 6 : 2);
   assert.ok(!/localStorage|sessionStorage/.test(renderer));
 }
 // Future publication: newest live games first, coming-soon never linked,

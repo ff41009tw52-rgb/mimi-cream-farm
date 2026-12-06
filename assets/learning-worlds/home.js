@@ -44,8 +44,10 @@
     (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id)
   ) : [];
   const makeCard = (game, featured) => {
-    const card = el('article', `game-card${featured ? ' featured-card' : ''}`);
+    const linkedCard = subject === 'math' && isReady(game);
+    const card = el(linkedCard ? 'a' : 'article', `game-card${featured ? ' featured-card' : ''}`);
     card.dataset.gameId = game.id;
+    if (linkedCard) card.href = safeUrl(game.url);
     const art = el('div', `card-art art-${game.artwork || 'book'}`);
     art.setAttribute('aria-hidden', 'true');
     if (safeUrl(game.cover)) {
@@ -65,9 +67,12 @@
     card.setAttribute('aria-labelledby', title.id);
     body.append(meta, title, el('p', 'game-topic', game.topic), el('p', 'game-description', game.description));
     if (isReady(game)) {
-      const link = el('a', 'play-link', '開始玩 →');
-      link.href = safeUrl(game.url); link.setAttribute('aria-label', `開始玩「${game.title}」`);
-      body.append(link);
+      const action = el(linkedCard ? 'span' : 'a', 'play-link', '開始玩 →');
+      if (!linkedCard) {
+        action.href = safeUrl(game.url);
+        action.setAttribute('aria-label', `開始玩「${game.title}」`);
+      }
+      body.append(action);
     }
     card.append(art, body);
     return card;
@@ -78,9 +83,14 @@
   const render = grade => {
     const selected = games.filter(g => grade === 'all' || g.grades.includes(grade));
     const featured = selected.filter(g => g.featured).slice(0, 2);
-    grid.replaceChildren(...selected.map(g => makeCard(g, false)));
-    featuredGrid.replaceChildren(...featured.map(g => makeCard(g, true)));
-    document.getElementById('featured-empty').hidden = featured.length > 0;
+    const ordered = subject === 'math'
+      ? [...featured, ...selected.filter(game => !featured.includes(game))]
+      : selected;
+    grid.replaceChildren(...ordered.map(game => makeCard(game, false)));
+    if (featuredGrid) {
+      featuredGrid.replaceChildren(...featured.map(game => makeCard(game, true)));
+      document.getElementById('featured-empty').hidden = featured.length > 0;
+    }
     empty.hidden = selected.length > 0;
     const gradeName = grade === 'all' ? '全部年級' : labels[grade];
     if (!selected.length) {
