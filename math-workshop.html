@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5df">
+  <meta name="description" content="橘咪咪與白奶油的數學遊樂城，依年級尋找數學學習遊戲，認識兩隻貓咪。">
+  <title>橘咪咪與白奶油的數學遊樂城</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://ff41009tw52-rgb.github.io/mimi-cream-farm/math.html">
+  <link rel="preload" as="image" href="assets/math-workshop/workbench.webp">
+  <link rel="stylesheet" href="fonts/classroom/classroom.css">
+  <link rel="stylesheet" href="assets/math-workshop/workshop.css">
+  <script src="assets/learning-worlds/games-data.js" defer></script>
+  <script src="assets/learning-worlds/home.js" defer></script>
+</head>
+<body class="learning-world" data-subject="math">
+  <a class="skip-link" href="#games">跳到遊戲清單</a>
+  <header class="topbar">
+    <div class="shell nav-inner">
+      <div class="brand-mark"><svg class="paw" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><ellipse cx="9" cy="14" rx="4" ry="6" transform="rotate(-25 9 14)"/><ellipse cx="18" cy="8" rx="4" ry="6"/><ellipse cx="28" cy="10" rx="4" ry="6" transform="rotate(20 28 10)"/><ellipse cx="34" cy="20" rx="4" ry="6" transform="rotate(35 34 20)"/><path d="M10 27c2-7 6-11 11-9 4 2 5 6 9 9s1 10-5 8c-5-2-8-1-12 0s-6-4-3-8Z"/></g></svg><span>橘咪咪與白奶油</span></div>
+      <div class="navigation">
+        <nav class="subject-nav" data-world-nav aria-label="切換學習科目"></nav>
+        <a class="feedback-link" href="feedback.html">回報問題</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="workbench" aria-labelledby="site-title">
+      <div class="bench-layout">
+        <a class="portrait mimi" href="about.html" aria-label="看橘咪咪的介紹">
+          <img src="assets/cat-gallery/life-mimi-avatar.webp" alt="橘咪咪" width="180" height="160">
+          <span>橘咪咪 <i aria-hidden="true"></i></span>
+        </a>
+        <div class="sign-post">
+          <div class="sign">
+            <h1 id="site-title"><span class="family">橘咪咪與白奶油的</span><span class="world-title">數學<span>遊樂城</span></span></h1>
+            <p>計算、分數、圖形、推理</p>
+          </div>
+          <a class="browse-link" href="#games">看遊戲清單 <span aria-hidden="true">↓</span></a>
+        </div>
+        <a class="portrait cream" href="about.html" aria-label="看白奶油的介紹">
+          <img src="assets/cat-gallery/life-cream-avatar.webp" alt="白奶油" width="180" height="160">
+          <span>白奶油 <i aria-hidden="true"></i></span>
+        </a>
+      </div>
+    </section>
+    <div class="catalog shell" id="games" tabindex="-1">
+      <div class="filter-row">
+        <div class="filter-nav" role="group" aria-label="選年級看遊戲">
+          <button type="button" class="filter-btn" data-grade="all" aria-pressed="true" aria-controls="featured-games all-games">全部年級</button>
+          <button type="button" class="filter-btn" data-grade="3" aria-pressed="false" aria-controls="featured-games all-games">三年級</button>
+          <button type="button" class="filter-btn" data-grade="4" aria-pressed="false" aria-controls="featured-games all-games">四年級</button>
+          <button type="button" class="filter-btn" data-grade="5" aria-pressed="false" aria-controls="featured-games all-games">五年級</button>
+          <button type="button" class="filter-btn" data-grade="6" aria-pressed="false" aria-controls="featured-games all-games">六年級</button>
+        </div>
+        <p id="filter-status" role="status" aria-live="polite">遊戲清單載入中…</p>
+      </div>
+      <noscript><p>請在瀏覽器開啟 JavaScript，就能看到遊戲清單。</p><p><a href="index.html">自然科學</a> · <a href="chinese.html">國語</a> · <a href="math.html">數學</a></p></noscript>
+      <section class="game-section" aria-labelledby="featured-heading">
+        <div class="section-heading"><h2 id="featured-heading">推薦遊戲</h2><span class="section-note">四上・南一數學（115 學年度）</span></div>
+        <div class="featured-grid" id="featured-games"></div>
+        <p class="featured-empty" id="featured-empty" hidden>這裡還沒有推薦遊戲。</p>
+      </section>
+      <section class="game-section" aria-labelledby="all-heading">
+        <div class="section-heading"><h2 id="all-heading">遊戲清單</h2><span class="section-note" id="game-count"></span></div>
+        <div class="game-grid" id="all-games"></div>
+        <div class="empty-state" id="empty-state" hidden><h3 id="empty-title">遊戲還在準備中</h3><p>可以先看看其他年級的遊戲。</p><button type="button" id="show-all">看全部年級</button></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-cats"><img src="picture/welcome-cats.JPG" alt="橘咪咪與白奶油的合照" width="70" height="70" loading="lazy"><div><strong>橘咪咪與白奶油</strong><span>切換科目</span></div></div>
+      <nav class="footer-nav" data-world-nav aria-label="切換科目"></nav>
+    </div>
+  </footer>
+</body>
+</html>
