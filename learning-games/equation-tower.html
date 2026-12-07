@@ -49,8 +49,8 @@ details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var
 .solution .equation{font-weight:840;overflow-wrap:anywhere}
 .solution ol{padding-left:20px;margin:6px 0 0;line-height:1.45}
 .solution li+li{margin-top:4px}
-.solution .bonus-solution{margin-top:9px;font-size:inherit}
-.bonus-solution .equation{margin-top:6px}
+.solution .alternate-solution{margin-top:9px;font-size:inherit}
+.alternate-solution .equation{margin-top:6px}
 @media(max-width:670px){.levelbar{flex-wrap:wrap}.levels{justify-content:flex-start}.tile{min-height:37px}.solution{flex:0 0 100%}}
 
 .starter-mark{font-size:.85rem;padding:3px 5px;border-radius:5px;background:#efe0fc;color:#4b306b;font-weight:850;line-height:1.16}
@@ -159,7 +159,6 @@ body:has(.tall-pile){--tile-height:clamp(38px,5.7svh,62px)}
 .rules-dialog dl{display:grid;gap:10px;margin:12px 0;font-size:clamp(1rem,2vw,1.1rem)}
 .rules-dialog dt{font-weight:850;color:var(--greenDark)}
 .rules-dialog dd{margin:2px 0 0}
-.rules-dialog .example{padding:8px 11px;background:var(--yellow);border-radius:9px;font-weight:750}
 .rules-dialog form{display:flex;justify-content:flex-end;margin-top:16px}
 .rules-dialog .basic{min-height:44px;padding-inline:16px}
 body:has(.rules-dialog[open]){overflow:hidden}
@@ -177,14 +176,10 @@ body:has(.rules-dialog[open]){overflow:hidden}
 <dialog id="rules" class="rules-dialog" aria-labelledby="rules-title">
   <h2 id="rules-title" tabindex="-1" autofocus>方程式塔｜遊戲規則</h2>
   <dl>
-    <div><dt>疊出目標數</dt><dd>把牌搬到出貨塔，疊出指定的數。紫色數字牌叫「頂牌」，一座算式只用一張，放在最上面。下面接運算牌。暫放在 A、B、C 時，紫色數字牌可以先留在下面。</dd></div>
-    <div><dt>從上往下讀</dt><dd>先算乘法，再由左往右算加減。</dd></div>
-    <div><dt>怎麼搬牌</dt><dd>點牌，再點要放的塔，也可以拖曳。開放整疊搬的關卡，點下面一張會連同它上方的牌一起選中。</dd></div>
-    <div><dt>翻轉和計步</dt><dd>開放翻轉的關卡，選兩張以上後按「翻轉」，可以先看倒過來的順序。放下或原地翻轉都算 1 步，點選、預覽和取消都不計步。可以用「復原」退回一步，用「重排」從頭試。</dd></div>
-    <div><dt>選擇模式</dt><dd>教學會一步一步帶你搬一張、整疊搬和翻轉。一般關和困難關都能選關、隨機出題或查看提示。困難關的 A、B、C 開局各有 3 張牌，也能疊超過四層。</dd></div>
-    <div><dt>困難關加碼</dt><dd>算式答對就能過關。疊到加碼層數或更高，還能達成加碼。紫色數字牌也算一層。</dd></div>
+    <div><dt>怎麼過關</dt><dd>把牌疊到出貨塔。最上面放一張紫色數字牌，下面接運算牌。算出目標數就過關。</dd></div>
+    <div><dt>先算什麼</dt><dd>從上往下讀算式，先乘除，後加減。同一級運算從左往右算。例如 5＋3×2＝11。</dd></div>
+    <div><dt>怎麼算步數</dt><dd>每放下一次算 1 步。搬一張、搬整疊，或翻過來再搬，都只算 1 步。原地翻轉也算 1 步，點牌和預覽不算。</dd></div>
   </dl>
-  <p class="example">例如出貨塔從上往下是 5、＋3、×2，算式是 5＋3×2＝11。</p>
   <form method="dialog"><button id="rules-confirm" class="basic filled" value="play" type="submit">開始遊戲</button></form>
 </dialog>
 <script>
@@ -197,63 +192,65 @@ const tutorials=[
   {id:"T3",name:"翻過來再放",mode:"teach",target:13,rule:"flip",piles:[["5"],["+3","×2"],[]],
     steps:[makeMove(1,2,2,true),makeMove(0,1,2)],done:"5×2＋3＝13。翻轉並整疊搬只用 2 步，單張搬運最少要 3 步。"}
 ];
+const singleComparison={id:"T3-single",name:"同一道題，單張搬",mode:"teach",target:13,rule:"single",
+  piles:tutorials[2].piles,done:"5×2＋3＝13。只搬單張最少要 3 步。"};
 const standard=[
-  {id:"N1",name:"兩條算式",mode:"normal",target:8,rule:"bundle",piles:[["5"],["+3"],["+1","+2"],[]]},
-  {id:"N2",name:"加一點，減一點",mode:"normal",target:8,rule:"bundle",piles:[["+4","7"],["−2","+3"],[]]},
-  {id:"N3",name:"同一道題，單張搬",mode:"normal",target:13,rule:"single",piles:[["5"],["+3","×2"],[]]},
+  {id:"N1",name:"兩條算式",mode:"normal",target:8,rule:"flip",piles:[["5"],["+3"],["+1","+2"],[]]},
+  {id:"N2",name:"加一點，減一點",mode:"normal",target:8,rule:"flip",piles:[["+4","7"],["−2","+3"],[]]},
+  {id:"N3",name:"再試一次翻轉",mode:"normal",target:13,rule:"flip",piles:[["5"],["+3","×2"],[]]},
   {id:"N4",name:"找一個暫放區",mode:"normal",target:17,rule:"flip",piles:[["+2","5"],["+1","×3"],["−2"],[]]},
   {id:"N5",name:"先想哪個要乘",mode:"normal",target:17,rule:"flip",piles:[["×2","4"],["−2","+6"],["5","+3"],[]]},
-  {id:"N6",name:"兩種減法",mode:"normal",target:7,rule:"bundle",piles:[["9","+2"],["−4","−2"],[]]},
+  {id:"N6",name:"兩種減法",mode:"normal",target:7,rule:"flip",piles:[["9","+2"],["−4","−2"],[]]},
   {id:"N7",name:"一樣是 2，擺在哪？",mode:"normal",target:14,rule:"flip",piles:[["4","+2"],["+2","×3"],[]]}
 ];
 // Each move is [source, count, destination, flip]. The source puzzles
-// have exhaustively checked shortest routes and reachable bonus stacks.
+// have exhaustively checked shortest routes and taller stacks.
 const hardPatterns=[
-  {sources:[["10","+6","+7"],["−1","−8","−1"],["×2","+1","−1"]],target:26,height:5,
-    moves:[[0,1,2,0],[0,1,3,0],[2,2,3,0]],bonus:[[0,1,2,0],[0,1,3,0],[2,4,3,0]]},
-  {sources:[["×3","−1","−7"],["−8","+3","×2"],["7","+7","−3"]],target:45,height:6,
-    moves:[[0,1,2,0],[1,1,0,0],[1,2,2,0],[2,4,3,1]],bonus:[[1,3,0,0],[0,2,1,0],[0,3,2,1],[2,4,2,1],[2,6,3,0]]},
-  {sources:[["−7","+3","−1"],["−4","+7","+2"],["+8","−4","4"]],target:20,height:6,
+  {sources:[["10","+6","+7"],["−1","−8","−1"],["×2","+1","−1"]],target:26,
+    moves:[[0,1,2,0],[0,1,3,0],[2,2,3,0]],alternate:[[0,1,2,0],[0,1,3,0],[2,4,3,0]]},
+  {sources:[["×3","−1","−7"],["−8","+3","×2"],["7","+7","−3"]],target:45,
+    moves:[[0,1,2,0],[1,1,0,0],[1,2,2,0],[2,4,3,1]],alternate:[[1,3,0,0],[0,2,1,0],[0,3,2,1],[2,4,2,1],[2,6,3,0]]},
+  {sources:[["−7","+3","−1"],["−4","+7","+2"],["+8","−4","4"]],target:20,
     moves:[[0,1,1,0],[0,1,2,0],[1,2,0,0],[1,2,2,0],[2,6,3,1]]},
-  {sources:[["−8","+6","10"],["+8","+4","−2"],["−5","×3","+5"]],target:53,height:6,
+  {sources:[["−8","+6","10"],["+8","+4","−2"],["−5","×3","+5"]],target:53,
     moves:[[0,1,2,0],[0,1,1,0],[1,3,3,0],[2,2,1,0],[0,1,2,0],[2,3,3,0]]},
-  {sources:[["−5","10","−4"],["+3","+3","−7"],["+8","+2","×3"]],target:24,height:6,
-    moves:[[0,1,1,0],[0,1,2,0],[2,4,3,0]],bonus:[[0,2,1,1],[2,3,3,1],[1,3,3,0]]},
-  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:23,height:6,
-    moves:[[1,2,0,0],[2,2,1,0],[1,3,3,1]],bonus:[[0,3,2,0],[1,2,0,0],[2,5,1,0],[1,6,3,1]]},
-  {sources:[["−8","+6","10"],["+8","+4","−2"],["−5","×3","+5"]],target:12,height:6,
-    moves:[[1,1,2,0],[0,3,1,1],[1,4,3,0]],bonus:[[0,3,1,0],[1,2,0,0],[1,3,2,0],[2,6,3,0]]},
-  {sources:[["−5","10","−4"],["+3","+3","−7"],["+8","+2","×3"]],target:36,height:6,
-    moves:[[0,1,1,0],[0,2,3,0],[2,3,3,0],[3,4,3,1]],bonus:[[0,1,1,0],[1,4,2,0],[2,2,1,0],[2,5,0,0],[0,6,3,1]]},
-  {sources:[["+8","+1","−5"],["−8","−2","+4"],["10","+8","−3"]],target:28,height:6,
-    moves:[[0,1,3,0],[1,1,0,0],[1,2,3,0],[2,2,3,0]],bonus:[[0,2,3,0],[1,2,0,0],[1,1,3,0],[2,3,3,0]]},
-  {sources:[["+4","7","+3"],["−6","+3","×3"],["−6","+1","−8"]],target:21,height:5,
-    moves:[[0,1,1,0],[1,3,2,0],[0,1,1,0],[1,2,3,0]],bonus:[[0,1,2,0],[0,2,3,0],[1,3,3,0],[3,4,3,1]]},
-  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:27,height:6,
-    moves:[[0,1,2,0],[0,2,3,0],[1,2,3,0],[1,1,3,0]],bonus:[[0,2,1,0],[1,1,0,0],[1,3,2,0],[2,5,1,0],[1,6,3,1]]},
-  {sources:[["+4","−7","+2"],["5","+7","−7"],["+2","+1","+2"]],target:20,height:5,
+  {sources:[["−5","10","−4"],["+3","+3","−7"],["+8","+2","×3"]],target:24,
+    moves:[[0,1,1,0],[0,1,2,0],[2,4,3,0]],alternate:[[0,2,1,1],[2,3,3,1],[1,3,3,0]]},
+  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:23,
+    moves:[[1,2,0,0],[2,2,1,0],[1,3,3,1]],alternate:[[0,3,2,0],[1,2,0,0],[2,5,1,0],[1,6,3,1]]},
+  {sources:[["−8","+6","10"],["+8","+4","−2"],["−5","×3","+5"]],target:12,
+    moves:[[1,1,2,0],[0,3,1,1],[1,4,3,0]],alternate:[[0,3,1,0],[1,2,0,0],[1,3,2,0],[2,6,3,0]]},
+  {sources:[["−5","10","−4"],["+3","+3","−7"],["+8","+2","×3"]],target:36,
+    moves:[[0,1,1,0],[0,2,3,0],[2,3,3,0],[3,4,3,1]],alternate:[[0,1,1,0],[1,4,2,0],[2,2,1,0],[2,5,0,0],[0,6,3,1]]},
+  {sources:[["+8","+1","−5"],["−8","−2","+4"],["10","+8","−3"]],target:28,
+    moves:[[0,1,3,0],[1,1,0,0],[1,2,3,0],[2,2,3,0]],alternate:[[0,2,3,0],[1,2,0,0],[1,1,3,0],[2,3,3,0]]},
+  {sources:[["+4","7","+3"],["−6","+3","×3"],["−6","+1","−8"]],target:21,
+    moves:[[0,1,1,0],[1,3,2,0],[0,1,1,0],[1,2,3,0]],alternate:[[0,1,2,0],[0,2,3,0],[1,3,3,0],[3,4,3,1]]},
+  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:27,
+    moves:[[0,1,2,0],[0,2,3,0],[1,2,3,0],[1,1,3,0]],alternate:[[0,2,1,0],[1,1,0,0],[1,3,2,0],[2,5,1,0],[1,6,3,1]]},
+  {sources:[["+4","−7","+2"],["5","+7","−7"],["+2","+1","+2"]],target:20,
     moves:[[0,1,2,0],[0,2,2,0],[2,1,0,0],[1,2,2,0],[2,5,3,0]]},
-  {sources:[["+4","7","+3"],["−6","+3","×3"],["−6","+1","−8"]],target:31,height:5,
+  {sources:[["+4","7","+3"],["−6","+3","×3"],["−6","+1","−8"]],target:31,
     moves:[[0,1,3,0],[0,2,3,0],[1,1,0,0],[1,2,3,0],[3,3,3,1]]},
-  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:44,height:6,
+  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:44,
     moves:[[0,1,2,0],[1,2,2,0],[2,1,1,0],[2,4,1,0],[1,6,3,1]]},
-  {sources:[["−7","+3","−1"],["−4","+7","+2"],["+8","−4","4"]],target:18,height:5,
+  {sources:[["−7","+3","−1"],["−4","+7","+2"],["+8","−4","4"]],target:18,
     moves:[[0,1,1,0],[0,1,2,0],[1,2,0,0],[1,1,2,0],[2,5,3,1]]},
-  {sources:[["−8","+6","10"],["+8","+4","−2"],["−5","×3","+5"]],target:49,height:6,
+  {sources:[["−8","+6","10"],["+8","+4","−2"],["−5","×3","+5"]],target:49,
     moves:[[0,1,2,0],[1,2,0,0],[2,2,1,0],[0,4,2,1],[2,6,3,0]]},
-  {sources:[["×3","−1","−7"],["−8","+3","×2"],["7","+7","−3"]],target:35,height:6,
-    moves:[[0,1,2,0],[1,2,0,0],[1,1,3,0],[2,2,2,1],[2,3,3,0]],bonus:[[0,1,3,0],[1,3,2,0],[2,4,0,1],[2,2,3,1],[0,3,3,0]]},
-  {sources:[["×3","−1","−7"],["−8","+3","×2"],["7","+7","−3"]],target:46,height:5,
+  {sources:[["×3","−1","−7"],["−8","+3","×2"],["7","+7","−3"]],target:35,
+    moves:[[0,1,2,0],[1,2,0,0],[1,1,3,0],[2,2,2,1],[2,3,3,0]],alternate:[[0,1,3,0],[1,3,2,0],[2,4,0,1],[2,2,3,1],[0,3,3,0]]},
+  {sources:[["×3","−1","−7"],["−8","+3","×2"],["7","+7","−3"]],target:46,
     moves:[[0,1,2,0],[1,2,0,0],[1,1,2,0],[2,3,2,1],[2,5,3,0]]},
-  {sources:[["+5","+6","+4"],["−2","−8","+4"],["−3","+7","4"]],target:30,height:6,
+  {sources:[["+5","+6","+4"],["−2","−8","+4"],["−3","+7","4"]],target:30,
     moves:[[0,3,3,0],[1,2,0,0],[1,1,3,0],[2,1,0,0],[2,2,3,1]]},
-  {sources:[["−5","10","−4"],["+3","+3","−7"],["+8","+2","×3"]],target:44,height:5,
+  {sources:[["−5","10","−4"],["+3","+3","−7"],["+8","+2","×3"]],target:44,
     moves:[[0,2,0,1],[1,2,2,0],[2,3,3,0],[2,1,1,0],[0,1,2,0],[2,2,3,0]]},
-  {sources:[["+4","7","+3"],["−6","+3","×3"],["−6","+1","−8"]],target:29,height:5,
+  {sources:[["+4","7","+3"],["−6","+3","×3"],["−6","+1","−8"]],target:29,
     moves:[[0,1,3,0],[1,1,2,0],[1,2,0,0],[2,2,1,0],[0,3,2,1],[2,4,3,0]]},
-  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:43,height:6,
+  {sources:[["−8","+6","+2"],["×2","−1","10"],["−7","×3","+2"]],target:43,
     moves:[[0,1,2,0],[0,1,1,0],[1,3,3,0],[2,2,0,0],[1,1,2,0],[2,3,3,0]]},
-  {sources:[["+1","−4","+8"],["×3","−6","−2"],["5","+5","×3"]],target:56,height:6,
+  {sources:[["+1","−4","+8"],["×3","−6","−2"],["5","+5","×3"]],target:56,
     moves:[[0,3,1,0],[1,2,0,0],[1,3,0,0],[0,2,1,1],[1,3,3,0],[2,3,3,0]]}
 ];
 const modes={teach:"教學",normal:"一般關",hard:"困難關"};
@@ -294,9 +291,6 @@ function valueOf(pile){
 }
 function isGoal(piles,level){
   return valueOf(piles.at(-1))===level.target;
-}
-function reachesBonus(stack,level){
-  return level.mode==="hard"&&stack.length>=level.height&&valueOf(stack)===level.target;
 }
 function replay(piles,level,moves){
   for(const move of moves){
@@ -371,14 +365,13 @@ function makeHardLevel(pattern,order=[0,1,2],scale=1,offset=0){
   const position=index=>index===3?3:order.indexOf(index);
   const moveList=list=>list.map(([from,take,to,flip])=>makeMove(position(from),take,position(to),Boolean(flip)));
   const target=(pattern.target+offset)*scale;
-  const height=pattern.height;
   const moves=moveList(pattern.moves);
-  const heightRoute=pattern.bonus?moveList(pattern.bonus):moves;
-  const signature=["hard",target,height,stateKey(piles)].join("/");
-  const level={mode:"hard",target,height,rule:"flip",piles,signature,heightRoute};
+  const alternateMoves=pattern.alternate?moveList(pattern.alternate):null;
+  const signature=["hard",target,stateKey(piles)].join("/");
+  const level={mode:"hard",target,rule:"flip",piles,signature,alternateMoves};
   const board=replay(piles,level,moves);
-  const bonusBoard=heightRoute===moves?board:replay(piles,level,heightRoute);
-  if(!board||!isGoal(board,level)||!bonusBoard||!reachesBonus(bonusBoard.at(-1),level)) return null;
+  const alternateBoard=alternateMoves&&replay(piles,level,alternateMoves);
+  if(!board||!isGoal(board,level)||(alternateMoves&&(!alternateBoard||!isGoal(alternateBoard,level)))) return null;
   return {...level,proof:{moves,board}};
 }
 function hardVariants(pattern){
@@ -424,16 +417,15 @@ function randomPuzzle(mode,recent=[],rng=Math.random){
   const roll=(min,max)=>min+Math.floor(rng()*(max-min+1));
   const choose=list=>list[roll(0,list.length-1)];
   const operator=signs=>choose(signs)+roll(1,6);
-  const register=(piles,expression,rule,min,max,avoidRecent)=>{
+  const register=(piles,expression,avoidRecent)=>{
     const target=valueOf(expression);
     if(target<5||target>45) return null;
-    const height=null;
-    const signature=[mode,target,height,rule,stateKey(piles)].join("/");
+    const signature=[mode,target,stateKey(piles)].join("/");
     if(avoidRecent&&recent.includes(signature)) return null;
     const name=expression.some(card=>card.startsWith("×"))?"乘加搬運":"加減搬運";
-    const level={mode,target,height,rule,piles,name,signature,isRandom:true};
-    const proof=shortest(piles,level,max,avoidRecent?budget:null);
-    if(!proof||proof.moves.length<min) return null;
+    const level={mode,target,rule:"flip",piles,name,signature,isRandom:true};
+    const proof=shortest(piles,level,5,avoidRecent?budget:null);
+    if(!proof||proof.moves.length<2) return null;
     level.proof=proof;
     return level;
   };
@@ -447,20 +439,19 @@ function randomPuzzle(mode,recent=[],rng=Math.random){
     const deck=expression.slice();
     while(deck.length<total) deck.push(operator(["+","+","−"]));
     if(rng()<.35) deck[deck.length-1]=String(roll(2,12));
-    const rule=multiplication||rng()<.45?"flip":"bundle";
     const sourceCount=rng()<.48?3:2;
     const piles=Array.from({length:sourceCount+1},()=>[]);
     shuffle(deck,rng).forEach((card,i)=>{
       piles[i<sourceCount?i:roll(0,sourceCount-1)].push(card);
     });
-    const result=register(piles,expression,rule,2,5,true);
+    const result=register(piles,expression,true);
     if(result) return result;
   }
   // Guaranteed templates retain a verifiable solution if the random draws miss the step range.
   const first=roll(4,8), second=roll(2,5), third=roll(1,5);
   const expression=[String(first),"+"+second,"+"+third];
   const piles=[[expression[0]],expression.slice(1),["−"+roll(1,4)],[]];
-  return register(piles,expression,"bundle",2,5,false);
+  return register(piles,expression,false);
 }
 const recordKey="mimi-equation-tower-v1";
 let records={};
@@ -481,7 +472,7 @@ const item=(text,number)=>`<div class="figure"><span>${text}</span><strong>${num
 const eq=pile=>pile.length?[labelTile(pile[0]),...pile.slice(1).map(x=>`${labelTile(x[0])} ${x.slice(1)}`)].join(" "):"";
 const highlighted=(yes)=>yes?" guided":"";
 function expected(){
-  return state.level.mode==="teach"?state.level.steps[state.history.length]:null;
+  return state.level.steps?.[state.history.length]??null;
 }
 function activeLessonFocus(){
   const e=expected();
@@ -508,7 +499,8 @@ function solutionFor(level){
 }
 function verifiedMove(level,piles){
   const key=stateKey(piles);
-  for(const moves of new Set([level.proof.moves,level.heightRoute])){
+  for(const moves of [level.proof.moves,level.alternateMoves]){
+    if(!moves) continue;
     let board=level.piles;
     for(const move of moves){
       if(stateKey(board)===key) return move;
@@ -542,8 +534,10 @@ function coach(){
   const moves=history.length;
   if(done){
     const best=solutionFor(level)?.moves.length;
-    const subtitle=level.done??(moves===best?"這就是最少步數。":`還能試試看用 ${best} 步完成。`);
-    return {kind:"good",icon:"✓",title:`完成！用了 ${moves} 步。`,subtitle};
+    const fewest=moves===best;
+    const title=fewest?`太棒了！你用最少的 ${moves} 步過關！`:`完成！用了 ${moves} 步。`;
+    const subtitle=level.done??(fewest?"":`還能試試看用 ${best} 步完成。`);
+    return {kind:"good",icon:"✓",title,subtitle};
   }
   if(state.generating) return {kind:"step",icon:"↻",title:"正在出題並核對最少步數。",subtitle:""};
   if(notice) return notice;
@@ -565,7 +559,7 @@ function coach(){
   }
   const name=stackName(goalIndex(state.piles),state.piles);
   if(pick) return {kind:"",icon:"↘",title:"選一座塔，把牌放下。",subtitle:pick.flip?"你選的牌疊會翻轉後放入。":""};
-  return {kind:"",icon:"↗",title:`把積木疊到${name}，算出 ${level.target}。`,subtitle:level.mode==="hard"?`算式答對就過關。疊到 ${level.height} 層以上可以加碼。`:level.rule==="single"?"這一關每步只能搬目前最上面一張。":""};
+  return {kind:"",icon:"↗",title:`把積木疊到${name}，算出 ${level.target}。`,subtitle:level.rule==="single"?"這一關每步只能搬目前最上面一張。":""};
 }
 function towerMarkup(stack,index){
   const {piles,pick,level,done,generating}=state;
@@ -612,9 +606,9 @@ function routeMarkup(level,moves){
 function solutionMarkup(level){
   const proof=solutionFor(level);
   if(!proof) return "";
-  const bonus=level.heightRoute&&level.heightRoute!==proof.moves
-    ?`<details class="bonus-solution"><summary>加碼疊法</summary>${routeMarkup(level,level.heightRoute)}</details>`:"";
-  return `<div class="solution"><p>從起始盤面出發，最少 ${proof.moves.length} 步。</p>${routeMarkup(level,proof.moves)}${bonus}</div>`;
+  const alternate=level.alternateMoves
+    ?`<details class="alternate-solution"><summary>另一種疊法</summary>${routeMarkup(level,level.alternateMoves)}</details>`:"";
+  return `<div class="solution"><p>從起始盤面出發，最少 ${proof.moves.length} 步。</p>${routeMarkup(level,proof.moves)}${alternate}</div>`;
 }
 function goalReadout(stack){
   const {level,done,check,generating,history}=state;
@@ -628,10 +622,6 @@ function goalReadout(stack){
     text=isNumber(stack[0])
       ?"<p>下方請接運算牌。</p>"
       :"<p>請把紫色頂牌放最上面。</p>";
-  }
-  if(level.mode==="hard"){
-    const bonus=reachesBonus(stack,level);
-    text+=`<p class="progress">${bonus?`加碼達成 · ${stack.length} 層`:`已疊 ${stack.length} 層 · 加碼 ${level.height} 層`}</p>`;
   }
   if(check&&!done&&value!==null&&value!==level.target){
     text+=`<p class="progress">${value<level.target?"少":"多"} ${Math.abs(value-level.target)}</p>`;
@@ -690,7 +680,7 @@ function render(focus=null){
       ${context}
       ${advance}
     </div>`;
-  score.innerHTML=`<div class="scoreboard" aria-label="本關任務"><div class="figures" style="--stats:${level.mode==="hard"?3:2}">${item("目標數",level.target)}${item("步數",history.length)}${level.mode==="hard"?item("加碼層數",level.height):""}</div></div>`;
+  score.innerHTML=`<div class="scoreboard" aria-label="本關任務"><div class="figures" style="--stats:2">${item("目標數",level.target)}${item("步數",history.length)}</div></div>`;
   helpPanel.hidden=teaching||!helpOpen;
   let tips="";
   if(!helpPanel.hidden){
@@ -768,7 +758,7 @@ function commit(to,originRects=null){
   state.done=isGoal(newPiles,level);
   if(state.done) {
     if(!level.isRandom) saveBest(level,history.length);
-    if(level.mode==="teach"&&history.length!==level.steps.length) throw Error("Tutorial step data");
+    if(level.steps&&history.length!==level.steps.length) throw Error("Tutorial step data");
   }
   render(keyboard?(state.done?"[data-action=next]":activeLessonFocus()??`[data-tile="${move.to}-0"]`):null);
   animateCards(rects,move);
@@ -798,7 +788,7 @@ const actions={
   level:index=>enter(state.level.mode,Number(index),keyboard),
   reset:()=>startLevel(state.level,state.index,keyboard),
   random:requestRandom,
-  compare:()=>enter("normal",2,keyboard),
+  compare:()=>startLevel(singleComparison,tutorials.length-1,keyboard),
   next:()=>{
     if(state.level.isRandom){requestRandom();return;}
     const mode=state.level.mode;

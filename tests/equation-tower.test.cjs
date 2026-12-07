@@ -35,6 +35,9 @@ const dialog = elements.get('#rules');
 assert.equal(dialog.open, true);
 assert.equal(elements.get('#rules-confirm').textContent, '開始遊戲');
 assert.match(html, /<form method="dialog">/);
+assert.equal((html.match(/<dt>/g) ?? []).length, 3);
+assert.match(html, /先乘除，後加減/);
+assert.doesNotMatch(html, /加碼/);
 dialog.close();
 
 const hardLevels = read('hard');
@@ -53,8 +56,25 @@ for (const mode of ['teach', 'normal']) {
     run(`enter('${mode}', ${index})`);
     playRoute(read('state.level.steps ?? solutionFor(state.level).moves'));
     assert.equal(run('state.done'), true);
+    assert.match(elements.get('#game').innerHTML, /太棒了！你用最少的/);
   }
 }
+assert(run('standard.every(level => level.rule === "flip")'));
+run("enter('teach', 2)");
+playRoute(read('state.level.steps'));
+run('actions.compare()');
+assert.equal(run('state.level.rule'), 'single');
+assert.equal(run('state.level.mode'), 'teach');
+playRoute(read('solutionFor(state.level).moves'));
+run('actions.next()');
+assert.equal(run('state.level.mode'), 'normal');
+
+run("enter('normal', 2)");
+playRoute([{from: 1, take: 1, to: 2}, {from: 1, take: 1, to: 2}, {from: 0, take: 1, to: 2}]);
+assert.equal(run('state.done'), true);
+assert.match(elements.get('#game').innerHTML, /完成！用了 3 步/);
+assert.doesNotMatch(elements.get('#game').innerHTML, /太棒了/);
+
 for (let index = 0; index < hardLevels.length; index++) {
   const level = hardLevels[index];
   run(`enter('hard', ${index})`);
@@ -65,15 +85,13 @@ for (let index = 0; index < hardLevels.length; index++) {
   playRoute(level.proof.moves);
   assert.equal(run('state.done'), true);
   assert.equal(run('state.history.length'), level.proof.moves.length);
-  if (index === 0) {
-    assert(run('state.piles.at(-1).length < state.level.height'));
-    assert.doesNotMatch(elements.get('#game').innerHTML, /加碼達成/);
-  }
+  assert.match(elements.get('#game').innerHTML, /太棒了！你用最少的/);
+  if (index === 0) assert(run('state.piles.at(-1).length < 5'));
   run('actions.reset()');
-  playRoute(level.heightRoute);
+  playRoute(level.alternateMoves ?? level.proof.moves);
   assert.equal(run('state.done'), true);
-  assert(run('state.piles.at(-1).length >= state.level.height'));
-  assert.match(elements.get('#game').innerHTML, /加碼達成/);
+  assert(run('state.piles.at(-1).length >= 5'));
+  assert.doesNotMatch(elements.get('#score').innerHTML, /層數/);
 }
 
 const before = read('state.piles');
@@ -96,7 +114,7 @@ function arithmetic(stack) {
   return total + term;
 }
 
-function verifyRoute(level, moves, bonus) {
+function verifyRoute(level, moves) {
   let board = level.piles.map(pile => [...pile]);
   for (let i = 0; i < moves.length; i++) {
     const { from, take, to, flip } = moves[i];
@@ -104,17 +122,18 @@ function verifyRoute(level, moves, bonus) {
     const group = board[from].splice(0, take);
     if (flip) group.reverse();
     board[to].unshift(...group);
-    const output = board[3];
-    const solved = /^\d+$/.test(output[0] ?? '') && arithmetic(output) === level.target;
+    const output = board.at(-1);
+    const solved = /^\d+$/.test(output[0] ?? '') && output.slice(1).every(card => /^[+×−]/.test(card))
+      && arithmetic(output) === level.target;
     assert.equal(solved, i === moves.length - 1);
   }
-  if (bonus) assert(board[3].length >= level.height);
+  return board.at(-1);
 }
 
 const patterns = read('hardPatterns.map(pattern=>makeHardLevel(pattern))');
 for (const pattern of patterns) {
-  verifyRoute(pattern, pattern.proof.moves, false);
-  verifyRoute(pattern, pattern.heightRoute, true);
+  verifyRoute(pattern, pattern.proof.moves);
+  assert(verifyRoute(pattern, pattern.alternateMoves ?? pattern.proof.moves).length >= 5);
 }
 
 // Prove there is no shorter route for any underlying board. Piles A, B and C
@@ -196,13 +215,22 @@ const counts = new Map();
 for (const level of generated) {
   const steps = level.proof.moves.length;
   assert(steps >= 3 && steps <= 6);
-  assert(level.height >= 5 && level.height <= 6);
+  assert.equal(level.rule, 'flip');
   assert.deepEqual(level.piles.map(pile => pile.length), [3, 3, 3, 0]);
-  verifyRoute(level, level.proof.moves, false);
-  verifyRoute(level, level.heightRoute, true);
+  verifyRoute(level, level.proof.moves);
+  assert(verifyRoute(level, level.alternateMoves ?? level.proof.moves).length >= 5);
   counts.set(steps, (counts.get(steps) ?? 0) + 1);
 }
 assert.equal(counts.size, 4);
 assert(counts.get(5) > generated.length / 2);
-console.log(`Verified ${patterns.length} shortest routes, 4 fixed games, 320 generated games and the opening/reread rules dialog.`);
+const regular = read(`(() => {
+  let seed=541;
+  const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  return Array.from({length:60}, () => randomPuzzle("normal", [], rng));
+})()`);
+for (const level of regular) {
+  assert.equal(level.rule, 'flip');
+  verifyRoute(level, level.proof.moves);
+}
+console.log(`Verified the simplified rules, tutorial comparison, minimum-step praise, 23 hard patterns, and 380 generated games.`);
 console.log('Minimum move distribution:', Object.fromEntries([...counts].sort()));
