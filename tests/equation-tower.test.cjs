@@ -8,6 +8,7 @@ const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const elements = new Map();
 const listeners = new Map();
 const timers = [];
+let reducedMotion = true;
 const document = {
   querySelector(selector) {
     if (!elements.has(selector)) {
@@ -16,6 +17,7 @@ const document = {
         addEventListener(event, callback) { listeners.set(selector + event, callback); },
         showModal() { this.open = true; },
         close() { this.open = false; },
+        querySelector() { return null; },
         focus() {}
       });
     }
@@ -25,7 +27,12 @@ const document = {
 };
 const browser = vm.createContext({
   document, window: { addEventListener() {} }, localStorage: { getItem() {}, setItem() {} },
-  matchMedia: () => ({ matches: true }), setTimeout: callback => timers.push(callback)
+  matchMedia: () => ({ matches: reducedMotion }),
+  setTimeout(callback) { timers.push(callback); return callback; },
+  clearTimeout(callback) {
+    const index = timers.indexOf(callback);
+    if (index >= 0) timers.splice(index, 1);
+  }
 });
 vm.runInContext(code, browser);
 const run = js => vm.runInContext(js, browser);
@@ -69,11 +76,41 @@ playRoute(read('solutionFor(state.level).moves'));
 run('actions.next()');
 assert.equal(run('state.level.mode'), 'normal');
 
+const confetti = elements.get('#confetti');
+reducedMotion = false;
 run("enter('normal', 2)");
 playRoute([{from: 1, take: 1, to: 2}, {from: 1, take: 1, to: 2}, {from: 0, take: 1, to: 2}]);
 assert.equal(run('state.done'), true);
 assert.match(elements.get('#game').innerHTML, /完成！用了 3 步/);
 assert.doesNotMatch(elements.get('#game').innerHTML, /太棒了/);
+assert.equal(confetti.hidden, true);
+
+run('actions.reset()');
+const normalProof = read('solutionFor(state.level).moves');
+playRoute(normalProof);
+assert.match(elements.get('#game').innerHTML, /class="coach good best"/);
+assert.equal(confetti.hidden, false);
+assert.equal((confetti.innerHTML.match(/<span /g) ?? []).length, 66);
+const particles = confetti.innerHTML;
+run('actions.help()');
+assert.equal(confetti.innerHTML, particles);
+assert.equal(timers.length, 1);
+timers.shift()();
+assert.equal(confetti.hidden, true);
+assert.equal(confetti.innerHTML, '');
+run('actions.undo()');
+playRoute(normalProof.slice(-1));
+assert.equal(confetti.hidden, false);
+run('actions.next()');
+assert.equal(confetti.hidden, true);
+assert.equal(timers.length, 0);
+
+reducedMotion = true;
+run("enter('normal', 2)");
+playRoute(normalProof);
+assert.match(elements.get('#game').innerHTML, /class="coach good best"/);
+assert.equal(confetti.hidden, true);
+assert.equal(timers.length, 0);
 
 for (let index = 0; index < hardLevels.length; index++) {
   const level = hardLevels[index];
@@ -232,5 +269,5 @@ for (const level of regular) {
   assert.equal(level.rule, 'flip');
   verifyRoute(level, level.proof.moves);
 }
-console.log(`Verified the simplified rules, tutorial comparison, minimum-step praise, 23 hard patterns, and 380 generated games.`);
+console.log('Verified the rules, tutorial comparison, minimum-step celebration, reduced motion, 23 hard patterns, and 380 generated games.');
 console.log('Minimum move distribution:', Object.fromEntries([...counts].sort()));

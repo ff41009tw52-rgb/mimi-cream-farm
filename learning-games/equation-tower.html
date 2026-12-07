@@ -91,6 +91,9 @@ h1{font-size:clamp(2.3rem,5vw,3.45rem);font-weight:800;letter-spacing:-.022em;ma
 .lesson-coach .coach-icon{flex-basis:2.2rem;width:2.2rem;height:2.2rem;font-size:1.18rem}
 .lesson-coach p{font-size:1.43rem;font-weight:790;line-height:1.27}
 .lesson-coach small{font-size:1.07rem}
+.coach.best{border-color:#d8ac53;background:linear-gradient(108deg,#ffedb9,#f7f2d9 62%,#e6efda)}
+.coach.best .coach-icon{flex-basis:2.4rem;width:2.4rem;height:2.4rem;border-radius:50%;background:#286044;color:#fff9e8;font-size:1.35rem}
+.coach.best p{font-size:1.52rem;font-weight:850;color:#234933}
 .arena{padding:9px var(--board-gutter)}
 .tower{min-height:222px}
 .lesson .tower{min-height:180px}
@@ -182,6 +185,14 @@ body:has(.tall-pile){--tile-height:clamp(38px,5.7svh,62px)}
 .rules-dialog form{display:flex;justify-content:flex-end;margin-top:16px}
 .rules-dialog .basic{min-height:44px;padding-inline:16px}
 body:has(.rules-dialog[open]){overflow:hidden}
+.confetti-layer{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.confetti-layer>span{position:absolute;top:-15px;left:var(--left);width:var(--size);height:calc(var(--size) * .58);border-radius:2px;background:var(--color);animation:confetti-fall var(--duration) var(--delay) cubic-bezier(.18,.3,.57,.95) both}
+.confetti-layer>span:nth-child(4n){height:var(--size);border-radius:50%}
+@keyframes confetti-fall{
+  0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}
+  9%,78%{opacity:1}
+  100%{transform:translate3d(var(--drift),var(--fall),0) rotate(var(--spin));opacity:0}
+}
 </style>
 </head>
 <body>
@@ -193,6 +204,7 @@ body:has(.rules-dialog[open]){overflow:hidden}
 <p class="return-link"><a href="../math.html#games">← 回數學遊戲清單</a></p>
 </footer>
 </main>
+<div class="confetti-layer" id="confetti" aria-hidden="true" hidden></div>
 <dialog id="rules" class="rules-dialog" aria-labelledby="rules-title">
   <h2 id="rules-title" tabindex="-1" autofocus>方程式塔｜遊戲規則</h2>
   <dl>
@@ -278,6 +290,7 @@ const modeControl=document.querySelector("#modes");
 const game=document.querySelector("#game");
 const score=document.querySelector("#score");
 const helpPanel=document.querySelector("#help");
+const confetti=document.querySelector("#confetti");
 const rulesDialog=document.querySelector("#rules");
 const rulesOpen=document.querySelector("#rules-open");
 const rulesConfirm=document.querySelector("#rules-confirm");
@@ -287,6 +300,32 @@ function showRules(starting=false){
 }
 rulesOpen.addEventListener("click",()=>showRules());
 const canAnimate=()=> !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let confettiTimer;
+function clearConfetti(){
+  clearTimeout(confettiTimer);
+  confettiTimer=undefined;
+  confetti.hidden=true;
+  confetti.innerHTML="";
+}
+function celebrateBest(){
+  if(!canAnimate()) return;
+  clearConfetti();
+  const colors=["#efb638","#e47b59","#68a47c","#8e65b5","#419894","#d46d8e"];
+  const count=66;
+  const randomInt=max=>Math.floor(Math.random()*max);
+  confetti.innerHTML=Array.from({length:count},(_,i)=>{
+    const left=1+98*(i+Math.random())/count;
+    const size=6+randomInt(9);
+    const duration=1230+randomInt(620);
+    const delay=randomInt(230);
+    const drift=randomInt(23)-11;
+    const fall=68+randomInt(45);
+    const spin=(randomInt(1080)+360)*(i%2?1:-1);
+    return `<span style="--left:${left.toFixed(2)}%;--size:${size}px;--color:${colors[i%colors.length]};--duration:${duration}ms;--delay:${delay}ms;--drift:${drift}vw;--fall:${fall}vh;--spin:${spin}deg"></span>`;
+  }).join("");
+  confetti.hidden=false;
+  confettiTimer=setTimeout(clearConfetti,2100);
+}
 const labelTile=tile=>tile.replace("+","＋");
 const isNumber=tile=>/^\d+$/.test(tile);
 const tileKind=tile=>isNumber(tile)?"number":tile.startsWith("×")?"multiply":tile.startsWith("−")?"subtract":"plus";
@@ -510,12 +549,16 @@ function startLevel(level,index,focus=false){
   if(!level.proof&&!proofs.has(level.id)) proofs.set(level.id,shortest(level.piles,level));
   ++tipRequest;
   clearGesture();
+  clearConfetti();
   state={level,index,piles:copyPiles(level.piles),pick:null,history:[],done:false,
     notice:null,tip:null,check:false,review:false,helpOpen:false,generating:false};
   render(focus?(level.isRandom?"[data-action=random]":"[data-action=level][aria-current=true]"):null);
 }
 function solutionFor(level){
   return level.proof??proofs.get(level.id);
+}
+function playedInFewestMoves(){
+  return state.done&&state.history.length===solutionFor(state.level)?.moves.length;
 }
 function verifiedMove(level,piles){
   const key=stateKey(piles);
@@ -554,10 +597,10 @@ function coach(){
   const moves=history.length;
   if(done){
     const best=solutionFor(level)?.moves.length;
-    const fewest=moves===best;
+    const fewest=playedInFewestMoves();
     const title=fewest?`太棒了！你用最少的 ${moves} 步過關！`:`完成！用了 ${moves} 步。`;
     const subtitle=level.done??(fewest?"":`還能試試看用 ${best} 步完成。`);
-    return {kind:"good",icon:"✓",title,subtitle};
+    return {kind:fewest?"good best":"good",icon:"✓",title,subtitle};
   }
   if(state.generating) return {kind:"step",icon:"↻",title:"正在出題並核對最少步數。",subtitle:""};
   if(notice) return notice;
@@ -782,6 +825,7 @@ function commit(to,originRects=null){
   }
   render(keyboard?(state.done?"[data-action=next]":activeLessonFocus()??`[data-tile="${move.to}-0"]`):null);
   animateCards(rects,move);
+  if(playedInFewestMoves()) celebrateBest();
 }
 function askTip(kind){
   const request=++tipRequest;
@@ -830,6 +874,7 @@ const actions={
   },
   undo:()=>{
     if(!state.history.length) return;
+    clearConfetti();
     state.piles=state.history.pop();
     state.pick=null;state.done=false;state.tip=null;state.notice=null;state.check=false;
     ++tipRequest;
