@@ -125,6 +125,9 @@ body:has(.tall-pile){--tile-height:clamp(38px,5.7svh,62px)}
 #help .tips{padding:10px 12px}
 #help .basic.small,#help .tip-copy{font-size:1rem}
 #help .solution{line-height:1.45}
+@media(min-width:671px){
+  body:has(.arena.lesson){--tile-height:clamp(42px,5.65svh,74px)}
+}
 @media(min-width:671px) and (max-height:790px){
   body{--tile-height:clamp(36px,6.1svh,51px)}
   body:has(.tall-pile){--tile-height:clamp(35px,5.1svh,50px)}
