@@ -67,10 +67,13 @@ img { display: block; }
   grid-template-areas: "mimi games cream"; gap: clamp(13px, 1.6vw, 28px);
 }
 .catalog { grid-area: games; min-width: 0; }
-.side-photos { display: grid; gap: 30px; padding: 112px 3px 10px; justify-items: center; }
+.side-photos {
+  align-self: stretch; display: grid; grid-auto-rows: max-content; align-content: space-evenly;
+  justify-items: center; gap: 38px; padding: 32px 3px;
+}
 .photos-mimi { grid-area: mimi; }
 .photos-cream { grid-area: cream; }
-.side-photos .portrait { width: 100%; max-width: 154px; padding: 5px 5px 13px; }
+.side-photos .portrait { width: 100%; max-width: 146px; padding: 5px 5px 11px; }
 .side-photos .portrait img { aspect-ratio: 4/5; object-position: center; }
 .side-photos .portrait:nth-child(even) { --tilt: 3deg; }
 .photos-cream .portrait:nth-child(even) { --tilt: -3deg; }
@@ -81,11 +84,11 @@ img { display: block; }
 @media (max-width: 900px) {
   .display-floor { width: min(91%, 800px); grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-areas: "games games" "mimi cream"; }
   .display-floor .catalog { padding-bottom: 12px; }
-  .side-photos { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 5px 0 32px; }
+  .side-photos { grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(12px,3vw,24px); padding: 8px 8px 35px; }
 }
 @media (max-width: 480px) {
   .display-floor { width: calc(100% - 28px); }
-  .side-photos { grid-template-columns: 1fr; }
+  .side-photos { grid-template-columns: 1fr; padding: 8px 8px 28px; gap: 24px; }
 }
 .catalog { padding-block: 24px 64px; scroll-margin-top: 10px; }
 .filter-row { position: relative; display: flex; align-items: center; gap: 10px 24px; justify-content: space-between; padding: 7px 16px 13px; border: 1px solid #cba773; border-radius: 7px; background: #f4dbb3; box-shadow: 0 3px 0 #d9bb90; }
@@ -147,7 +150,6 @@ img { display: block; }
 .site-footer { background: #eee1c8; border-top: 4px solid #cbac83; padding: 18px 0; }
 .footer-inner { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .footer-cats { gap: 11px; }
-.footer-cats img { object-fit: cover; width: 54px; height: 54px; border: 3px solid white; transform: rotate(-3deg); }
 .footer-cats span { display: block; font-size: 13px; }
 @media (max-width: 900px) {
   .bench-layout { gap: 3vw; }
