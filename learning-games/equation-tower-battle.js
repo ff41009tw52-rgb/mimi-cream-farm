@@ -111,41 +111,6 @@ const EquationTowerBattle = (() => {
     }
   }
 
-  // Native click synthesis can omit the second finger. Physical taps are
-  // dispatched on pointerup for every contact; click handles keyboard/AT.
-  function bindTaps(root, selector, activate) {
-    const contacts = new Map();
-    const controlAt = target => {
-      const control = target?.closest?.(selector);
-      return control && !control.disabled && root.contains(control) ? control : null;
-    };
-    const withinTap = (press, event) => Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 12;
-    root.addEventListener("pointerdown", event => {
-      if (event.button !== 0) return;
-      const control = controlAt(event.target);
-      if (control) contacts.set(event.pointerId, {control, x: event.clientX, y: event.clientY});
-    });
-    window.addEventListener("pointermove", event => {
-      const press = contacts.get(event.pointerId);
-      if (press && !withinTap(press, event)) contacts.delete(event.pointerId);
-    });
-    window.addEventListener("pointercancel", event => contacts.delete(event.pointerId));
-    window.addEventListener("pointerup", event => {
-      const press = contacts.get(event.pointerId);
-      contacts.delete(event.pointerId);
-      if (press && withinTap(press, event) &&
-          controlAt(document.elementFromPoint(event.clientX, event.clientY)) === press.control) {
-        activate(press.control, false);
-      }
-    });
-    root.addEventListener("click", event => {
-      if (event.detail !== 0 || event.pointerType) return;
-      const control = controlAt(event.target);
-      if (control) activate(control, true);
-    });
-    return () => contacts.clear();
-  }
-
   function control(label, action, value = "", attrs = "") {
     return `<button type="button" data-battle-action="${action}" data-value="${value}" ${attrs}>${label}</button>`;
   }
@@ -191,8 +156,11 @@ const EquationTowerBattle = (() => {
   function mount(root) {
     let match = createMatch();
     root.innerHTML = `<header class="battle-header">
-      <div><h2 tabindex="-1">雙人競賽</h2><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
-      ${control("重新比賽", "restart", "", 'class="basic"')}
+      <div><h1>方程式塔｜雙人競賽</h1><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
+      <div class="battle-actions">
+        <button type="button" class="basic" id="battle-rules-open" aria-haspopup="dialog">遊戲規則</button>
+        ${control("重新比賽", "restart", "", 'class="basic"')}
+      </div>
     </header>
     <p class="battle-result" role="status" tabindex="-1" hidden></p>
     <div class="battle-players">${match.players.map((player, index) => `<article class="battle-player" data-player="${index}">
@@ -240,7 +208,7 @@ const EquationTowerBattle = (() => {
       });
     }
 
-    const cancelTaps = bindTaps(root, "[data-battle-action]", (button, keyboard) => {
+    const cancelTaps = bindTowerTaps(root, "[data-battle-action]", (button, keyboard) => {
       const {battleAction, value} = button.dataset;
       if (battleAction === "restart") {
         cancelTaps();
@@ -276,9 +244,8 @@ const EquationTowerBattle = (() => {
       renderBoard(index, focus);
     });
     renderAll();
-    return {cancelTaps};
   }
 
-  return {createMatch, act, bindTaps, mount};
+  return {createMatch, act, mount};
 
 })();

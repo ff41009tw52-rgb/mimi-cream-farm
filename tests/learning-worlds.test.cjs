@@ -28,7 +28,7 @@ function run(subject, data) {
 const descendants = node => node.children.flatMap(n => [n, ...descendants(n)]);
 for (const [subject, count, playable] of [
   ['chinese', 7, ['food-radio', 'kitchen', 'characters']],
-  ['math', 10, ['valley-rescue', 'fraction-rail', 'equation-tower', 'pizza', 'angles']]
+  ['math', 11, ['valley-rescue', 'fraction-rail', 'equation-tower-battle', 'equation-tower', 'pizza', 'angles']]
 ]) {
   const {ids, buttons, navs, games} = run(subject);
   const visibleCount = subject === 'math' ? playable.length : count;
@@ -47,7 +47,7 @@ for (const [subject, count, playable] of [
   assert.equal(ids['filter-status'].textContent, subject === 'math' ? `全部年級｜${playable.length} 款可以玩` : `全部年級｜${playable.length} 款可以玩、${count - playable.length} 款準備中`);
   for (const grade of ['3','5','6']) {
     buttons.find(b => b.dataset.grade === grade).events.click();
-    const expected = subject === 'math' && grade !== '3' ? ['math-equation-tower'] : [];
+    const expected = subject === 'math' && grade !== '3' ? ['math-equation-tower-battle', 'math-equation-tower'] : [];
     assert.deepEqual(ids['all-games'].children.map(card => card.dataset.gameId), expected);
     assert.equal(ids['empty-state'].hidden, expected.length > 0);
     assert.equal(ids['featured-empty'].hidden, false);
@@ -66,7 +66,7 @@ for (const [subject, count, playable] of [
     const url = new URL(href, 'https://ff41009tw52-rgb.github.io/mimi-cream-farm/');
     assert.ok(fs.existsSync(path.join(root, url.pathname.replace('/mimi-cream-farm/', ''))), `missing ${href}`);
   }
-  assert.equal((html.match(/href="about.html"/g)||[]).length, subject === 'math' ? 6 : 2);
+  assert.equal((html.match(/href="about.html"/g)||[]).length, subject === 'math' ? 6 : 4);
   assert.ok(!/localStorage|sessionStorage/.test(renderer));
 }
 // Future publication: newest live games first, coming-soon never linked,
@@ -87,4 +87,4 @@ assert.equal(descendants(future.ids['all-games']).filter(n => n.tagName === 'a')
 assert.equal(descendants(future.ids['all-games']).find(n => n.tagName === 'a').href, 'https://example.org/farm/new.html');
 const science = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.doesNotMatch(science, /learning-worlds\/(?:home\.(?:js|css)|games-data\.js)/);
-console.log('PASS: 12 visible cards, 8 playable games, every grade, empty/reset states, navigation, assets and safe links.');
+console.log('PASS: 13 visible cards, 9 playable games, every grade, empty/reset states, navigation, assets and safe links.');

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f1e4">
+<title>方程式塔｜雙人競賽｜橘咪咪與白奶油</title>
+<link rel="stylesheet" href="equation-tower-base.css">
+<link rel="stylesheet" href="equation-tower-battle.css">
+</head>
+<body>
+<main class="page battle-page">
+<section id="battle" aria-label="雙人競賽"></section>
+<nav class="page-end" aria-label="遊戲導覽">
+  <p class="return-link"><a href="../math.html#games">← 回數學遊戲清單</a></p>
+  <p class="return-link"><a href="equation-tower.html">單人方程式塔</a></p>
+</nav>
+</main>
+<dialog id="battle-rules" class="rules-dialog" aria-labelledby="battle-rules-title">
+  <h2 id="battle-rules-title" tabindex="-1" autofocus>雙人競賽｜遊戲規則</h2>
+  <dl>
+    <div><dt>兩人一起玩</dt><dd>各守一側。點一張牌選取它和上方的牌，再點目的塔。出貨塔要符合目標數和指定層數。</dd></div>
+    <div><dt>怎麼得分</dt><dd>一般過關得 1 分，攻擊進度加 34%。用最少步數過關得 2 分，攻擊進度加 100%。先達 17 分獲勝。</dd></div>
+    <div><dt>攻擊怎麼落下</dt><dd>每滿 100% 送出 1 塊，剩下的進度保留。對手下一題才加入，每題最多 1 塊，待落最多 2 塊。</dd></div>
+    <div><dt>怎麼算步數</dt><dd>放下一次算 1 步，原地翻轉也是 1 步。復原只回到上一個盤面，已用的步數照算。</dd></div>
+  </dl>
+  <form method="dialog"><button class="basic filled" type="submit">回到比賽</button></form>
+</dialog>
+<script src="equation-tower-core.js"></script>
+<script src="equation-tower-battle.js"></script>
+<script>
+EquationTowerBattle.mount(document.querySelector("#battle"));
+const battleRules=document.querySelector("#battle-rules");
+document.querySelector("#battle-rules-open").addEventListener("click",()=>battleRules.showModal());
+</script>
+</body>
+</html>

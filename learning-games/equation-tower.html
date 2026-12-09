@@ -5,36 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f1e4">
 <title>方程式塔｜橘咪咪與白奶油</title>
+<link rel="stylesheet" href="equation-tower-base.css">
 <style>
-:root{--paper:#fffaf1;--bg:#f7f0e3;--text:#2d2d23;--muted:#6a5d4d;--line:#e5d7c0;--green:#285441;--greenDark:#204433;--greenPale:#e7edda;--orange:#a34421;--orangePale:#f9e2cc;--yellow:#f7e9c2;--radius:22px;--card:#edbe8a;--shadow:0 9px 24px #4d32190c}
-/* The shared text scale accounts for both the width and the available height. */
-html{font-size:clamp(.9375rem,calc(.75rem + min(.58vw,.76svh)),1.5rem)}
-*,*::before,*::after{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 0 0,#f9dfc175,transparent 55%),var(--bg);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;min-height:100vh;line-height:1.52}button{border:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #2b667e;outline-offset:3px}button:disabled:not(.tile){opacity:.55}
-.page{max-width:1760px;padding:0 clamp(10px,2vw,30px);margin:auto}
-main.page{padding-top:32px;padding-bottom:38px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:19px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.45rem,6.4vw,4.45rem);font-weight:920;letter-spacing:-.065em;line-height:1.06;margin-bottom:11px}.intro p{color:var(--muted);font-size:1.03rem}.tabbar{display:flex;gap:4px;background:#eae1cf;padding:4px;border-radius:13px;flex-shrink:0}.tabbar button{padding:8px 12px;border-radius:10px;background:transparent;white-space:nowrap;color:#685544;font-weight:750}.tabbar button[aria-pressed=true]{background:#fffaf0;color:#364b32;box-shadow:0 2px 3px #42280f14}
 .bench{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:start}.bench>*{min-width:0}.playfield{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:#fffaf2;box-shadow:var(--shadow);overflow:hidden}.levelbar{padding:16px 19px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.level-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.level-title h2{font-size:1.26rem;line-height:1.15;letter-spacing:-.02em}.level-title small{font-size:.83rem;font-weight:750;color:#86532e}.levels{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.levels button{background:#f1e8d7;min-width:33px;min-height:33px;border-radius:8px;font-size:.88rem;font-weight:830;color:#655342;padding:3px}.levels button[aria-current=true]{background:var(--green);color:white}.levels button.cleared:not([aria-current=true]){background:#e2e9d5;color:#345139}
 .coach{min-height:75px;display:flex;align-items:center;gap:12px;margin:0 16px 13px;padding:12px 14px;border-radius:14px;border:1px solid #ebd6b4;background:#f9edda}.coach.step{background:#fbefcc;border-color:#ecd499}.coach.good{background:#e8eedb;border-color:#cddbbb}.coach.warn{background:#f9e4d5;border-color:#ecc0a3}.coach-icon{flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#edcc8a;color:#5c3d1c;font-size:.94rem;font-weight:900}.good .coach-icon{background:#c7d8b6;color:#214735}.coach p{font-size:.96rem;font-weight:735;line-height:1.45}.coach small{display:block;margin-top:3px;color:#70543f;font-size:.85rem;line-height:1.3}
 .arena{padding:17px 16px 14px;background-color:#f6eddd;background-image:radial-gradient(#b58f6631 1px,transparent 1.4px);background-size:16px 16px;border-top:1px solid #ecdfc9;border-bottom:1px solid #ecdfc9}
 .towers{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1.4vw,14px)}.tower{display:flex;flex-direction:column;align-items:stretch;position:relative;min-width:0;padding:5px 7px 9px;border:1px solid #e3d5bc;background:#fff9edba;border-radius:15px;min-height:318px}.tower.goal{background:#e8ecdb;border-color:#c7cfb3}.tower.hotdrop{box-shadow:inset 0 0 0 2px #558166;background:#e0ebd8}.tower-label{text-align:center;font-size:.87rem;color:#695541;font-weight:840;padding:3px 0 8px}.goal .tower-label{color:#335742}.stack{min-height:180px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding-bottom:7px}.empty{margin:auto;color:#8a7960;font-size:.82rem;font-weight:720}.pile-name{display:inline-block}.goal .empty{color:#657457}
-.tile{width:100%;max-width:108px;min-height:39px;display:block;position:relative;border-radius:8px;border:1px solid #cc8a57;background:#f6d1a2;color:#65351e;box-shadow:0 3px 0 #ca8b5a28;font-variant-numeric:tabular-nums;font-size:1.22rem;font-weight:900;line-height:1.07;padding:3px 4px;white-space:nowrap;cursor:pointer;transition:background .13s ease,transform .14s ease,box-shadow .14s ease}.tile:hover:not(:disabled){background:#f5c48b;transform:translateY(-1px)}.tile[data-kind=multiply]{background:#dce8d0;border-color:#a0b68b;color:#2d5238}.tile[data-kind=subtract]{background:#f1d8d3;border-color:#cb9c93;color:#713d3b}.tile.selected{outline:2px solid #315f4b;outline-offset:-2px;box-shadow:0 2px 7px #2b573941;transform:translateY(-1px)}.tile:disabled{cursor:default}.tile:disabled:not(.selected){box-shadow:none}.guided{outline:3px solid #a76a28!important;outline-offset:2px;z-index:1}.guided:focus-visible{outline-color:#245e76!important}
 .drop{min-height:40px;font-size:.83rem;padding:5px;border-radius:8px;border:1px dashed #bfae94;background:#fff8ea;color:#675744;font-weight:790;transition:background .14s ease}.tower.goal .drop{background:#f0f3e6;border-color:#a6b694;color:#355d48}.drop.active,.drop:hover:not(:disabled),.tower.goal .drop.active{background:var(--green);border-color:var(--green);color:#fff;border-style:solid}
 .selection-tools{display:flex;min-height:50px;gap:7px;align-items:center;margin-top:7px;flex-wrap:wrap}.selection-tools .data{color:#524c3b;font-size:.87rem;font-weight:760;min-width:78px;flex:1;line-height:1.35}.chips{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:3px}.chip{padding:2px 5px;border-radius:4px;background:#fff8e9;border:1px solid #dbccb4;font-weight:850;color:#57452d}.controls{min-height:62px;padding:11px 16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.controls .right{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
-.basic{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d7c7ac;background:#fffaf0;color:#4d4232;font-weight:770;padding:7px 10px;min-height:40px;border-radius:8px;white-space:nowrap}.basic:hover:not(:disabled){filter:brightness(.96)}.basic.filled{background:var(--green);border-color:var(--green);color:white}.basic.on{background:#dedfc9;border-color:#8d9e72;color:#324c30}.basic.ghost{background:transparent}.basic.small{min-height:34px;font-size:.85rem;padding:4px 7px}
 .side{display:flex;flex-direction:column;gap:12px}.scoreboard{background:var(--greenDark);color:white;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}.scoreboard h2{font-size:.94rem;letter-spacing:.03em;font-weight:800;color:#d3e4cd;margin-bottom:10px}.figures{display:grid;grid-template-columns:repeat(var(--stats),minmax(0,1fr));gap:6px}.figure{padding:5px 3px;text-align:center;background:#f8f5e0;border-radius:11px;color:#34503b}.figure:first-child{background:#f5dcae;color:#623f24}.figure span{display:block;font-size:.78rem;font-weight:820}.figure strong{display:block;font-variant-numeric:tabular-nums;font-weight:900;font-size:clamp(1.8rem,4.5vw,2.7rem);line-height:1.12}
 .preview,.tips{background:#fffaf1;border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow)}.preview h3,.tips h3{font-size:.96rem;margin-bottom:.4rem}.preview p{font-size:.9rem;color:var(--muted);line-height:1.5}.preview .equation{font-size:1.09rem;color:var(--greenDark);font-weight:900;overflow-wrap:anywhere}.preview .equation strong{color:var(--orange)}.preview .progress{margin-top:.4rem}.tips .tip-actions{display:flex;gap:5px;flex-wrap:wrap}.tip-copy{font-size:.9rem;color:var(--muted);margin-top:.5rem}
 details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:#5f5242}details summary{cursor:pointer;font-weight:770}details ul{margin:7px 0 3px;padding-left:20px}details li{margin:4px 0}.fine{font-size:.82rem;color:var(--muted);margin-top:.5rem}
 @media(max-width:850px){.page{padding-left:18px;padding-right:18px}.bench{grid-template-columns:minmax(0,1fr) 218px;gap:11px}.levelbar{padding:13px 13px 10px}.towers{gap:6px}.tower{padding-left:4px;padding-right:4px}.intro{align-items:flex-start}.tabbar button{padding-left:8px;padding-right:8px}}
 @media(max-width:670px){.page{padding-left:12px;padding-right:12px}main.page{padding-top:20px}.intro{display:block;margin-bottom:12px}h1{margin-bottom:5px}.intro p{font-size:.91rem;margin-bottom:10px}.tabbar{display:inline-flex}.bench{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "game"}.side{grid-area:side;display:grid;grid-template-columns:1.03fr .97fr;gap:7px}.playfield{grid-area:game}.scoreboard,.preview{padding:8px 10px;border-radius:13px}.scoreboard h2{margin-bottom:3px}.figures{gap:4px}.figure{padding:4px 2px}.figure span{font-size:.69rem}.figure strong{font-size:1.58rem}.preview h3{margin-bottom:.2rem}.preview .equation{font-size:.96rem}.preview p{font-size:.77rem}.tips{grid-column:1/-1;padding:7px 9px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}.tips h3,.tip-copy{margin:0}.tips .tip-actions{margin-left:auto}.tip-copy{flex:0 0 100%;font-size:.84rem}.tips .basic.small{min-height:30px}.levelbar{padding:10px}.level-title h2{font-size:1.08rem}.level-title small{font-size:.76rem}.levels button{min-height:30px;min-width:28px}.coach{margin:0 8px 8px;padding:8px;min-height:57px;gap:7px}.coach-icon{height:26px;width:26px;flex-basis:26px}.coach p{font-size:.89rem}.coach small{font-size:.76rem}.arena{padding:9px 7px}.tower{min-height:230px;border-radius:11px}.tower-label{font-size:.77rem;padding-bottom:4px}.stack{min-height:133px}.tile{min-height:34px;font-size:1.02rem}.drop{min-height:38px;font-size:.74rem}.selection-tools{min-height:42px}.selection-tools .data{font-size:.78rem}.selection-tools .basic,.controls .basic{min-height:37px;font-size:.88rem}.controls{min-height:55px;padding:7px 8px}.controls .right{margin-left:0}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .levels .random{background:#e8efdc;border:1px solid #b0bf9e;color:#29503b;min-width:83px;padding:3px 8px}
 .levels .random[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
 .tower.available{border:1px dashed #8c9c70;background-color:#f5f3df}
 .tower.goal.available{background-color:#e3ecd8;border-color:#64836d}
-.tile{max-width:108px;min-height:41px;background:linear-gradient(180deg,#ffdcab,#efbe87);border-radius:10px;box-shadow:0 4px 0 #b9774238,inset 0 1px 0 #ffffff9c;touch-action:manipulation}
-.tile[data-kind=number]{display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#704d9a,#58377d);border-color:#4b306b;color:#fffaf6;border-radius:14px 14px 9px 9px;box-shadow:0 4px 0 #50336b40,inset 0 1px 0 #ffffff65}
-.tile[data-kind=number]:hover:not(:disabled){background:#62408a}
-.tile[data-kind=multiply]{background:linear-gradient(180deg,#e7efdd,#c9dbbc)}
-.tile[data-kind=subtract]{background:linear-gradient(180deg,#f7e4dc,#ecd2c9)}
 .bundle{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;max-width:124px;padding:8px 4px 4px;margin-top:9px;border:1.5px solid #b28d52;border-radius:12px;background:#f3e3b9;transform:translateY(-4px);box-shadow:0 7px 13px #70552a28}
 .bundle.preview-flip{background:#e5e7f3;border-color:#778aab;animation:turn-pile 205ms ease-out}
 .bundle-label{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:1px 5px;border-radius:5px;background:#795d33;color:#fff8e9;font-size:.86rem;font-weight:790;line-height:1.25;white-space:nowrap;pointer-events:none;z-index:2}
@@ -169,18 +156,6 @@ body:has(.tall-pile){--tile-height:clamp(38px,5.7svh,62px)}
   #help .tips{display:block}
 }
 @media(max-width:380px){.scoreboard .figure{flex-wrap:wrap}}
-.page-end{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
-.page-end .rules-open{flex:1 1 130px;justify-content:flex-start;background:#fffaf0}
-.return-link{font-size:1rem}.return-link a{display:inline-block;padding:8px 2px;color:var(--greenDark);font-weight:750}
-.rules-dialog{width:min(92vw,720px);max-height:calc(100svh - 32px);padding:clamp(16px,4vw,30px);border:1px solid #d6c5a7;border-radius:20px;background:var(--paper);color:var(--text);box-shadow:0 12px 42px #30271855}
-.rules-dialog::backdrop{background:#2d281b85}
-.rules-dialog h2{font-size:clamp(1.6rem,4vw,2.15rem);margin-bottom:.3em}
-.rules-dialog dl{display:grid;gap:10px;margin:12px 0;font-size:clamp(1rem,2vw,1.1rem)}
-.rules-dialog dt{font-weight:850;color:var(--greenDark)}
-.rules-dialog dd{margin:2px 0 0}
-.rules-dialog form{display:flex;justify-content:flex-end;margin-top:16px}
-.rules-dialog .basic{min-height:44px;padding-inline:16px}
-body:has(.rules-dialog[open]){overflow:hidden}
 .confetti-layer{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
 .confetti-layer>span{position:absolute;top:-15px;left:var(--left);width:var(--size);height:calc(var(--size) * .58);border-radius:2px;background:var(--color);animation:confetti-fall var(--duration) var(--delay) cubic-bezier(.18,.3,.57,.95) both}
 .confetti-layer>span:nth-child(4n){height:var(--size);border-radius:50%}
@@ -190,13 +165,11 @@ body:has(.rules-dialog[open]){overflow:hidden}
   100%{transform:translate3d(var(--drift),var(--fall),0) rotate(var(--spin));opacity:0}
 }
 </style>
-<link rel="stylesheet" href="equation-tower-battle.css">
 </head>
 <body>
 <main class="page">
 <div class="intro"><div><h1>方程式塔</h1><p>幫橘咪咪搬積木，用最少的步數疊出目標數。</p></div><nav id="modes" class="tabbar" aria-label="遊戲模式"></nav></div>
-<div class="bench" id="solo"><aside id="score" aria-label="目標和步數"></aside><section id="game" class="playfield" aria-label="積木工作台"></section><aside id="help" aria-label="提示與解法" hidden></aside></div>
-<section id="battle" hidden aria-label="雙人競賽"></section>
+<div class="bench"><aside id="score" aria-label="目標和步數"></aside><section id="game" class="playfield" aria-label="積木工作台"></section><aside id="help" aria-label="提示與解法" hidden></aside></div>
 <footer class="page-end">
 <button class="basic ghost rules-open" id="rules-open" type="button" aria-haspopup="dialog">遊戲規則</button>
 <p class="return-link"><a href="../math.html#games">← 回數學遊戲清單</a></p>
@@ -210,17 +183,10 @@ body:has(.rules-dialog[open]){overflow:hidden}
     <div><dt>先算什麼</dt><dd>從上往下讀算式，先乘除，後加減。同一級運算從左往右算。例如 5＋3×2＝11。</dd></div>
     <div><dt>怎麼算步數</dt><dd>每放下一次算 1 步。搬一張、搬整疊，或翻過來再搬，都只算 1 步。原地翻轉也算 1 步，點牌和預覽不算。</dd></div>
   </dl>
-  <dl id="battle-rules" hidden>
-    <div><dt>兩人一起玩</dt><dd>各守一側。點一張牌選取它和上方的牌，再點目的塔。出貨塔要符合目標數和指定層數。</dd></div>
-    <div><dt>怎麼得分</dt><dd>一般過關得 1 分，攻擊進度加 34%。用最少步數過關得 2 分，攻擊進度加 100%。先達 17 分獲勝。</dd></div>
-    <div><dt>攻擊怎麼落下</dt><dd>每滿 100% 送出 1 塊，剩下的進度保留。對手下一題才加入，每題最多 1 塊，待落最多 2 塊。</dd></div>
-    <div><dt>怎麼算步數</dt><dd>放下一次算 1 步，原地翻轉也是 1 步。復原只回到上一個盤面，已用的步數照算。</dd></div>
-  </dl>
   <form method="dialog"><button id="rules-confirm" class="basic filled" value="play" type="submit">開始遊戲</button></form>
 </dialog>
-<script src="equation-tower-battle.js"></script>
+<script src="equation-tower-core.js"></script>
 <script>
-const makeMove=(from,take,to,flip=false)=>({from,take,to,flip});
 const tutorials=[
   {id:"T1",name:"搬一張",mode:"teach",target:7,rule:"single",piles:[["4"],["+3"],[]],
     steps:[makeMove(1,1,2),makeMove(0,1,2)],done:"4＋3＝7。兩張牌各搬一次，共 2 步。"},
@@ -290,13 +256,9 @@ const hardPatterns=[
   {sources:[["+1","−4","+8"],["×3","−6","−2"],["5","+5","×3"]],target:56,
     moves:[[0,3,1,0],[1,2,0,0],[1,3,0,0],[0,2,1,1],[1,3,3,0],[2,3,3,0]]}
 ];
-const modes={teach:"教學",normal:"一般關",hard:"困難關",battle:"雙人競賽"};
+const modes={teach:"教學",normal:"一般關",hard:"困難關"};
 const modeControl=document.querySelector("#modes");
 const game=document.querySelector("#game");
-const solo=document.querySelector("#solo");
-const battleArea=document.querySelector("#battle");
-let battleMode=false;
-let battleView=null;
 const score=document.querySelector("#score");
 const helpPanel=document.querySelector("#help");
 const confetti=document.querySelector("#confetti");
@@ -304,8 +266,6 @@ const rulesDialog=document.querySelector("#rules");
 const rulesOpen=document.querySelector("#rules-open");
 const rulesConfirm=document.querySelector("#rules-confirm");
 function showRules(starting=false){
-  document.querySelector("#solo-rules").hidden=battleMode;
-  document.querySelector("#battle-rules").hidden=!battleMode;
   rulesConfirm.textContent=starting?"開始遊戲":"回到遊戲";
   rulesDialog.showModal();
 }
@@ -337,97 +297,7 @@ function celebrateBest(){
   confetti.hidden=false;
   confettiTimer=setTimeout(clearConfetti,2100);
 }
-const labelTile=tile=>tile.replace("+","＋");
-const isNumber=tile=>/^\d+$/.test(tile);
-const tileKind=tile=>isNumber(tile)?"number":tile.startsWith("×")?"multiply":tile.startsWith("−")?"subtract":"plus";
 const tileFace=(tile,kind,teaching)=> (teaching&&kind==="number"?'<span class="starter-mark" aria-hidden="true">頂牌</span>':"")+labelTile(tile);
-const goalIndex=piles=>piles.length-1;
-const stackName=(index,piles)=>index===goalIndex(piles)?"出貨塔":"ABC"[index];
-const copyPiles=piles=>piles.map(stack=>stack.slice());
-const stateKey=piles=>piles.map(stack=>stack.join(",")).join("|");
-const canGroup=rule=>rule==="bundle"||rule==="flip";
-const sameMove=(a,b)=>a.from===b.from&&a.take===b.take&&a.to===b.to&&a.flip===b.flip;
-function valueOf(pile){
-  if(!pile.length||!isNumber(pile[0])) return null;
-  let total=0,term=Number(pile[0]);
-  for(const card of pile.slice(1)){
-    const op=card[0];
-    const n=Number(card.slice(1));
-    if(op==="×") term*=n;
-    else if(op==="+"||op==="−"){total+=term;term=op==="+"?n:-n;}
-    else return null;
-  }
-  return total+term;
-}
-function isGoal(piles,level){
-  const output=piles.at(-1);
-  return (level.height===undefined||output.length===level.height)&&valueOf(output)===level.target;
-}
-function replay(piles,level,moves){
-  for(const move of moves){
-    piles=shifted(piles,level.rule,move);
-    if(!piles) return null;
-  }
-  return piles;
-}
-function shifted(piles,rule,move){
-  const {from,take,to,flip}=move;
-  if(!piles[from]||!piles[to]||!Number.isInteger(take)||take<1||take>piles[from].length) return null;
-  if((take>1&&!canGroup(rule))||(flip&&(rule!=="flip"||take<2))||(from===to&&!flip)) return null;
-  const picked=piles[from].slice(0,take);
-  if(flip) picked.reverse();
-  const updated=piles.slice();
-  updated[from]=piles[from].slice(take);
-  updated[to]=picked.concat(updated[to]);
-  if(from===to&&stateKey(updated)===stateKey(piles)) return null;
-  return updated;
-}
-function shortest(start,level,maxDepth=Infinity,budget=null){
-  if(isGoal(start,level)) return {moves:[],board:start};
-  const queue=[{board:start,prev:-1,move:null,depth:0}];
-  const seen=new Set([stateKey(start)]);
-  const output=goalIndex(start);
-  for(let cursor=0;cursor<queue.length;cursor++){
-    const node=queue[cursor], board=node.board;
-    if(node.depth>=maxDepth) continue;
-    if(budget&&budget.remaining--<=0) return null;
-    const atLimit=node.depth+1===maxDepth;
-    for(let from=0;from<board.length;from++){
-      const count=canGroup(level.rule)?board[from].length:Math.min(1,board[from].length);
-      for(let take=1;take<=count;take++) for(let to=0;to<board.length;to++){
-        const testsGoal=from===output||to===output;
-        if(atLimit&&!testsGoal) continue;
-        const variants=level.rule==="flip"&&take>1?[false,true]:[false];
-        for(const flip of variants){
-          if(from===to&&!flip) continue;
-          const move=makeMove(from,take,to,flip);
-          const result=shifted(board,level.rule,move);
-          if(!result) continue;
-          if(testsGoal&&isGoal(result,level)){
-            const moves=[move];
-            let step=node;
-            while(step.prev>=0){moves.push(step.move);step=queue[step.prev];}
-            return {moves:moves.reverse(),board:result};
-          }
-          if(atLimit) continue;
-          const key=stateKey(result);
-          if(seen.has(key)) continue;
-          seen.add(key);
-          queue.push({board:result,prev:cursor,move,depth:node.depth+1});
-        }
-      }
-    }
-  }
-  return null;
-}
-function shuffle(items,rng){
-  const copy=items.slice();
-  for(let i=copy.length-1;i>0;i--){
-    const j=Math.floor(rng()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
-  }
-  return copy;
-}
 const sourceOrders=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 function makeHardLevel(pattern,order=[0,1,2],scale=1,offset=0){
   const scaleCard=card=>isNumber(card)?String((Number(card)+offset)*scale)
@@ -556,6 +426,7 @@ function enter(mode,index,focus=false){
   startLevel(list[index],index,focus);
 }
 function startLevel(level,index,focus=false){
+  clearSoloTaps();
   if(!level.proof&&!proofs.has(level.id)) proofs.set(level.id,shortest(level.piles,level));
   ++tipRequest;
   clearConfetti();
@@ -706,31 +577,13 @@ function goalReadout(stack){
   }
   return `<div class="goal-preview${value===null&&stack.length?" needs-start":""}" aria-live="polite">${text}</div>`;
 }
-function renderModes(){
-  const current=battleMode?"battle":state.level.mode;
-  modeControl.innerHTML=Object.entries(modes).map(([id,name])=>button(name,"mode",id,"",{pressed:id===current})).join("");
-}
-function switchMode(mode){
-  battleMode=mode==="battle";
-  solo.hidden=battleMode;
-  battleArea.hidden=!battleMode;
-  clearSoloTaps();
-  battleView?.cancelTaps();
-  if(battleMode){
-    clearConfetti();
-    battleView??=EquationTowerBattle.mount(battleArea);
-    renderModes();
-    if(keyboard) battleArea.querySelector("h2").focus({preventScroll:true});
-  }else{
-    enter(mode,0,keyboard);
-  }
-}
 function render(focus=null){
   const {level,piles,index,pick,done,history,tip,generating,review,helpOpen}=state;
   const list=groups[level.mode];
   const teaching=level.mode==="teach";
   const next=expected();
-  renderModes();
+  modeControl.innerHTML=Object.entries(modes).map(([id,name])=>button(name,"mode",id,"",{pressed:id===level.mode})).join("")
+    + '<a href="equation-tower-battle.html">雙人競賽</a>';
   const levels=list.map((entry,i)=>button(String(i+1),"level",i,Number.isInteger(records[entry.id])?"cleared":"",{current:i===index,aria:`第 ${i+1} 關，${entry.name}`})).join("");
   const randomButton=teaching?"":button(generating?"出題中…":"隨機出題","random","","basic small random",{
     disabled:generating,pressed:level.isRandom??false
@@ -880,7 +733,7 @@ function askTip(kind){
   },25);
 }
 const actions={
-  mode:switchMode,
+  mode:mode=>enter(mode,0,keyboard),
   level:index=>enter(state.level.mode,Number(index),keyboard),
   reset:()=>startLevel(state.level,state.index,keyboard),
   random:requestRandom,
@@ -926,14 +779,14 @@ function activateSolo(control,fromKeyboard){
   keyboard=fromKeyboard;
   actions[control.dataset.action]?.(control.dataset.arg);
 }
-const clearSoloTaps=EquationTowerBattle.bindTaps(game,"[data-action], [data-column]",activateSolo);
+const clearSoloTaps=bindTowerTaps(game,"[data-action], [data-column]",activateSolo);
 document.addEventListener("click",event=>{
   if(event.composedPath().includes(game)) return;
   const control=event.target.closest("[data-action]");
   if(control) activateSolo(control,event.detail===0);
 });
 document.addEventListener("keydown",event=>{
-  if(!battleMode&&!rulesDialog.open&&event.key==="Escape"&&state.pick) actions.cancel();
+  if(!rulesDialog.open&&event.key==="Escape"&&state.pick) actions.cancel();
 });
 enter("teach",0);
 showRules(true);

@@ -123,6 +123,25 @@
   ],
   "math": [
     {
+      "id": "math-equation-tower-battle",
+      "title": "方程式塔｜雙人競賽",
+      "grades": [
+        "4",
+        "5",
+        "6"
+      ],
+      "topic": "整數加減乘、計算順序",
+      "description": "兩人共用一個螢幕，各自疊出算式，先拿到 17 分就贏。",
+      "icon": "VS",
+      "artwork": "blocks",
+      "cover": "",
+      "url": "learning-games/equation-tower-battle.html",
+      "status": "published",
+      "publishedAt": "2026-12-09T13:27:19.008Z",
+      "order": 0,
+      "featured": false
+    },
+    {
       "id": "math-equation-tower",
       "title": "方程式塔",
       "grades": [

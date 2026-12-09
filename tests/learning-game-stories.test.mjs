@@ -11,9 +11,17 @@ vm.runInNewContext(read('assets/learning-worlds/games-data.js'), context);
 
 test('each published language and math entry point opens its own playable briefing', () => {
   const used = new Set();
+  const standaloneTowers = new Set(['math-equation-tower', 'math-equation-tower-battle']);
   for (const games of Object.values(context.window.LEARNING_GAMES)) {
     for (const game of games.filter((game) => game.status === 'published')) {
       const html = read(game.url);
+      if (standaloneTowers.has(game.id)) {
+        assert.ok(html.includes(`<title>${game.title}｜`), game.url);
+        assert.match(html, /<dialog[^>]+class="rules-dialog"/);
+        assert.match(html, /<form method="dialog">/);
+        assert.match(html, /src="equation-tower-core\.js"/);
+        continue;
+      }
       const mode = html.match(/data-story="([^"]+)"/)?.[1];
       assert.equal(scenes[mode]?.game, game.title, game.url);
       assert.match(html, /src="story\/guide.js"/);

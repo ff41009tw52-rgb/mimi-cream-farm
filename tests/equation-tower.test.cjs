@@ -34,6 +34,7 @@ const browser = vm.createContext({
     if (index >= 0) timers.splice(index, 1);
   }
 });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-core.js'), 'utf8'), browser);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-battle.js'), 'utf8'), browser);
 vm.runInContext(code, browser);
 const run = js => vm.runInContext(js, browser);
@@ -45,7 +46,15 @@ assert.equal(elements.get('#rules-confirm').textContent, '開始遊戲');
 assert.match(html, /<form method="dialog">/);
 const soloRules = html.split('id="solo-rules"')[1].split('</dl>')[0];
 assert.equal((soloRules.match(/<dt>/g) ?? []).length, 3);
-assert.match(elements.get('#modes').innerHTML, /雙人競賽/);
+assert.match(elements.get('#modes').innerHTML, /<a href="equation-tower-battle\.html">雙人競賽<\/a>/);
+assert.doesNotMatch(html, /<script src="equation-tower-battle\.js"|id="battle"/);
+const battleHtml = fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-battle.html'), 'utf8');
+assert.match(battleHtml, /id="battle"/);
+assert.match(battleHtml, /<script src="equation-tower-core\.js"><\/script>\s*<script src="equation-tower-battle\.js">/);
+assert.match(battleHtml, /EquationTowerBattle\.mount\(document\.querySelector\("#battle"\)\)/);
+assert.match(battleHtml, /href="\.\.\/math\.html#games"/);
+assert.match(battleHtml, /href="equation-tower\.html"/);
+assert.doesNotMatch(battleHtml, /id="game"|<iframe/);
 assert.match(html, /先乘除，後加減/);
 assert.doesNotMatch(html, /加碼/);
 dialog.close();
@@ -359,7 +368,7 @@ const taps = [];
 browser.tapRoot = root;
 browser.tapAction = (control, keyboard) => taps.push([control.side, keyboard]);
 document.elementFromPoint = x => targets[Number(x > 100)];
-run("EquationTowerBattle.bindTaps(tapRoot, 'button', tapAction)");
+run("bindTowerTaps(tapRoot, 'button', tapAction)");
 const pointer = (id, side, x = side ? 150 : 50) => ({
   pointerId: id, pointerType: "touch", isPrimary: side === 0,
   target: targets[side], button: 0, clientX: x, clientY: 50
