@@ -2,25 +2,40 @@ const EquationTowerBattle = (() => {
   const winningScore = 17;
   const queueLimit = 2;
   const finishNames = ["神步破關", "完美疊塔", "精準出擊"];
-  const startingPiles = [["5", "×3"], ["+2", "×4"], ["+1"], []];
-  // [target, height, ordinary minimum, affected source tower, operation]
+  const startingFamilies = [
+    [["5", "×4"], ["×3", "+1"], ["+2"], []],
+    [["+2", "+1"], ["5", "×4"], ["×3"], []]
+  ];
+  // [target, height, ordinary minimum, attack [source tower, tile] for each family]
   const questionBank = [
-    [16, 3, 2, 0, "+1"], [23, 4, 2, 0, "+1"], [11, 3, 3, 0, "+1"],
-    [29, 4, 3, 0, "+1"], [18, 4, 3, 0, "+1"], [24, 5, 3, 0, "+1"],
-    [21, 5, 3, 0, "+1"], [26, 4, 3, 0, "+1"], [19, 4, 4, 0, "+1"],
-    [17, 3, 2, 0, "+2"], [27, 5, 4, 0, "+2"], [30, 5, 4, 0, "+3"],
-    [10, 4, 4, 0, "+3"], [25, 5, 4, 0, "+3"], [12, 4, 4, 0, "+5"],
-    [15, 5, 4, 0, "+6"], [13, 3, 2, 1, "+2"], [22, 3, 2, 1, "+2"],
-    [14, 4, 3, 1, "+2"]
+    [22, 3, 2, [[0, "+2"], [1, "+2"]]],
+    [8, 3, 2, [[1, "+2"], [0, "+2"]]],
+    [23, 4, 2, [[0, "+2"], [0, "+2"]]],
+    [18, 4, 3, [[1, "+3"], [0, "+2"]]],
+    [13, 3, 3, [[0, "+1"], [1, "+1"]]],
+    [12, 4, 3, [[1, "+3"], [0, "+2"]]],
+    [10, 4, 3, [[1, "×2"], [0, "−6"]]],
+    [63, 5, 3, [[0, "+1"], [0, "+2"]]],
+    [26, 4, 3, [[0, "+2"], [1, "+2"]]],
+    [27, 5, 3, [[0, "+2"], [0, "+2"]]],
+    [25, 5, 3, [[0, "+2"], [0, "−4"]]],
+    [21, 5, 4, [[0, "+5"], [0, "+2"]]],
+    [24, 5, 4, [[0, "+3"], [0, "+2"]]],
+    [29, 4, 4, [[0, "+1"], [1, "+1"]]],
+    [30, 5, 4, [[0, "+4"], [0, "+2"]]],
+    [19, 5, 4, [[0, "+3"], [0, "+2"]]],
+    [9, 3, 4, [[0, "+4"], [1, "+4"]]]
   ];
 
   function openQuestion(match, player) {
-    const [target, height, minimum, tower, tile] = match.questions[player.round];
+    const [target, height, minimum, attacks] = match.questions[player.round];
     const attacked = player.pending > 0;
-    const piles = copyPiles(startingPiles);
+    const {family, towerOrder} = player;
+    const piles = copyPiles(towerOrder.map(source => startingFamilies[family][source]));
     if (attacked) {
+      const [source, tile] = attacks[family];
       player.pending--;
-      piles[tower].splice(1, 0, tile);
+      piles[towerOrder.indexOf(source)].splice(1, 0, tile);
     }
     Object.assign(player, {
       level: {target, height, rule: "flip", minimum: minimum + Number(attacked)},
@@ -29,8 +44,11 @@ const EquationTowerBattle = (() => {
   }
 
   function createMatch(random = Math.random) {
-    const players = ["橘咪咪", "白奶油"].map(name => ({
-      name, round: 0, score: 0, charge: 0, pending: 0, feedback: null
+    const families = shuffle([0, 1], random);
+    const players = ["橘咪咪", "白奶油"].map((name, side) => ({
+      name, family: families[side],
+      towerOrder: random() < 0.5 ? [1, 0, 2, 3] : [0, 1, 2, 3],
+      round: 0, score: 0, charge: 0, pending: 0, feedback: null
     }));
     const match = {players, questions: shuffle(questionBank, random), random, winner: null};
     players.forEach(player => openQuestion(match, player));

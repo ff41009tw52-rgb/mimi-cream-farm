@@ -310,19 +310,41 @@ function solveBattle(side, optimal = true) {
   route.forEach(move => battleMove(side, move));
 }
 
-createBattle();
-assert.deepEqual(read("match.players[0].piles.map(pile => pile.length)"), [2, 2, 1, 0]);
-assert.equal(run("match.players[0].level.target"), run("match.players[1].level.target"));
-assert.equal(run("new Set(match.questions.map(([target]) => target)).size"), 19);
+const observedLayouts = new Set();
+for (const familyRoll of [0.1, 0.9]) {
+  for (const leftRoll of [0.1, 0.9]) {
+    for (const rightRoll of [0.1, 0.9]) {
+      run(`var rolls = [${familyRoll}, ${leftRoll}, ${rightRoll}];
+        var match = EquationTowerBattle.createMatch(() => rolls.shift() ?? 0.999);`);
+      const starts = read("match.players.map(player => player.piles)");
+      const grouping = piles => piles.slice(0, 3).map(pile => pile.slice().sort().join(',')).sort();
+      assert.notDeepEqual(grouping(starts[0]), grouping(starts[1]), "The two players get genuinely different groups of blocks");
+      for (const piles of starts) {
+        assert.deepEqual(piles.map(pile => pile.length), [2, 2, 1, 0]);
+        observedLayouts.add(JSON.stringify(piles));
+      }
+      assert.equal(run("match.players[0].level.target"), run("match.players[1].level.target"));
+      assert.equal(run("match.players[0].level.height"), run("match.players[1].level.height"));
+    }
+  }
+}
+assert.equal(observedLayouts.size, 4);
+
+run(`var rolls = [0.999, 0.999, 0.1];
+  var match = EquationTowerBattle.createMatch(() => rolls.shift() ?? 0.999);`);
+const assignedStarts = read("match.players.map(player => player.piles)");
+assert.equal(run("new Set(match.questions.map(([target]) => target)).size"), 17);
 run(`
-  for (const [target, height, minimum, tower, attack] of match.questions) {
-    const base = match.players[0].piles;
-    const withAttack = copyPiles(base);
-    withAttack[tower].splice(1, 0, attack);
-    const level = { target, height, rule: "flip" };
-    if (shortest(base, level, minimum)?.moves.length !== minimum ||
-        shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
-      throw Error("Invalid competition puzzle: " + target + " / " + height);
+  for (const [target, height, minimum, attacks] of match.questions) {
+    for (const player of match.players) {
+      const [source, attack] = attacks[player.family];
+      const withAttack = copyPiles(player.piles);
+      withAttack[player.towerOrder.indexOf(source)].splice(1, 0, attack);
+      const level = { target, height, rule: "flip" };
+      if (shortest(player.piles, level, minimum)?.moves.length !== minimum ||
+          shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
+        throw Error("Invalid competition puzzle: " + target + " / " + height + " / layout " + player.family);
+      }
     }
   }
 `);
@@ -337,6 +359,7 @@ assert.deepEqual(read("match.players.map(p => [p.score, p.charge, p.pending])"),
 assert.equal(run("match.players[0].feedback.attack"), "full");
 assert.equal(run("match.players[0].feedback.title"), "精準出擊");
 const opponentBoard = read("match.players[1].piles");
+assert.deepEqual(read("match.players.map(player => player.piles)"), assignedStarts, "Each player starts later questions with their own layout");
 assert.equal(battleAct(1, "pick", "0-0"), true);
 assert.deepEqual(read("match.players[1].piles"), opponentBoard);
 assert.equal(battleAct(1, "cancel"), true);
@@ -344,7 +367,11 @@ solveBattle(1);
 assert.equal(run("match.players[1].attacked"), true);
 assert.equal(run("match.players[1].pending"), 1);
 assert.equal(run("match.players[1].piles.flat().length"), 6);
-assert.equal(run("match.players[1].piles[0][0]"), "5");
+const [attackedTower, addedTile] = read("match.questions[1][3][match.players[1].family]");
+const actualTower = read("match.players[1].towerOrder").indexOf(attackedTower);
+const expectedAttack = assignedStarts[1].map(pile => pile.slice());
+expectedAttack[actualTower].splice(1, 0, addedTile);
+assert.deepEqual(read("match.players[1].piles"), expectedAttack, "An attack follows the recipient's layout without covering the top card");
 solveBattle(1);
 assert.equal(run("match.players[1].score"), 4, "The real attacked board still scores two points");
 while (run("match.winner") === null) solveBattle(0);
@@ -387,4 +414,4 @@ listeners.get("windowpointercancel")(pointer(13, 1));
 listeners.get("windowpointerup")(pointer(13, 1));
 tapEvents.get("click")({target: targets[1], detail: 0});
 assert.deepEqual(taps, [[1, false], [0, false], [1, true]], "Moving or cancelling a finger does not act, and keyboard activation works");
-console.log("Verified the same-screen race, nineteen validated targets, scoring, queue limit, and simultaneous tap dispatch.");
+console.log("Verified the same-screen race, four starting layouts, seventeen shared targets, scoring, queue limit, and simultaneous tap dispatch.");
