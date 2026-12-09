@@ -314,25 +314,39 @@ assert.equal(run('isGoal([[],[],[],["5","+2"]], {target:7,height:2,multiplicatio
   "A late answer with the right value and height still needs the assigned multiplication count");
 assert.equal(run('isGoal([[],[],[],["5","×2"]], {target:10,height:2,multiplications:1})'), true);
 
+createBattle();
+const openingPlayers = read("match.players");
+assert.notEqual(openingPlayers[0].level.target, openingPlayers[1].level.target, 'Opponents solve different numeric goals');
+assert.notDeepEqual(openingPlayers[0].piles.flat().sort(), openingPlayers[1].piles.flat().sort(),
+  'An opposing hand uses different cards even after ignoring their order');
+
 const observedLayouts = new Set();
-const scoresBySeed = new Set();
+const schedulesBySeed = new Set();
 for (const random of [0, 0.24, 0.5, 0.75, 0.999]) {
   createBattle(random);
   const questions = read("match.questions");
   assert.equal(questions.length, 17);
-  assert.equal(new Set(questions.map(q => q.target)).size, 17);
-  scoresBySeed.add(questions.map(q => q.target).join(','));
+  const targets = questions.flatMap(q => q.hands.map(hand => hand.target));
+  assert.equal(new Set(targets).size, 34, 'Both players get distinct targets throughout the match');
+  schedulesBySeed.add(targets.join(','));
   assert(questions.slice(0, 3).every(q => q.height === 3 && q.minimum === 2));
   assert(questions.slice(3, 5).every(q => q.height === 4 && q.minimum === 3));
   assert.deepEqual(questions.slice(5, 7).map(q => q.multiplications), [1, 1]);
   assert.deepEqual(questions.slice(7).map(q => q.multiplications).sort(), [1, 1, 1, 1, 2, 2, 2, 2, 2, 2]);
   for (const [round, question] of questions.entries()) {
-    const starts = question.layouts.map(layout => layout.piles);
-    const grouping = piles => piles.slice(0, 3).map(pile => pile.slice().sort().join(',')).sort();
-    assert.notDeepEqual(grouping(starts[0]), grouping(starts[1]), 'Both players get different groups on every new puzzle');
-    for (const [side, piles] of starts.entries()) {
-      assert.deepEqual(piles.map(pile => pile.length), [2, 2, 1, 0]);
-      const tiles = piles.flat();
+    const [left, right] = question.hands;
+    assert(Math.abs(left.target - right.target) >= 3, 'Opposing targets are separated by at least three');
+    assert.notEqual(left.piles.findIndex(pile => pile.length === 1), right.piles.findIndex(pile => pile.length === 1),
+      'The single-block towers appear in different positions');
+    const numberTower = hand => hand.piles.findIndex(pile => pile.some(tile => /^\d+$/.test(tile)));
+    assert.notEqual(numberTower(left), numberTower(right), 'The starting numbers appear in different towers');
+    for (const [side, {piles, multiplicationAttack}] of question.hands.entries()) {
+      assert.equal(piles[3].length, 0);
+      assert.deepEqual(piles.slice(0, 3).map(pile => pile.length).sort(), [1, 2, 2]);
+      const tiles = piles.flat().sort();
+      const other = question.hands[1 - side].piles.flat();
+      assert(tiles.filter(tile => other.includes(tile)).length <= 2, 'At least three opposing tiles differ');
+      assert.notEqual(tiles.find(tile => /^\d+$/.test(tile)), other.find(tile => /^\d+$/.test(tile)));
       if (round < 5) {
         assert(!tiles.some(tile => tile.startsWith('×')), 'The first five questions have no multiplication blocks');
         assert.equal(tiles.some(tile => tile.startsWith('−')), round >= 3, 'Subtraction follows the first three addition questions');
@@ -341,37 +355,42 @@ for (const random of [0, 0.24, 0.5, 0.75, 0.999]) {
         assert.equal(tiles.filter(tile => tile.startsWith('×')).length, 1, 'The first multiplication questions offer one multiplication block');
       }
       observedLayouts.add(JSON.stringify(piles));
-      if (round) assert.notDeepEqual(piles, questions[round - 1].layouts[side].piles);
-    }
-    if (round < 7) {
-      assert.equal(question.multiplicationRecipes, undefined, 'No multiplication attacks during the warm-up and introduction');
-    } else {
-      assert(["×2", "×3"].includes(question.multiplicationRecipes[0][1]));
-      assert.equal(question.multiplicationRecipes[0][1], question.multiplicationRecipes[1][1]);
+      if (round) assert.notDeepEqual(tiles, questions[round - 1].hands[side].piles.flat().sort());
+      if (round < 7) {
+        assert.equal(multiplicationAttack, undefined, 'No multiplication attacks during the warm-up and introduction');
+      } else {
+        assert.match(multiplicationAttack[1], /^×[23]$/);
+        assert.equal(multiplicationAttack[1], question.hands[1 - side].multiplicationAttack[1]);
+      }
     }
   }
 }
 assert(observedLayouts.size > 4, 'The generator varies the numeric blocks as well as their arrangement');
-assert(scoresBySeed.size > 1, 'Starting a new match can produce a different sequence of numeric targets');
+assert(schedulesBySeed.size > 1, 'Starting a new match can produce a different sequence of numeric targets');
 
 createBattle();
 const assignedStarts = read("match.players.map(player => player.piles)");
-const freshStart = side => read(`match.questions[match.players[${side}].round].layouts[${side}].piles`);
+const freshStart = side => read(`match.questions[match.players[${side}].round].hands[${side}].piles`);
 run(`
-  for (const question of match.questions) {
-    const {target, height, minimum, multiplications, regularRecipes, multiplicationRecipes} = question;
-    const level = {target, height, multiplications, rule: "flip"};
-    for (const {family, towerOrder, piles} of question.layouts) {
+  for (const [round, question] of match.questions.entries()) {
+    const {height, minimum, multiplications, hands} = question;
+    for (const {target, piles, regularAttack, multiplicationAttack} of hands) {
+      const level = {target, height, multiplications, rule: "flip"};
       if (shortest(piles, level, minimum)?.moves.length !== minimum) {
-        throw Error("Invalid generated puzzle: " + target + " / " + height + " / layout " + family);
+        throw Error("Invalid generated puzzle: " + target + " / " + height);
       }
-      if (regularRecipes[family][1].startsWith("×")) throw Error("Regular attack exceeds multiplication limit");
-      for (const recipes of multiplicationRecipes ? [regularRecipes, multiplicationRecipes] : [regularRecipes]) {
-        const [source, attack] = recipes[family];
+      if (round < 3 && shortest(piles, {...level, rule: "bundle"}, 2)?.moves.length !== 2) {
+        throw Error("An opening hand should be solvable without flipping");
+      }
+      if (regularAttack[1].startsWith("×")) throw Error("Regular attack exceeds multiplication limit");
+      for (const [tower, attack] of [regularAttack, multiplicationAttack].filter(Boolean)) {
         const withAttack = copyPiles(piles);
-        withAttack[towerOrder.indexOf(source)].splice(1, 0, attack);
+        withAttack[tower].splice(1, 0, attack);
         if (shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
-          throw Error("Invalid generated attack: " + target + " / " + height + " / layout " + family);
+          throw Error("Invalid generated attack: " + target + " / " + height);
+        }
+        if (round < 3 && shortest(withAttack, {...level, rule: "bundle"}, 3)?.moves.length !== 3) {
+          throw Error("An attacked opening hand should still be solvable without flipping");
         }
       }
     }
@@ -401,10 +420,9 @@ solveBattle(1);
 assert.equal(run("match.players[1].attacked"), true);
 assert.equal(run("match.players[1].pending"), 1);
 assert.equal(run("match.players[1].piles.flat().length"), 6);
-const [attackedTower, addedTile] = read("match.questions[1].regularRecipes[match.questions[1].layouts[1].family]");
-const actualTower = read("match.questions[1].layouts[1].towerOrder").indexOf(attackedTower);
+const [attackedTower, addedTile] = read("match.questions[1].hands[1].regularAttack");
 const expectedAttack = freshStart(1);
-expectedAttack[actualTower].splice(1, 0, addedTile);
+expectedAttack[attackedTower].splice(1, 0, addedTile);
 assert.deepEqual(read("match.players[1].piles"), expectedAttack, "An attack follows the recipient's layout without covering the top card");
 solveBattle(1);
 assert.equal(run("match.players[1].score"), 4, "The real attacked board still scores two points");
@@ -495,4 +513,4 @@ listeners.get("windowpointercancel")(pointer(13, 1));
 listeners.get("windowpointerup")(pointer(13, 1));
 tapEvents.get("click")({target: targets[1], detail: 0});
 assert.deepEqual(taps, [[1, false], [0, false], [1, true]], "Moving or cancelling a finger does not act, and keyboard activation works");
-console.log("Verified the same-screen race, fresh starting layouts, seventeen shared targets and late multiplication, scoring, queue limit, and simultaneous tap dispatch.");
+console.log("Verified distinct hands and targets in all seventeen rounds, fair move counts, late multiplication, scoring, queue limit, and simultaneous tap dispatch.");

@@ -3,111 +3,124 @@ const EquationTowerBattle = (() => {
   const queueLimit = 2;
   const multiplicationLimit = 2;
   const finishNames = ["神步破關", "完美疊塔", "精準出擊"];
-  const standardTiles = ["5", "×4", "×3", "+1", "+2"];
-  // [target, height, minimum, regular recipes, multiplication recipes, required × count, starting tiles]
-  // Recipes are [source tower, tile] pairs in starting family order.
-  const additionTiles = ["5", "+4", "+3", "+1", "+2"];
-  const additionQuestions = [
-    [11, 3, 2, [[0, "+5"], [1, "+5"]], undefined, undefined, additionTiles],
-    [12, 3, 2, [[0, "+6"], [1, "+6"]], undefined, undefined, additionTiles],
-    [10, 3, 2, [[0, "+2"], [1, "+2"]], undefined, undefined, ["6", "+3", "+1", "+2", "+4"]]
+  // Each hand lists the target, tiles in 2-2-1 order, and the tower and tile
+  // for each attack. Both hands in a pair share the same minimum step count.
+  const additionPairs = [
+    [[21, ["+4", "+5", "8", "+9", "+1"], [1, "+8"]],
+      [17, ["+2", "+9", "7", "+8", "+6"], [1, "+1"]]],
+    [[10, ["+8", "+1", "2", "+5", "+3"], [1, "+7"]],
+      [13, ["3", "+6", "+4", "+2", "+9"], [0, "+8"]]],
+    [[20, ["9", "+3", "+2", "+9", "+1"], [1, "+8"]],
+      [16, ["2", "+9", "+5", "+7", "+8"], [0, "+7"]]]
   ];
-  const subtractionQuestions = [
-    [5, 4, 3, [[1, "−3"], [0, "+2"]], undefined, undefined, ["5", "+4", "−3", "+1", "+2"]],
-    [7, 4, 3, [[1, "−2"], [0, "+3"]], undefined, undefined, ["5", "+4", "−2", "+1", "+3"]]
+  const subtractionPairs = [
+    [[9, ["+5", "−1", "+1", "+7", "4"], [0, "−7"]],
+      [15, ["+5", "+6", "+8", "−1", "3"], [1, "+1"]]],
+    [[12, ["+1", "−2", "4", "+3", "+4"], [1, "+6"]],
+      [6, ["+3", "−5", "2", "+4", "+6"], [0, "+3"]]]
   ];
-  const firstMultiplicationTiles = ["5", "×4", "−3", "+1", "+2"];
-  const firstMultiplicationQuestions = [
-    [19, 4, 3, [[0, "+2"], [1, "+2"]], undefined, 1, firstMultiplicationTiles],
-    [20, 5, 3, [[0, "+2"], [0, "+2"]], undefined, 1, firstMultiplicationTiles]
+  // [height, minimum, required multiplication count, pair of hands]
+  const introductoryMultiplication = [
+    [4, 3, 1, [[23, ["8", "+5", "−5", "+3", "×4"], [0, "+3"]],
+      [19, ["+1", "×2", "−2", "10", "+6"], [0, "+1"]]]],
+    [5, 3, 1, [[31, ["×4", "+5", "−3", "+4", "10"], [0, "+3"]],
+      [28, ["3", "+5", "+6", "×4", "−4"], [1, "+9"]]]]
   ];
-  const lateQuestions = [
-    [13, 3, 3, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]], 1],
-    [9, 3, 4, [[0, "+4"], [1, "+4"]], [[0, "×3"], [1, "×3"]], 1],
-    [26, 4, 3, [[0, "+2"], [1, "+2"]], [[0, "×3"], [1, "×3"]], 2],
-    [27, 5, 3, [[0, "+2"], [0, "+2"]], [[1, "×3"], [1, "×3"]], 2],
-    [25, 5, 3, [[0, "+2"], [0, "−4"]], [[1, "×2"], [1, "×2"]], 2],
-    [21, 5, 4, [[0, "+5"], [0, "+2"]], [[0, "×2"], [1, "×2"]], 2],
-    [29, 4, 4, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]], 2],
-    [30, 5, 4, [[0, "+4"], [0, "+2"]], [[0, "×2"], [1, "×2"]], 2]
+  const latePairs = [
+    [3, 3, 1, [[8, ["×5", "+7", "×2", "10", "−1"], [1, "+4"], [1, "×2"]],
+      [29, ["8", "+5", "−8", "×5", "×3"], [0, "−6"], [0, "×2"]]]],
+    [3, 3, 1, [[24, ["×5", "+6", "×3", "9", "+5"], [1, "+2"], [1, "×3"]],
+      [47, ["8", "+7", "+2", "×4", "×5"], [0, "+3"], [0, "×3"]]]],
+    [3, 4, 1, [[18, ["×5", "×4", "+2", "4", "−8"], [1, "−6"], [1, "×2"]],
+      [53, ["+3", "10", "+7", "×5", "×2"], [0, "+9"], [0, "×2"]]]],
+    [3, 4, 1, [[42, ["+2", "10", "×3", "×4", "+6"], [0, "+5"], [0, "×3"]],
+      [22, ["×4", "×2", "9", "+4", "+3"], [1, "+5"], [1, "×3"]]]],
+    [4, 3, 2, [[33, ["3", "×4", "×3", "+2", "+7"], [0, "+7"], [0, "×3"]],
+      [38, ["×2", "7", "+5", "×4", "+1"], [0, "+10"], [0, "×3"]]]],
+    [5, 3, 2, [[51, ["+4", "−1", "×2", "8", "×3"], [0, "+4"], [1, "×2"]],
+      [26, ["+2", "3", "×2", "×4", "+7"], [0, "+2"], [1, "×2"]]]],
+    [5, 3, 2, [[41, ["×3", "3", "+2", "×4", "+3"], [1, "+2"], [1, "×3"]],
+      [11, ["+2", "−3", "2", "×5", "×2"], [1, "−3"], [0, "×3"]]]],
+    [5, 4, 2, [[43, ["2", "×5", "×4", "+4", "+5"], [0, "+7"], [0, "×2"]],
+      [46, ["×4", "4", "+6", "×5", "+3"], [1, "+6"], [0, "×2"]]]],
+    [4, 4, 2, [[54, ["×5", "+5", "−6", "6", "×2"], [1, "+10"], [1, "×3"]],
+      [45, ["×4", "5", "+2", "+4", "×5"], [0, "−7"], [0, "×3"]]]],
+    [5, 4, 2, [[48, ["×3", "+7", "5", "+7", "×4"], [1, "−2"], [1, "×2"]],
+      [14, ["+3", "×2", "×4", "10", "−4"], [0, "+1"], [1, "×2"]]]]
   ];
 
-  // Scaling the number and every additive operand leaves the legal move graph
-  // unchanged and scales every valid answer, including on attacked boards.
-  function scaleTile(tile, scale) {
+  // Scaling additive operands and the number scales all answers and preserves
+  // the number of moves on both the starting and attacked boards.
+  function doubleTile(tile) {
     if (tile.startsWith("×")) return tile;
-    if (isNumber(tile)) return String(Number(tile) * scale);
-    return tile[0] + Number(tile.slice(1)) * scale;
-  }
-
-  function drawVariant(template, usedTargets, random, reservedTargets, maxScale) {
-    const [target] = template;
-    const scales = [1, 2, 3].filter(scale => {
-      const answer = target * scale;
-      return scale <= maxScale && answer <= 99 && !usedTargets.has(answer)
-        && (scale === 1 || !reservedTargets.has(answer));
-    });
-    if (!scales.length) throw new Error("No unused competition target");
-    const scale = scales[Math.floor(random() * scales.length)];
-    usedTargets.add(target * scale);
-    return {template, scale};
+    if (isNumber(tile)) return String(Number(tile) * 2);
+    return tile[0] + Number(tile.slice(1)) * 2;
   }
 
   function createQuestions(random) {
-    const usedTargets = new Set();
-    const templates = [...additionQuestions, ...subtractionQuestions, ...firstMultiplicationQuestions, ...lateQuestions];
-    const reservedTargets = new Set(templates.map(([target]) => target));
-    const draw = (template, maxScale = 3) => drawVariant(template, usedTargets, random, reservedTargets, maxScale);
-    // All templates keep their base target available. Draw the ones that need
-    // two variants first, while their second targets are also available.
-    const late = [
-      ...lateQuestions.filter(template => template[5] === 1).flatMap(template => [draw(template), draw(template)]),
-      ...lateQuestions.filter(template => template[5] === 2).map(template => draw(template))
+    const rounds = [
+      ...shuffle(additionPairs, random).map(pair => [3, 2, undefined, pair]),
+      ...shuffle(subtractionPairs, random).map(pair => [4, 3, undefined, pair]),
+      ...introductoryMultiplication,
+      ...shuffle(latePairs, random)
     ];
-    const early = [
-      ...shuffle(additionQuestions, random), ...shuffle(subtractionQuestions, random), ...firstMultiplicationQuestions
-    ].map(template => draw(template, 2));
-
-    let previous = null;
-    return [...early, ...shuffle(late, random)].map(({template, scale}) => {
-      const [baseTarget, height, minimum, regularRecipes, multiplicationRecipes, multiplications, tiles = standardTiles] = template;
-      const [number, operator, second, third, fourth] = tiles.map(tile => scaleTile(tile, scale));
-      const startingFamilies = [
-        [[number, operator], [second, third], [fourth], []],
-        [[fourth, third], [number, operator], [second], []]
-      ];
-      const families = shuffle([0, 1], random);
-      const layouts = families.map((family, side) => {
-        let first = random() < 0.5 ? 1 : 0;
-        const last = previous?.layouts[side];
-        if (previous?.tiles === tiles && previous.scale === scale && last.family === family && last.towerOrder[0] === first) {
-          first = 1 - first;
+    // Every unscaled target belongs to exactly one hand and stays available.
+    const reservedTargets = new Set(rounds.flatMap(([, , , pair]) => pair.map(([target]) => target)));
+    const usedTargets = new Set();
+    return rounds.map(([height, minimum, multiplications, pair]) => {
+      const variants = pair.map(([target, tiles, regularAttack, multiplicationAttack]) => {
+        const options = [{target, tiles, regularAttack, multiplicationAttack}];
+        const doubledTarget = target * 2;
+        if (multiplicationAttack && doubledTarget <= 99 && !reservedTargets.has(doubledTarget) && !usedTargets.has(doubledTarget)) {
+          const [tower, tile] = regularAttack;
+          options.push({
+            target: doubledTarget, tiles: tiles.map(doubleTile),
+            regularAttack: [tower, doubleTile(tile)], multiplicationAttack
+          });
         }
-        const towerOrder = [first, 1 - first, 2, 3];
-        const piles = towerOrder.map(source => startingFamilies[family][source]);
-        return {family, towerOrder, piles};
+        return options;
       });
-      previous = {scale, layouts, tiles};
-      return {
-        target: baseTarget * scale, height, minimum, multiplications, layouts,
-        regularRecipes: regularRecipes.map(([source, tile]) => [source, scaleTile(tile, scale)]),
-        multiplicationRecipes
-      };
+      const pairs = variants[0].flatMap(left => variants[1]
+        .filter(right => Math.abs(left.target - right.target) >= 3
+          && left.tiles.find(isNumber) !== right.tiles.find(isNumber)
+          && left.tiles.filter(tile => right.tiles.includes(tile)).length <= 2
+          && right.tiles.filter(tile => left.tiles.includes(tile)).length <= 2)
+        .map(right => [left, right]));
+      const dealt = shuffle(pairs[Math.floor(random() * pairs.length)], random);
+      const [leftNumber, rightNumber] = dealt.map(hand => Math.floor(hand.tiles.findIndex(isNumber) / 2));
+      const leftOrder = shuffle([0, 1, 2], random);
+      const [a, b, c] = shuffle([0, 1, 2], random);
+      // Across three rotations, each of the two positions can rule out one.
+      const rightOrder = [[a, b, c], [b, c, a], [c, a, b]].find(order =>
+        order.indexOf(2) !== leftOrder.indexOf(2) && order.indexOf(rightNumber) !== leftOrder.indexOf(leftNumber));
+      const hands = dealt.map((hand, side) => {
+        const stacks = [hand.tiles.slice(0, 2), hand.tiles.slice(2, 4), hand.tiles.slice(4)];
+        const order = side === 0 ? leftOrder : rightOrder;
+        const [regularSource, regularTile] = hand.regularAttack;
+        const [multiplicationSource, multiplicationTile] = hand.multiplicationAttack ?? [];
+        usedTargets.add(hand.target);
+        return {
+          target: hand.target,
+          piles: [...order.map(source => stacks[source]), []],
+          regularAttack: [order.indexOf(regularSource), regularTile],
+          multiplicationAttack: hand.multiplicationAttack && [order.indexOf(multiplicationSource), multiplicationTile]
+        };
+      });
+      return {height, minimum, multiplications, hands};
     });
   }
 
   function openQuestion(match, player) {
-    const question = match.questions[player.round];
-    const {target, height, minimum, multiplications, regularRecipes, multiplicationRecipes} = question;
+    const {height, minimum, multiplications, hands} = match.questions[player.round];
+    const {target, piles: start, regularAttack, multiplicationAttack} = hands[player.side];
     const attacked = player.pending > 0;
-    const {family, towerOrder, piles: start} = question.layouts[player.side];
     const piles = copyPiles(start);
     if (attacked) {
-      const useMultiplication = multiplicationRecipes && player.multiplicationUsed < multiplicationLimit;
-      const [source, tile] = (useMultiplication ? multiplicationRecipes : regularRecipes)[family];
+      const useMultiplication = multiplicationAttack && player.multiplicationUsed < multiplicationLimit;
+      const [tower, tile] = useMultiplication ? multiplicationAttack : regularAttack;
       if (useMultiplication) player.multiplicationUsed++;
       player.pending--;
-      piles[towerOrder.indexOf(source)].splice(1, 0, tile);
+      piles[tower].splice(1, 0, tile);
     }
     Object.assign(player, {
       level: {target, height, multiplications, rule: "flip", minimum: minimum + Number(attacked)},
@@ -229,7 +242,7 @@ const EquationTowerBattle = (() => {
       ? `${output.length} 層${value === null ? "・頂牌須是數字，下面接運算牌" : `・目前算出 ${value}`}${multiplicationStatus}`
       : "出貨塔目前是空的";
     return `<div class="battle-target" aria-label="本題任務">
-        <p>第 ${player.round + 1} 題</p><p>目標 <strong>${level.target}</strong></p>
+        <p class="battle-round">第 ${player.round + 1} 題</p><p class="battle-target-value">目標 <strong>${level.target}</strong></p>
         <p><strong>${level.height}</strong> 層</p>
         ${level.multiplications === undefined ? "" : `<p>用 <strong>${level.multiplications}</strong> 個 ×</p>`}
         <p><strong>${moves}</strong> 步</p>
@@ -245,8 +258,9 @@ const EquationTowerBattle = (() => {
 
   function mount(root) {
     let match = createMatch();
+    const portraits = ["life-mimi-avatar.webp", "life-cream-avatar.webp"];
     root.innerHTML = `<header class="battle-header">
-      <div><h1>方程式塔｜雙人競賽</h1><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
+      <div><h1>方程式塔 <span>雙人競賽</span></h1><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
       <div class="battle-actions">
         <button type="button" class="basic" id="battle-music-toggle" aria-label="背景音樂" aria-pressed="false">音樂：關</button>
         <button type="button" class="basic" id="battle-rules-open" aria-haspopup="dialog">遊戲規則</button>
@@ -255,11 +269,14 @@ const EquationTowerBattle = (() => {
     </header>
     <p class="battle-result" role="status" tabindex="-1" hidden></p>
     <div class="battle-players">${match.players.map((player, index) => `<article class="battle-player" data-player="${index}">
-      <h3>${player.name}</h3>
-      <div class="battle-hud"></div>
+      <div class="battle-console">
+        <h3><img src="../assets/cat-gallery/${portraits[index]}" alt="" width="48" height="48" draggable="false"> ${player.name}</h3>
+        <div class="battle-hud"></div>
+      </div>
       <p class="battle-feedback" aria-live="polite"></p>
       <div class="battle-board" tabindex="-1" aria-label="${player.name}的盤面"></div>
-    </article>`).join("")}<div class="battle-effects" aria-hidden="true"></div></div>
+    </article>`).join("")}</div>
+    <div class="battle-effects" aria-hidden="true"></div>
     <audio src="equation-tower-battle-music.wav" loop preload="none"></audio>`;
 
     const panels = Array.from(root.querySelectorAll("[data-player]"), panel => ({
@@ -290,12 +307,12 @@ const EquationTowerBattle = (() => {
     });
 
     function showAttack(index) {
-      const block = document.createElement("span");
-      block.className = "battle-attack";
-      block.dataset.sender = index;
-      effects.append(block);
-      // The shared reduced-motion styles also disable animationend.
-      setTimeout(() => block.remove(), 650);
+      const edge = document.createElement("span");
+      edge.className = "battle-attack";
+      edge.dataset.sender = index;
+      effects.append(edge);
+      // Remove the cue even when the browser suppresses CSS animations.
+      setTimeout(() => edge.remove(), 760);
     }
 
     function renderHud(index) {
