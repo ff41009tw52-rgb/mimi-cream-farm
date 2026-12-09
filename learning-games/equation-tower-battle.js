@@ -3,20 +3,23 @@ const EquationTowerBattle = (() => {
   const queueLimit = 2;
   const multiplicationLimit = 2;
   const finishNames = ["神步破關", "完美疊塔", "精準出擊"];
-  const startingFamilies = [
-    [["5", "×4"], ["×3", "+1"], ["+2"], []],
-    [["+2", "+1"], ["5", "×4"], ["×3"], []]
-  ];
-  // [target, height, ordinary minimum, regular recipes, optional multiplication recipes]
+  const standardTiles = ["5", "×4", "×3", "+1", "+2"];
+  // [target, height, minimum, regular recipes, multiplication recipes, required × count, starting tiles]
   // Recipes are [source tower, tile] pairs in starting family order.
-  const earlyQuestions = [
-    [22, 3, 2, [[0, "+2"], [1, "+2"]]],
-    [18, 4, 3, [[1, "+3"], [0, "+2"]]],
-    [12, 4, 3, [[1, "+3"], [0, "+2"]]],
-    [10, 4, 3, [[1, "−12"], [0, "−6"]]],
-    [63, 5, 3, [[0, "+1"], [0, "+2"]]],
-    [24, 5, 4, [[0, "+3"], [0, "+2"]]],
-    [19, 5, 4, [[0, "+3"], [0, "+2"]]]
+  const additionTiles = ["5", "+4", "+3", "+1", "+2"];
+  const additionQuestions = [
+    [11, 3, 2, [[0, "+5"], [1, "+5"]], undefined, undefined, additionTiles],
+    [12, 3, 2, [[0, "+6"], [1, "+6"]], undefined, undefined, additionTiles],
+    [10, 3, 2, [[0, "+2"], [1, "+2"]], undefined, undefined, ["6", "+3", "+1", "+2", "+4"]]
+  ];
+  const subtractionQuestions = [
+    [5, 4, 3, [[1, "−3"], [0, "+2"]], undefined, undefined, ["5", "+4", "−3", "+1", "+2"]],
+    [7, 4, 3, [[1, "−2"], [0, "+3"]], undefined, undefined, ["5", "+4", "−2", "+1", "+3"]]
+  ];
+  const firstMultiplicationTiles = ["5", "×4", "−3", "+1", "+2"];
+  const firstMultiplicationQuestions = [
+    [19, 4, 3, [[0, "+2"], [1, "+2"]], undefined, 1, firstMultiplicationTiles],
+    [20, 5, 3, [[0, "+2"], [0, "+2"]], undefined, 1, firstMultiplicationTiles]
   ];
   const lateQuestions = [
     [13, 3, 3, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]], 1],
@@ -37,11 +40,12 @@ const EquationTowerBattle = (() => {
     return tile[0] + Number(tile.slice(1)) * scale;
   }
 
-  function drawVariant(template, usedTargets, random, reservedTargets) {
+  function drawVariant(template, usedTargets, random, reservedTargets, maxScale) {
     const [target] = template;
     const scales = [1, 2, 3].filter(scale => {
       const answer = target * scale;
-      return answer <= 99 && !usedTargets.has(answer) && (scale === 1 || !reservedTargets?.has(answer));
+      return scale <= maxScale && answer <= 99 && !usedTargets.has(answer)
+        && (scale === 1 || !reservedTargets.has(answer));
     });
     if (!scales.length) throw new Error("No unused competition target");
     const scale = scales[Math.floor(random() * scales.length)];
@@ -51,31 +55,39 @@ const EquationTowerBattle = (() => {
 
   function createQuestions(random) {
     const usedTargets = new Set();
-    const earlyTargets = new Set(earlyQuestions.map(([target]) => target));
-    const early = shuffle(earlyQuestions, random).map(template => drawVariant(template, usedTargets, random, earlyTargets));
-    const singleMultiplication = lateQuestions.filter(template => template[5] === 1);
-    const doubleMultiplication = lateQuestions.filter(template => template[5] === 2);
+    const templates = [...additionQuestions, ...subtractionQuestions, ...firstMultiplicationQuestions, ...lateQuestions];
+    const reservedTargets = new Set(templates.map(([target]) => target));
+    const draw = (template, maxScale = 3) => drawVariant(template, usedTargets, random, reservedTargets, maxScale);
+    // All templates keep their base target available. Draw the ones that need
+    // two variants first, while their second targets are also available.
     const late = [
-      ...singleMultiplication.flatMap(template => [
-        drawVariant(template, usedTargets, random),
-        drawVariant(template, usedTargets, random)
-      ]),
-      ...doubleMultiplication.map(template => drawVariant(template, usedTargets, random))
+      ...lateQuestions.filter(template => template[5] === 1).flatMap(template => [draw(template), draw(template)]),
+      ...lateQuestions.filter(template => template[5] === 2).map(template => draw(template))
     ];
+    const early = [
+      ...shuffle(additionQuestions, random), ...shuffle(subtractionQuestions, random), ...firstMultiplicationQuestions
+    ].map(template => draw(template, 2));
 
     let previous = null;
     return [...early, ...shuffle(late, random)].map(({template, scale}) => {
-      const [baseTarget, height, minimum, regularRecipes, multiplicationRecipes, multiplications] = template;
+      const [baseTarget, height, minimum, regularRecipes, multiplicationRecipes, multiplications, tiles = standardTiles] = template;
+      const [number, operator, second, third, fourth] = tiles.map(tile => scaleTile(tile, scale));
+      const startingFamilies = [
+        [[number, operator], [second, third], [fourth], []],
+        [[fourth, third], [number, operator], [second], []]
+      ];
       const families = shuffle([0, 1], random);
       const layouts = families.map((family, side) => {
         let first = random() < 0.5 ? 1 : 0;
         const last = previous?.layouts[side];
-        if (previous?.scale === scale && last.family === family && last.towerOrder[0] === first) first = 1 - first;
+        if (previous?.tiles === tiles && previous.scale === scale && last.family === family && last.towerOrder[0] === first) {
+          first = 1 - first;
+        }
         const towerOrder = [first, 1 - first, 2, 3];
-        const piles = towerOrder.map(source => startingFamilies[family][source].map(tile => scaleTile(tile, scale)));
+        const piles = towerOrder.map(source => startingFamilies[family][source]);
         return {family, towerOrder, piles};
       });
-      previous = {scale, layouts};
+      previous = {scale, layouts, tiles};
       return {
         target: baseTarget * scale, height, minimum, multiplications, layouts,
         regularRecipes: regularRecipes.map(([source, tile]) => [source, scaleTile(tile, scale)]),
@@ -236,6 +248,7 @@ const EquationTowerBattle = (() => {
     root.innerHTML = `<header class="battle-header">
       <div><h1>方程式塔｜雙人競賽</h1><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
       <div class="battle-actions">
+        <button type="button" class="basic" id="battle-music-toggle" aria-label="背景音樂" aria-pressed="false">音樂：關</button>
         <button type="button" class="basic" id="battle-rules-open" aria-haspopup="dialog">遊戲規則</button>
         ${control("重新比賽", "restart", "", 'class="basic"')}
       </div>
@@ -246,7 +259,8 @@ const EquationTowerBattle = (() => {
       <div class="battle-hud"></div>
       <p class="battle-feedback" aria-live="polite"></p>
       <div class="battle-board" tabindex="-1" aria-label="${player.name}的盤面"></div>
-    </article>`).join("")}</div>`;
+    </article>`).join("")}<div class="battle-effects" aria-hidden="true"></div></div>
+    <audio src="equation-tower-battle-music.wav" loop preload="none"></audio>`;
 
     const panels = Array.from(root.querySelectorAll("[data-player]"), panel => ({
       hud: panel.querySelector(".battle-hud"),
@@ -254,9 +268,36 @@ const EquationTowerBattle = (() => {
       board: panel.querySelector(".battle-board")
     }));
     const result = root.querySelector(".battle-result");
+    const effects = root.querySelector(".battle-effects");
+    const music = root.querySelector("audio");
+    const musicToggle = root.querySelector("#battle-music-toggle");
     const setText = (node, message) => {
       if (node.textContent !== message) node.textContent = message;
     };
+    const updateMusicToggle = () => {
+      musicToggle.setAttribute("aria-pressed", String(!music.paused));
+      setText(musicToggle, music.paused ? "音樂：關" : "音樂：開");
+    };
+    music.addEventListener("play", updateMusicToggle);
+    music.addEventListener("pause", updateMusicToggle);
+    music.addEventListener("error", () => music.pause());
+    musicToggle.addEventListener("click", () => {
+      if (music.paused) {
+        music.play().catch(updateMusicToggle);
+      } else {
+        music.pause();
+      }
+    });
+
+    function showAttack(index) {
+      const block = document.createElement("span");
+      block.className = "battle-attack";
+      block.dataset.sender = index;
+      effects.append(block);
+      // The shared reduced-motion styles also disable animationend.
+      setTimeout(() => block.remove(), 650);
+    }
+
     function renderHud(index) {
       const {hud, feedback} = panels[index];
       const {score, charge, attacked, pending, multiplicationUsed, name, feedback: notice} = match.players[index];
@@ -290,6 +331,7 @@ const EquationTowerBattle = (() => {
       const {battleAction, value} = button.dataset;
       if (battleAction === "restart") {
         cancelTaps();
+        effects.replaceChildren();
         match = createMatch();
         result.hidden = true;
         setText(result, "");
@@ -302,6 +344,8 @@ const EquationTowerBattle = (() => {
       const previousRound = player.round;
       const previousPending = match.players[1 - index].pending;
       if (!act(match, index, battleAction, value)) return;
+      const attackSent = match.players[1 - index].pending > previousPending;
+      if (attackSent) showAttack(index);
       if (match.winner !== null) {
         cancelTaps();
         setText(result, `${player.name}獲勝！${match.players.map(side => `${side.name} ${side.score} 分`).join("・")}`);
@@ -312,7 +356,7 @@ const EquationTowerBattle = (() => {
       }
       renderHud(index);
       // Updating the other player's queue never replaces their playfield.
-      if (match.players[1 - index].pending !== previousPending) renderHud(1 - index);
+      if (attackSent) renderHud(1 - index);
       const maintainFocus = player.round === previousRound && player.pick;
       const focus = keyboard
         ? maintainFocus && (battleAction === "pick" || battleAction === "flip")

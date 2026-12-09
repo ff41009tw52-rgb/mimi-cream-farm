@@ -322,7 +322,9 @@ for (const random of [0, 0.24, 0.5, 0.75, 0.999]) {
   assert.equal(questions.length, 17);
   assert.equal(new Set(questions.map(q => q.target)).size, 17);
   scoresBySeed.add(questions.map(q => q.target).join(','));
-  assert(questions.slice(0, 7).every(q => q.multiplications === undefined));
+  assert(questions.slice(0, 3).every(q => q.height === 3 && q.minimum === 2));
+  assert(questions.slice(3, 5).every(q => q.height === 4 && q.minimum === 3));
+  assert.deepEqual(questions.slice(5, 7).map(q => q.multiplications), [1, 1]);
   assert.deepEqual(questions.slice(7).map(q => q.multiplications).sort(), [1, 1, 1, 1, 2, 2, 2, 2, 2, 2]);
   for (const [round, question] of questions.entries()) {
     const starts = question.layouts.map(layout => layout.piles);
@@ -330,10 +332,20 @@ for (const random of [0, 0.24, 0.5, 0.75, 0.999]) {
     assert.notDeepEqual(grouping(starts[0]), grouping(starts[1]), 'Both players get different groups on every new puzzle');
     for (const [side, piles] of starts.entries()) {
       assert.deepEqual(piles.map(pile => pile.length), [2, 2, 1, 0]);
+      const tiles = piles.flat();
+      if (round < 5) {
+        assert(!tiles.some(tile => tile.startsWith('×')), 'The first five questions have no multiplication blocks');
+        assert.equal(tiles.some(tile => tile.startsWith('−')), round >= 3, 'Subtraction follows the first three addition questions');
+      }
+      if (round >= 5 && round < 7) {
+        assert.equal(tiles.filter(tile => tile.startsWith('×')).length, 1, 'The first multiplication questions offer one multiplication block');
+      }
       observedLayouts.add(JSON.stringify(piles));
       if (round) assert.notDeepEqual(piles, questions[round - 1].layouts[side].piles);
     }
-    if (round >= 7) {
+    if (round < 7) {
+      assert.equal(question.multiplicationRecipes, undefined, 'No multiplication attacks during the warm-up and introduction');
+    } else {
       assert(["×2", "×3"].includes(question.multiplicationRecipes[0][1]));
       assert.equal(question.multiplicationRecipes[0][1], question.multiplicationRecipes[1][1]);
     }
