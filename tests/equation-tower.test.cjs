@@ -325,7 +325,7 @@ for (const familyRoll of [0.1, 0.9]) {
       }
       assert.equal(run("match.players[0].level.target"), run("match.players[1].level.target"));
       assert.equal(run("match.players[0].level.height"), run("match.players[1].level.height"));
-      assert.equal(run(`match.questions.slice(7).every(([, , , recipes]) =>
+      assert.equal(run(`match.questions.slice(7).every(([, , , , recipes]) =>
         ["×2", "×3"].includes(recipes[0][1]) && recipes[0][1] === recipes[1][1])`), true,
         "Both players always get the same multiplication block for any attack from question 8");
     }
@@ -338,15 +338,20 @@ run(`var rolls = [0.999, 0.999, 0.1];
 const assignedStarts = read("match.players.map(player => player.piles)");
 assert.equal(run("new Set(match.questions.map(([target]) => target)).size"), 17);
 run(`
-  for (const [target, height, minimum, attacks] of match.questions) {
+  for (const [target, height, minimum, regular, multiplication] of match.questions) {
+    const level = { target, height, rule: "flip" };
     for (const player of match.players) {
-      const [source, attack] = attacks[player.family];
-      const withAttack = copyPiles(player.piles);
-      withAttack[player.towerOrder.indexOf(source)].splice(1, 0, attack);
-      const level = { target, height, rule: "flip" };
-      if (shortest(player.piles, level, minimum)?.moves.length !== minimum ||
-          shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
+      if (shortest(player.piles, level, minimum)?.moves.length !== minimum) {
         throw Error("Invalid competition puzzle: " + target + " / " + height + " / layout " + player.family);
+      }
+      if (regular[player.family][1].startsWith("×")) throw Error("Regular attack exceeds multiplication limit");
+      for (const recipes of multiplication ? [regular, multiplication] : [regular]) {
+        const [source, attack] = recipes[player.family];
+        const withAttack = copyPiles(player.piles);
+        withAttack[player.towerOrder.indexOf(source)].splice(1, 0, attack);
+        if (shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
+          throw Error("Invalid competition attack: " + target + " / " + height + " / layout " + player.family);
+        }
       }
     }
   }
@@ -410,6 +415,28 @@ solveBattle(1);
 assert.equal(run("match.players[1].round"), 8);
 assert.equal(run("match.players[1].attacked"), false, "A late question stays ordinary when nothing is queued");
 assert.equal(run("match.players[1].piles.flat().length"), 5);
+
+createBattle();
+for (let i = 0; i < 6; i++) solveBattle(1, false);
+const incomingKinds = [];
+for (let attack = 0; attack < 3; attack++) {
+  solveBattle(0);
+  solveBattle(1, false);
+  const currentTiles = read("match.players[1].piles.flat()");
+  for (const tile of assignedStarts[1].flat()) {
+    const index = currentTiles.indexOf(tile);
+    assert.notEqual(index, -1);
+    currentTiles.splice(index, 1);
+  }
+  assert.equal(currentTiles.length, 1);
+  incomingKinds.push(currentTiles[0][0]);
+}
+assert.deepEqual(incomingKinds.slice(0, 2), ["×", "×"]);
+assert.match(incomingKinds[2], /^[+−]$/, "The third late attack switches to addition or subtraction");
+assert.deepEqual(read("match.players.map(player => player.multiplicationUsed)"), [0, 2]);
+createBattle();
+assert.deepEqual(read("match.players.map(player => player.multiplicationUsed)"), [0, 0], "Restart restores both multiplication allowances");
+
 
 const tapEvents = new Map();
 const targets = [0, 1].map(side => ({side, closest() { return this; }}));

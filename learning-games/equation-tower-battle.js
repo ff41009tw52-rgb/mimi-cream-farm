@@ -1,41 +1,45 @@
 const EquationTowerBattle = (() => {
   const winningScore = 17;
   const queueLimit = 2;
+  const multiplicationLimit = 2;
   const finishNames = ["神步破關", "完美疊塔", "精準出擊"];
   const startingFamilies = [
     [["5", "×4"], ["×3", "+1"], ["+2"], []],
     [["+2", "+1"], ["5", "×4"], ["×3"], []]
   ];
-  // [target, height, ordinary minimum, attack [source tower, tile] for each family]
+  // [target, height, ordinary minimum, regular recipes, optional multiplication recipes]
+  // Recipes are [source tower, tile] pairs in starting family order.
   const earlyQuestions = [
     [22, 3, 2, [[0, "+2"], [1, "+2"]]],
     [18, 4, 3, [[1, "+3"], [0, "+2"]]],
     [12, 4, 3, [[1, "+3"], [0, "+2"]]],
-    [10, 4, 3, [[1, "×2"], [0, "−6"]]],
+    [10, 4, 3, [[1, "−12"], [0, "−6"]]],
     [63, 5, 3, [[0, "+1"], [0, "+2"]]],
     [24, 5, 4, [[0, "+3"], [0, "+2"]]],
     [19, 5, 4, [[0, "+3"], [0, "+2"]]]
   ];
   const lateQuestions = [
-    [8, 3, 2, [[1, "×3"], [0, "×3"]]],
-    [23, 4, 2, [[0, "×3"], [0, "×3"]]],
-    [13, 3, 3, [[0, "×2"], [1, "×2"]]],
-    [26, 4, 3, [[0, "×3"], [1, "×3"]]],
-    [27, 5, 3, [[1, "×3"], [1, "×3"]]],
-    [25, 5, 3, [[1, "×2"], [1, "×2"]]],
-    [21, 5, 4, [[0, "×2"], [1, "×2"]]],
-    [29, 4, 4, [[0, "×2"], [1, "×2"]]],
-    [30, 5, 4, [[0, "×2"], [1, "×2"]]],
-    [9, 3, 4, [[0, "×3"], [1, "×3"]]]
+    [8, 3, 2, [[1, "+2"], [0, "+2"]], [[1, "×3"], [0, "×3"]]],
+    [23, 4, 2, [[0, "+2"], [0, "+2"]], [[0, "×3"], [0, "×3"]]],
+    [13, 3, 3, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]]],
+    [26, 4, 3, [[0, "+2"], [1, "+2"]], [[0, "×3"], [1, "×3"]]],
+    [27, 5, 3, [[0, "+2"], [0, "+2"]], [[1, "×3"], [1, "×3"]]],
+    [25, 5, 3, [[0, "+2"], [0, "−4"]], [[1, "×2"], [1, "×2"]]],
+    [21, 5, 4, [[0, "+5"], [0, "+2"]], [[0, "×2"], [1, "×2"]]],
+    [29, 4, 4, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]]],
+    [30, 5, 4, [[0, "+4"], [0, "+2"]], [[0, "×2"], [1, "×2"]]],
+    [9, 3, 4, [[0, "+4"], [1, "+4"]], [[0, "×3"], [1, "×3"]]]
   ];
 
   function openQuestion(match, player) {
-    const [target, height, minimum, attacks] = match.questions[player.round];
+    const [target, height, minimum, regularRecipes, multiplicationRecipes] = match.questions[player.round];
     const attacked = player.pending > 0;
     const {family, towerOrder} = player;
     const piles = copyPiles(towerOrder.map(source => startingFamilies[family][source]));
     if (attacked) {
-      const [source, tile] = attacks[family];
+      const useMultiplication = multiplicationRecipes && player.multiplicationUsed < multiplicationLimit;
+      const [source, tile] = (useMultiplication ? multiplicationRecipes : regularRecipes)[family];
+      if (useMultiplication) player.multiplicationUsed++;
       player.pending--;
       piles[towerOrder.indexOf(source)].splice(1, 0, tile);
     }
@@ -50,7 +54,7 @@ const EquationTowerBattle = (() => {
     const players = ["橘咪咪", "白奶油"].map((name, side) => ({
       name, family: families[side],
       towerOrder: random() < 0.5 ? [1, 0, 2, 3] : [0, 1, 2, 3],
-      round: 0, score: 0, charge: 0, pending: 0, feedback: null
+      round: 0, score: 0, charge: 0, pending: 0, multiplicationUsed: 0, feedback: null
     }));
     const questions = [...shuffle(earlyQuestions, random), ...shuffle(lateQuestions, random)];
     const match = {players, questions, random, winner: null};
@@ -202,13 +206,13 @@ const EquationTowerBattle = (() => {
     };
     function renderHud(index) {
       const {hud, feedback} = panels[index];
-      const {score, charge, attacked, pending, name, feedback: notice} = match.players[index];
+      const {score, charge, attacked, pending, multiplicationUsed, name, feedback: notice} = match.players[index];
       hud.innerHTML = `<p class="battle-points"><strong>${score}</strong>／${winningScore} 分</p>
       <div class="battle-charge">
         <span>攻擊進度 <strong>${charge}%</strong></span>
         <progress max="100" value="${charge}" aria-label="${name}的攻擊進度"></progress>
       </div>
-      <p class="battle-queue" aria-live="polite">本題 ${attacked ? "＋1" : "0"}・待落 ${pending}／${queueLimit}</p>`;
+      <p class="battle-queue" aria-live="polite">本題 ${attacked ? "＋1" : "0"}・待落 ${pending}／${queueLimit}・乘法 ${multiplicationUsed}／${multiplicationLimit}</p>`;
       const message = notice ? [
         `${notice.title}！＋${notice.points} 分・攻擊進度＋${notice.progress}%`,
         notice.attack === "sent" ? "送出 1 塊" : notice.attack === "full" ? "對手待落已滿" : ""
