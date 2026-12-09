@@ -421,6 +421,8 @@ assert.equal(run("match.players[1].attacked"), true);
 assert.equal(run("match.players[1].pending"), 1);
 assert.equal(run("match.players[1].piles.flat().length"), 6);
 const [attackedTower, addedTile] = read("match.questions[1].hands[1].regularAttack");
+assert.equal(run("match.players[1].attackTower"), attackedTower,
+  "The landing cue identifies the precise tower even when two tiles have the same label");
 const expectedAttack = freshStart(1);
 expectedAttack[attackedTower].splice(1, 0, addedTile);
 assert.deepEqual(read("match.players[1].piles"), expectedAttack, "An attack follows the recipient's layout without covering the top card");
@@ -458,6 +460,7 @@ assert.match(lateCards[0], /^×[23]$/, "An incoming attack is a multiplication b
 solveBattle(1);
 assert.equal(run("match.players[1].round"), 8);
 assert.equal(run("match.players[1].attacked"), false, "A late question stays ordinary when nothing is queued");
+assert.equal(run("match.players[1].attackTower"), null, "A question without a queued attack has no landing cue");
 assert.equal(run("match.players[1].piles.flat().length"), 5);
 assert(["1", "2"].includes(String(run("match.players[1].level.multiplications"))),
   "Late questions require multiplication even when no opponent attack is pending");

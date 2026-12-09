@@ -119,9 +119,10 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
   column-gap: clamp(6px, 1vw, 15px);
   row-gap: 2px;
 }
-.battle-points { white-space: nowrap; font-size: .81rem; font-variant-numeric: tabular-nums; }
+.battle-points { position: relative; white-space: nowrap; font-size: .81rem; font-variant-numeric: tabular-nums; }
 .battle-points strong { color: var(--player-light); font-size: 1.65rem; line-height: 1; font-weight: 920; }
 .battle-charge {
+  position: relative;
   display: grid;
   align-content: center;
   gap: 3px;
@@ -142,7 +143,7 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
 .battle-charge progress::-webkit-progress-value { background: var(--player-light); border-radius: 8px; }
 .battle-charge progress::-moz-progress-bar { background: var(--player-light); border-radius: 8px; }
 .battle-queue, .battle-feedback, .battle-readout { font-size: .78rem; font-variant-numeric: tabular-nums; }
-.battle-queue { grid-column: 1 / -1; color: #fff4e3; }
+.battle-queue { position: relative; grid-column: 1 / -1; color: #fff4e3; }
 .battle-feedback {
   display: flex;
   align-items: center;
@@ -192,7 +193,7 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
   font-weight: 900;
   text-align: center;
 }
-.battle-goal { background: #ede2c1; border-color: #c8a76f; }
+.battle-goal { position: relative; background: #ede2c1; border-color: #c8a76f; }
 .battle-goal h4 { color: #5f421f; border-color: #c8a76f; }
 .battle-stack {
   display: flex;
@@ -240,6 +241,69 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
 .battle-controls { display: flex; gap: 5px; flex-wrap: wrap; }
 .battle-controls .basic { min-height: 44px; padding-inline: 8px; border-color: var(--player-edge); }
 
+.battle-goal-cue, .battle-charge-cue, .battle-landing-cue {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.battle-goal-cue {
+  border: 2px solid var(--player-accent);
+  box-shadow: inset 0 0 14px var(--player-light);
+  animation: battle-cue-fade 530ms ease-out both;
+}
+.battle-goal-cue.battle-cue-optimal {
+  border: 3px solid #a96515;
+  box-shadow: inset 0 0 19px #ffda83, 0 0 9px #d28c42aa;
+}
+.battle-charge-cue {
+  border-bottom: 3px solid var(--player-light);
+  box-shadow: 0 3px 6px #ffffff80;
+  animation: battle-cue-fade 600ms ease-out both;
+}
+.battle-landing-cue {
+  z-index: 1;
+  border: 2px solid #fff4b3;
+  box-shadow: inset 0 0 0 2px var(--player-focus), 0 0 0 2px var(--player-focus);
+  animation: battle-cue-fade 760ms ease-out both;
+}
+.battle-point-cue, .battle-incoming-cue {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  padding: 1px 5px;
+  border: 1px solid var(--player-light);
+  border-radius: 5px;
+  font-size: .71rem;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.battle-point-cue {
+  bottom: calc(100% - 2px);
+  left: 0;
+  color: var(--player-dark);
+  background: #fff5dd;
+  animation: battle-cue-badge 730ms ease-out both;
+}
+.battle-point-cue.battle-cue-optimal { color: #4f2808; background: #ffdb88; }
+.battle-incoming-cue {
+  right: 0;
+  bottom: calc(100% - 2px);
+  color: var(--player-dark);
+  background: var(--player-light);
+  animation: battle-cue-badge 710ms ease-out .2s both;
+}
+@keyframes battle-cue-fade {
+  0%, 32% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes battle-cue-badge {
+  0% { opacity: 0; transform: translateY(2px); }
+  16%, 72% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; }
+}
 .battle-effects { position: fixed; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; }
 .battle-attack {
   --attack-color: #ff963b;
@@ -248,7 +312,7 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
   --attack-to: 70%;
   position: absolute;
   inset: 0;
-  animation: battle-edge-pulse 740ms ease-out both;
+  animation: battle-edge-pulse 600ms ease-out both;
 }
 .battle-attack[data-sender="1"] {
   --attack-color: #5fe5cf;
@@ -266,7 +330,7 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
   background:
     var(--edge-trail) center top / 100% clamp(8px, 1.5vw, 18px) no-repeat,
     var(--edge-trail) center bottom / 100% clamp(8px, 1.5vw, 18px) no-repeat;
-  animation: battle-edge-sweep 740ms cubic-bezier(.19,.76,.35,1) both;
+  animation: battle-edge-sweep 600ms cubic-bezier(.19,.76,.35,1) both;
 }
 @keyframes battle-edge-pulse {
   0% { opacity: .15; }

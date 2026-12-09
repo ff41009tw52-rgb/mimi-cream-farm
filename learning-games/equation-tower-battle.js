@@ -3,6 +3,13 @@ const EquationTowerBattle = (() => {
   const queueLimit = 2;
   const multiplicationLimit = 2;
   const finishNames = ["神步破關", "完美疊塔", "精準出擊"];
+  // [start pitch, end pitch, volume, duration in seconds, optional delay]
+  const cueSounds = {
+    clear: [[510, 390, .09, .10]],
+    optimal: [[570, 465, .11, .12], [850, 655, .07, .11, .045]],
+    send: [[260, 760, .055, .22]],
+    land: [[180, 95, .10, .12], [320, 170, .045, .08]]
+  };
   // Each hand lists the target, tiles in 2-2-1 order, and the tower and tile
   // for each attack. Both hands in a pair share the same minimum step count.
   const additionPairs = [
@@ -115,16 +122,18 @@ const EquationTowerBattle = (() => {
     const {target, piles: start, regularAttack, multiplicationAttack} = hands[player.side];
     const attacked = player.pending > 0;
     const piles = copyPiles(start);
+    let attackTower = null;
     if (attacked) {
       const useMultiplication = multiplicationAttack && player.multiplicationUsed < multiplicationLimit;
       const [tower, tile] = useMultiplication ? multiplicationAttack : regularAttack;
       if (useMultiplication) player.multiplicationUsed++;
       player.pending--;
       piles[tower].splice(1, 0, tile);
+      attackTower = tower;
     }
     Object.assign(player, {
       level: {target, height, multiplications, rule: "flip", minimum: minimum + Number(attacked)},
-      piles, attacked, moves: 0, pick: null, history: []
+      piles, attacked, attackTower, moves: 0, pick: null, history: []
     });
   }
 
@@ -262,7 +271,7 @@ const EquationTowerBattle = (() => {
     root.innerHTML = `<header class="battle-header">
       <div><h1>方程式塔 <span>雙人競賽</span></h1><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
       <div class="battle-actions">
-        <button type="button" class="basic" id="battle-music-toggle" aria-label="背景音樂" aria-pressed="false">音樂：關</button>
+        <button type="button" class="basic" id="battle-music-toggle" aria-label="背景音樂與音效" aria-pressed="false">聲音：關</button>
         <button type="button" class="basic" id="battle-rules-open" aria-haspopup="dialog">遊戲規則</button>
         ${control("重新比賽", "restart", "", 'class="basic"')}
       </div>
@@ -288,31 +297,70 @@ const EquationTowerBattle = (() => {
     const effects = root.querySelector(".battle-effects");
     const music = root.querySelector("audio");
     const musicToggle = root.querySelector("#battle-music-toggle");
+    let soundEngine;
     const setText = (node, message) => {
       if (node.textContent !== message) node.textContent = message;
     };
     const updateMusicToggle = () => {
       musicToggle.setAttribute("aria-pressed", String(!music.paused));
-      setText(musicToggle, music.paused ? "音樂：關" : "音樂：開");
+      setText(musicToggle, music.paused ? "聲音：關" : "聲音：開");
     };
     music.addEventListener("play", updateMusicToggle);
     music.addEventListener("pause", updateMusicToggle);
     music.addEventListener("error", () => music.pause());
     musicToggle.addEventListener("click", () => {
       if (music.paused) {
+        const AudioEngine = window.AudioContext || window.webkitAudioContext;
+        if (AudioEngine) {
+          try {
+            soundEngine ??= new AudioEngine();
+            soundEngine.resume().catch(() => {});
+          } catch {
+            soundEngine = undefined;
+          }
+        }
         music.play().catch(updateMusicToggle);
       } else {
         music.pause();
+        soundEngine?.suspend().catch(() => {});
       }
     });
 
-    function showAttack(index) {
-      const edge = document.createElement("span");
-      edge.className = "battle-attack";
-      edge.dataset.sender = index;
-      effects.append(edge);
+    function playCue(name, delay = 0) {
+      if (music.paused || soundEngine?.state !== "running") return;
+      const start = soundEngine.currentTime + delay;
+      for (const [from, to, volume, duration, offset = 0] of cueSounds[name]) {
+        const tone = soundEngine.createOscillator();
+        const envelope = soundEngine.createGain();
+        const at = start + offset;
+        tone.type = "triangle";
+        tone.frequency.setValueAtTime(from, at);
+        tone.frequency.exponentialRampToValueAtTime(to, at + duration);
+        envelope.gain.setValueAtTime(0, at);
+        envelope.gain.linearRampToValueAtTime(volume, at + .012);
+        envelope.gain.exponentialRampToValueAtTime(.001, at + duration);
+        tone.connect(envelope).connect(soundEngine.destination);
+        tone.start(at);
+        tone.stop(at + duration);
+      }
+    }
+
+    function addCue(anchor, className, duration, text = "") {
+      const cue = document.createElement("span");
+      cue.className = className;
+      cue.setAttribute("aria-hidden", "true");
+      cue.textContent = text;
+      anchor.append(cue);
       // Remove the cue even when the browser suppresses CSS animations.
-      setTimeout(() => edge.remove(), 760);
+      setTimeout(() => cue.remove(), duration);
+      return cue;
+    }
+
+    function showAttack(index) {
+      addCue(effects, "battle-attack", 620).dataset.sender = index;
+      addCue(panels[index].hud.querySelector(".battle-charge"), "battle-charge-cue", 620);
+      addCue(panels[1 - index].hud.querySelector(".battle-queue"), "battle-incoming-cue", 930, "待落 ＋1");
+      playCue("send", .09);
     }
 
     function renderHud(index) {
@@ -359,28 +407,42 @@ const EquationTowerBattle = (() => {
       const index = Number(button.closest("[data-player]").dataset.player);
       const player = match.players[index];
       const previousRound = player.round;
-      const previousPending = match.players[1 - index].pending;
+      const previousFeedback = player.feedback;
       if (!act(match, index, battleAction, value)) return;
-      const attackSent = match.players[1 - index].pending > previousPending;
-      if (attackSent) showAttack(index);
+      const cleared = player.feedback !== previousFeedback;
+      const attackSent = cleared && player.feedback.attack === "sent";
       if (match.winner !== null) {
         cancelTaps();
         setText(result, `${player.name}獲勝！${match.players.map(side => `${side.name} ${side.score} 分`).join("・")}`);
         result.hidden = false;
         renderAll();
         if (keyboard) result.focus({preventScroll: true});
-        return;
+      } else {
+        if (cleared) renderHud(index);
+        // Update the other player's queue without replacing their playfield.
+        if (attackSent) renderHud(1 - index);
+        const maintainFocus = player.round === previousRound && player.pick;
+        const focus = keyboard
+          ? maintainFocus && (battleAction === "pick" || battleAction === "flip")
+            ? `[data-battle-action="${battleAction}"][data-value="${value}"]`
+            : ".battle-board"
+          : null;
+        renderBoard(index, focus);
       }
-      renderHud(index);
-      // Updating the other player's queue never replaces their playfield.
-      if (attackSent) renderHud(1 - index);
-      const maintainFocus = player.round === previousRound && player.pick;
-      const focus = keyboard
-        ? maintainFocus && (battleAction === "pick" || battleAction === "flip")
-          ? `[data-battle-action="${battleAction}"][data-value="${value}"]`
-          : ".battle-board"
-        : null;
-      renderBoard(index, focus);
+      if (!cleared) return;
+
+      const {hud, board} = panels[index];
+      const {points} = player.feedback;
+      const strength = points === 2 ? " battle-cue-optimal" : "";
+      addCue(board.querySelector(".battle-goal"), `battle-goal-cue${strength}`, 550);
+      addCue(hud.querySelector(".battle-points"), `battle-point-cue${strength}`, 750, `＋${points} 分`);
+      playCue(points === 2 ? "optimal" : "clear");
+      if (attackSent) showAttack(index);
+      if (player.round !== previousRound && player.attackTower !== null) {
+        const block = board.querySelector(`[data-battle-action="pick"][data-value="${player.attackTower}-1"]`);
+        addCue(block, "battle-landing-cue", 780);
+        playCue("land", .18);
+      }
     });
     renderAll();
   }
