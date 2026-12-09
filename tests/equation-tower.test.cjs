@@ -47,6 +47,15 @@ assert.match(html, /先乘除，後加減/);
 assert.doesNotMatch(html, /加碼/);
 dialog.close();
 
+run("enter('normal', 2); actions.pick('1-1'); actions.flip(); actions.pick('1-0')");
+assert.deepEqual(read('state.piles[1]'), ['\u00d72', '+3'], 'Clicking the flipped preview should place it back in the same tower');
+assert.equal(run('state.history.length'), 1);
+assert.equal(run('state.pick'), null);
+run("actions.drop(2)");
+assert.equal(run('state.history.length'), 1, 'Placing again requires a new selection');
+run("actions.pick('1-1'); actions.drop(2)");
+assert.deepEqual(read('state.piles[2]'), ['\u00d72', '+3']);
+
 const hardLevels = read('hard');
 assert.deepEqual(hardLevels.map(level => level.proof.moves.length), [3, 4, 5, 6]);
 function playRoute(route) {

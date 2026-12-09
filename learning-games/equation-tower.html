@@ -731,7 +731,7 @@ function render(focus=null){
     </div>
     <div class="arena ${teaching?"lesson":""}">
       ${key}
-      <div class="towers${piles.some(stack=>stack.length>4)?" tall-pile":""}" style="--cols:${piles.length}">${piles.map(towerMarkup).join("")}</div>
+      <div class="towers${piles.some(stack=>stack.length>4)?" tall-pile":""}" style="--cols:${piles.length}" tabindex="-1">${piles.map(towerMarkup).join("")}</div>
     </div>
     <div class="controls">
       <div class="tool-actions" role="group" aria-label="盤面操作">
@@ -776,7 +776,10 @@ function select(arg){
     return;
   }
   const take=row+1;
-  if(state.pick?.from===from&&state.pick.flip&&take<=state.pick.take) return;
+  if(state.pick?.from===from&&state.pick.flip&&take<=state.pick.take){
+    commit(from);
+    return;
+  }
   if(state.pick?.from===from&&state.pick.take===take&&!state.pick.flip){
     state.pick=null;
     state.notice=null;
@@ -823,7 +826,8 @@ function commit(to,originRects=null){
     if(!level.isRandom) saveBest(level,history.length);
     if(level.steps&&history.length!==level.steps.length) throw Error("Tutorial step data");
   }
-  render(keyboard?(state.done?"[data-action=next]":activeLessonFocus()??`[data-tile="${move.to}-0"]`):null);
+  const moveFocus=move.flip?".towers":`[data-tile="${move.to}-0"]`;
+  render(keyboard?(state.done?"[data-action=next]":activeLessonFocus()??moveFocus):null);
   animateCards(rects,move);
   if(playedInFewestMoves()) celebrateBest();
 }
