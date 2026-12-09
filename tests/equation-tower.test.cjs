@@ -310,54 +310,68 @@ function solveBattle(side, optimal = true) {
   route.forEach(move => battleMove(side, move));
 }
 
+assert.equal(run('isGoal([[],[],[],["5","+2"]], {target:7,height:2,multiplications:1})'), false,
+  "A late answer with the right value and height still needs the assigned multiplication count");
+assert.equal(run('isGoal([[],[],[],["5","×2"]], {target:10,height:2,multiplications:1})'), true);
+
 const observedLayouts = new Set();
-for (const familyRoll of [0.1, 0.9]) {
-  for (const leftRoll of [0.1, 0.9]) {
-    for (const rightRoll of [0.1, 0.9]) {
-      run(`var rolls = [${familyRoll}, ${leftRoll}, ${rightRoll}];
-        var match = EquationTowerBattle.createMatch(() => rolls.shift() ?? 0.999);`);
-      const starts = read("match.players.map(player => player.piles)");
-      const grouping = piles => piles.slice(0, 3).map(pile => pile.slice().sort().join(',')).sort();
-      assert.notDeepEqual(grouping(starts[0]), grouping(starts[1]), "The two players get genuinely different groups of blocks");
-      for (const piles of starts) {
-        assert.deepEqual(piles.map(pile => pile.length), [2, 2, 1, 0]);
-        observedLayouts.add(JSON.stringify(piles));
-      }
-      assert.equal(run("match.players[0].level.target"), run("match.players[1].level.target"));
-      assert.equal(run("match.players[0].level.height"), run("match.players[1].level.height"));
-      assert.equal(run(`match.questions.slice(7).every(([, , , , recipes]) =>
-        ["×2", "×3"].includes(recipes[0][1]) && recipes[0][1] === recipes[1][1])`), true,
-        "Both players always get the same multiplication block for any attack from question 8");
+const scoresBySeed = new Set();
+for (const random of [0, 0.24, 0.5, 0.75, 0.999]) {
+  createBattle(random);
+  const questions = read("match.questions");
+  assert.equal(questions.length, 17);
+  assert.equal(new Set(questions.map(q => q.target)).size, 17);
+  scoresBySeed.add(questions.map(q => q.target).join(','));
+  assert(questions.slice(0, 7).every(q => q.multiplications === undefined));
+  assert.deepEqual(questions.slice(7).map(q => q.multiplications).sort(), [1, 1, 1, 1, 2, 2, 2, 2, 2, 2]);
+  for (const [round, question] of questions.entries()) {
+    const starts = question.layouts.map(layout => layout.piles);
+    const grouping = piles => piles.slice(0, 3).map(pile => pile.slice().sort().join(',')).sort();
+    assert.notDeepEqual(grouping(starts[0]), grouping(starts[1]), 'Both players get different groups on every new puzzle');
+    for (const [side, piles] of starts.entries()) {
+      assert.deepEqual(piles.map(pile => pile.length), [2, 2, 1, 0]);
+      observedLayouts.add(JSON.stringify(piles));
+      if (round) assert.notDeepEqual(piles, questions[round - 1].layouts[side].piles);
+    }
+    if (round >= 7) {
+      assert(["×2", "×3"].includes(question.multiplicationRecipes[0][1]));
+      assert.equal(question.multiplicationRecipes[0][1], question.multiplicationRecipes[1][1]);
     }
   }
 }
-assert.equal(observedLayouts.size, 4);
+assert(observedLayouts.size > 4, 'The generator varies the numeric blocks as well as their arrangement');
+assert(scoresBySeed.size > 1, 'Starting a new match can produce a different sequence of numeric targets');
 
-run(`var rolls = [0.999, 0.999, 0.1];
-  var match = EquationTowerBattle.createMatch(() => rolls.shift() ?? 0.999);`);
+createBattle();
 const assignedStarts = read("match.players.map(player => player.piles)");
-assert.equal(run("new Set(match.questions.map(([target]) => target)).size"), 17);
+const freshStart = side => read(`match.questions[match.players[${side}].round].layouts[${side}].piles`);
 run(`
-  for (const [target, height, minimum, regular, multiplication] of match.questions) {
-    const level = { target, height, rule: "flip" };
-    for (const player of match.players) {
-      if (shortest(player.piles, level, minimum)?.moves.length !== minimum) {
-        throw Error("Invalid competition puzzle: " + target + " / " + height + " / layout " + player.family);
+  for (const question of match.questions) {
+    const {target, height, minimum, multiplications, regularRecipes, multiplicationRecipes} = question;
+    const level = {target, height, multiplications, rule: "flip"};
+    for (const {family, towerOrder, piles} of question.layouts) {
+      if (shortest(piles, level, minimum)?.moves.length !== minimum) {
+        throw Error("Invalid generated puzzle: " + target + " / " + height + " / layout " + family);
       }
-      if (regular[player.family][1].startsWith("×")) throw Error("Regular attack exceeds multiplication limit");
-      for (const recipes of multiplication ? [regular, multiplication] : [regular]) {
-        const [source, attack] = recipes[player.family];
-        const withAttack = copyPiles(player.piles);
-        withAttack[player.towerOrder.indexOf(source)].splice(1, 0, attack);
+      if (regularRecipes[family][1].startsWith("×")) throw Error("Regular attack exceeds multiplication limit");
+      for (const recipes of multiplicationRecipes ? [regularRecipes, multiplicationRecipes] : [regularRecipes]) {
+        const [source, attack] = recipes[family];
+        const withAttack = copyPiles(piles);
+        withAttack[towerOrder.indexOf(source)].splice(1, 0, attack);
         if (shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
-          throw Error("Invalid competition attack: " + target + " / " + height + " / layout " + player.family);
+          throw Error("Invalid generated attack: " + target + " / " + height + " / layout " + family);
         }
       }
     }
   }
 `);
 
-for (let game = 0; game < 3; game++) solveBattle(0, false);
+for (let game = 0; game < 3; game++) {
+  const previous = read("match.players[0].piles");
+  solveBattle(0, false);
+  assert.notDeepEqual(read("match.players[0].piles"), previous, "The solver opens a fresh layout after every clear");
+  assert.deepEqual(read("match.players[0].piles"), freshStart(0));
+}
 assert.deepEqual(read("match.players.map(p => [p.score, p.charge, p.pending, p.attacked])"), [
   [3, 2, 0, false], [0, 0, 1, false]
 ]);
@@ -367,7 +381,7 @@ assert.deepEqual(read("match.players.map(p => [p.score, p.charge, p.pending])"),
 assert.equal(run("match.players[0].feedback.attack"), "full");
 assert.equal(run("match.players[0].feedback.title"), "精準出擊");
 const opponentBoard = read("match.players[1].piles");
-assert.deepEqual(read("match.players.map(player => player.piles)"), assignedStarts, "Each player starts later questions with their own layout");
+assert.deepEqual(opponentBoard, assignedStarts[1], "The other player can keep working on the original question");
 assert.equal(battleAct(1, "pick", "0-0"), true);
 assert.deepEqual(read("match.players[1].piles"), opponentBoard);
 assert.equal(battleAct(1, "cancel"), true);
@@ -375,9 +389,9 @@ solveBattle(1);
 assert.equal(run("match.players[1].attacked"), true);
 assert.equal(run("match.players[1].pending"), 1);
 assert.equal(run("match.players[1].piles.flat().length"), 6);
-const [attackedTower, addedTile] = read("match.questions[1][3][match.players[1].family]");
-const actualTower = read("match.players[1].towerOrder").indexOf(attackedTower);
-const expectedAttack = assignedStarts[1].map(pile => pile.slice());
+const [attackedTower, addedTile] = read("match.questions[1].regularRecipes[match.questions[1].layouts[1].family]");
+const actualTower = read("match.questions[1].layouts[1].towerOrder").indexOf(attackedTower);
+const expectedAttack = freshStart(1);
 expectedAttack[actualTower].splice(1, 0, addedTile);
 assert.deepEqual(read("match.players[1].piles"), expectedAttack, "An attack follows the recipient's layout without covering the top card");
 solveBattle(1);
@@ -401,7 +415,7 @@ assert.equal(run("match.players[1].pending"), 1);
 solveBattle(1);
 assert.equal(run("match.players[1].round"), 7);
 assert.equal(run("match.players[1].attacked"), true);
-const lateStarter = assignedStarts[1].flat();
+const lateStarter = freshStart(1).flat();
 const lateCards = read("match.players[1].piles.flat()");
 for (const card of lateStarter) {
   const index = lateCards.indexOf(card);
@@ -415,6 +429,8 @@ solveBattle(1);
 assert.equal(run("match.players[1].round"), 8);
 assert.equal(run("match.players[1].attacked"), false, "A late question stays ordinary when nothing is queued");
 assert.equal(run("match.players[1].piles.flat().length"), 5);
+assert(["1", "2"].includes(String(run("match.players[1].level.multiplications"))),
+  "Late questions require multiplication even when no opponent attack is pending");
 
 createBattle();
 for (let i = 0; i < 6; i++) solveBattle(1, false);
@@ -423,7 +439,7 @@ for (let attack = 0; attack < 3; attack++) {
   solveBattle(0);
   solveBattle(1, false);
   const currentTiles = read("match.players[1].piles.flat()");
-  for (const tile of assignedStarts[1].flat()) {
+  for (const tile of freshStart(1).flat()) {
     const index = currentTiles.indexOf(tile);
     assert.notEqual(index, -1);
     currentTiles.splice(index, 1);
@@ -467,4 +483,4 @@ listeners.get("windowpointercancel")(pointer(13, 1));
 listeners.get("windowpointerup")(pointer(13, 1));
 tapEvents.get("click")({target: targets[1], detail: 0});
 assert.deepEqual(taps, [[1, false], [0, false], [1, true]], "Moving or cancelling a finger does not act, and keyboard activation works");
-console.log("Verified the same-screen race, four starting layouts, seventeen shared targets, scoring, queue limit, and simultaneous tap dispatch.");
+console.log("Verified the same-screen race, fresh starting layouts, seventeen shared targets and late multiplication, scoring, queue limit, and simultaneous tap dispatch.");

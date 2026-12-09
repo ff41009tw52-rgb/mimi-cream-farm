@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f8f1e4">
 <title>方程式塔｜雙人競賽｜橘咪咪與白奶油</title>
 <link rel="stylesheet" href="equation-tower-base.css?v=tower-standalone-1">
-<link rel="stylesheet" href="equation-tower-battle.css?v=tower-standalone-1">
+<link rel="stylesheet" href="equation-tower-battle.css?v=tower-fresh-rounds">
 </head>
 <body>
 <main class="page battle-page">
@@ -19,15 +19,15 @@
 <dialog id="battle-rules" class="rules-dialog" aria-labelledby="battle-rules-title">
   <h2 id="battle-rules-title" tabindex="-1" autofocus>雙人競賽｜遊戲規則</h2>
   <dl>
-    <div><dt>兩人一起玩</dt><dd>兩人用不同的起始牌型，整局各自沿用。點一張牌選取它和上方的牌，再點目的塔。出貨塔要符合目標數和指定層數。</dd></div>
+    <div><dt>兩人一起玩</dt><dd>每題重新配牌，兩人牌面不同，目標相同。點一張牌選取它和上方的牌，再點目的塔。出貨塔要符合目標數和指定層數。第 8 題起，算式還須用到題目指定的 1 或 2 個乘號。</dd></div>
     <div><dt>怎麼得分</dt><dd>一般過關得 1 分，攻擊進度加 34%。用最少步數過關得 2 分，攻擊進度加 100%。先達 17 分獲勝。</dd></div>
-    <div><dt>攻擊怎麼落下</dt><dd>每滿 100% 送出 1 塊，剩下的進度保留。對手下一題才加入，每題最多 1 塊，待落最多 2 塊。第 8 題起優先加入乘法積木（×2 或 ×3）。每人每場最多收到 2 塊乘法積木，用完後改加加減積木。</dd></div>
+    <div><dt>攻擊怎麼落下</dt><dd>每滿 100% 送出 1 塊，剩下的進度保留。對手下一題才加入，每題最多 1 塊，待落最多 2 塊。第 8 題起，收到攻擊時優先加入乘法積木。每人每場最多收到 2 塊，用完後改加加減積木。</dd></div>
     <div><dt>怎麼算步數</dt><dd>放下一次算 1 步，原地翻轉也是 1 步。復原只回到上一個盤面，已用的步數照算。</dd></div>
   </dl>
   <form method="dialog"><button class="basic filled" type="submit">回到比賽</button></form>
 </dialog>
-<script src="equation-tower-core.js?v=tower-standalone-1"></script>
-<script src="equation-tower-battle.js?v=tower-multiplication-cap"></script>
+<script src="equation-tower-core.js?v=tower-fresh-rounds"></script>
+<script src="equation-tower-battle.js?v=tower-fresh-rounds"></script>
 <script>
 EquationTowerBattle.mount(document.querySelector("#battle"));
 const battleRules=document.querySelector("#battle-rules");

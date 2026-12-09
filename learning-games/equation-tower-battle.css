@@ -98,6 +98,7 @@
   min-height: calc(6 * var(--battle-tile) + 5 * var(--battle-gap));
 }
 #battle .tile { height: var(--battle-tile); min-height: var(--battle-tile); font-size: clamp(1.25rem, 3vw, 1.7rem); }
+#battle .tile-long { font-size: clamp(.92rem, 2.25vw, 1.4rem); padding-inline: 2px; }
 #battle .tile.selected { outline: 3px solid #285441; }
 .battle-place {
   min-height: 44px;

@@ -19,23 +19,77 @@ const EquationTowerBattle = (() => {
     [19, 5, 4, [[0, "+3"], [0, "+2"]]]
   ];
   const lateQuestions = [
-    [8, 3, 2, [[1, "+2"], [0, "+2"]], [[1, "×3"], [0, "×3"]]],
-    [23, 4, 2, [[0, "+2"], [0, "+2"]], [[0, "×3"], [0, "×3"]]],
-    [13, 3, 3, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]]],
-    [26, 4, 3, [[0, "+2"], [1, "+2"]], [[0, "×3"], [1, "×3"]]],
-    [27, 5, 3, [[0, "+2"], [0, "+2"]], [[1, "×3"], [1, "×3"]]],
-    [25, 5, 3, [[0, "+2"], [0, "−4"]], [[1, "×2"], [1, "×2"]]],
-    [21, 5, 4, [[0, "+5"], [0, "+2"]], [[0, "×2"], [1, "×2"]]],
-    [29, 4, 4, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]]],
-    [30, 5, 4, [[0, "+4"], [0, "+2"]], [[0, "×2"], [1, "×2"]]],
-    [9, 3, 4, [[0, "+4"], [1, "+4"]], [[0, "×3"], [1, "×3"]]]
+    [13, 3, 3, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]], 1],
+    [9, 3, 4, [[0, "+4"], [1, "+4"]], [[0, "×3"], [1, "×3"]], 1],
+    [26, 4, 3, [[0, "+2"], [1, "+2"]], [[0, "×3"], [1, "×3"]], 2],
+    [27, 5, 3, [[0, "+2"], [0, "+2"]], [[1, "×3"], [1, "×3"]], 2],
+    [25, 5, 3, [[0, "+2"], [0, "−4"]], [[1, "×2"], [1, "×2"]], 2],
+    [21, 5, 4, [[0, "+5"], [0, "+2"]], [[0, "×2"], [1, "×2"]], 2],
+    [29, 4, 4, [[0, "+1"], [1, "+1"]], [[0, "×2"], [1, "×2"]], 2],
+    [30, 5, 4, [[0, "+4"], [0, "+2"]], [[0, "×2"], [1, "×2"]], 2]
   ];
 
+  // Scaling the number and every additive operand leaves the legal move graph
+  // unchanged and scales every valid answer, including on attacked boards.
+  function scaleTile(tile, scale) {
+    if (tile.startsWith("×")) return tile;
+    if (isNumber(tile)) return String(Number(tile) * scale);
+    return tile[0] + Number(tile.slice(1)) * scale;
+  }
+
+  function drawVariant(template, usedTargets, random, reservedTargets) {
+    const [target] = template;
+    const scales = [1, 2, 3].filter(scale => {
+      const answer = target * scale;
+      return answer <= 99 && !usedTargets.has(answer) && (scale === 1 || !reservedTargets?.has(answer));
+    });
+    if (!scales.length) throw new Error("No unused competition target");
+    const scale = scales[Math.floor(random() * scales.length)];
+    usedTargets.add(target * scale);
+    return {template, scale};
+  }
+
+  function createQuestions(random) {
+    const usedTargets = new Set();
+    const earlyTargets = new Set(earlyQuestions.map(([target]) => target));
+    const early = shuffle(earlyQuestions, random).map(template => drawVariant(template, usedTargets, random, earlyTargets));
+    const singleMultiplication = lateQuestions.filter(template => template[5] === 1);
+    const doubleMultiplication = lateQuestions.filter(template => template[5] === 2);
+    const late = [
+      ...singleMultiplication.flatMap(template => [
+        drawVariant(template, usedTargets, random),
+        drawVariant(template, usedTargets, random)
+      ]),
+      ...doubleMultiplication.map(template => drawVariant(template, usedTargets, random))
+    ];
+
+    let previous = null;
+    return [...early, ...shuffle(late, random)].map(({template, scale}) => {
+      const [baseTarget, height, minimum, regularRecipes, multiplicationRecipes, multiplications] = template;
+      const families = shuffle([0, 1], random);
+      const layouts = families.map((family, side) => {
+        let first = random() < 0.5 ? 1 : 0;
+        const last = previous?.layouts[side];
+        if (previous?.scale === scale && last.family === family && last.towerOrder[0] === first) first = 1 - first;
+        const towerOrder = [first, 1 - first, 2, 3];
+        const piles = towerOrder.map(source => startingFamilies[family][source].map(tile => scaleTile(tile, scale)));
+        return {family, towerOrder, piles};
+      });
+      previous = {scale, layouts};
+      return {
+        target: baseTarget * scale, height, minimum, multiplications, layouts,
+        regularRecipes: regularRecipes.map(([source, tile]) => [source, scaleTile(tile, scale)]),
+        multiplicationRecipes
+      };
+    });
+  }
+
   function openQuestion(match, player) {
-    const [target, height, minimum, regularRecipes, multiplicationRecipes] = match.questions[player.round];
+    const question = match.questions[player.round];
+    const {target, height, minimum, multiplications, regularRecipes, multiplicationRecipes} = question;
     const attacked = player.pending > 0;
-    const {family, towerOrder} = player;
-    const piles = copyPiles(towerOrder.map(source => startingFamilies[family][source]));
+    const {family, towerOrder, piles: start} = question.layouts[player.side];
+    const piles = copyPiles(start);
     if (attacked) {
       const useMultiplication = multiplicationRecipes && player.multiplicationUsed < multiplicationLimit;
       const [source, tile] = (useMultiplication ? multiplicationRecipes : regularRecipes)[family];
@@ -44,20 +98,16 @@ const EquationTowerBattle = (() => {
       piles[towerOrder.indexOf(source)].splice(1, 0, tile);
     }
     Object.assign(player, {
-      level: {target, height, rule: "flip", minimum: minimum + Number(attacked)},
+      level: {target, height, multiplications, rule: "flip", minimum: minimum + Number(attacked)},
       piles, attacked, moves: 0, pick: null, history: []
     });
   }
 
   function createMatch(random = Math.random) {
-    const families = shuffle([0, 1], random);
     const players = ["橘咪咪", "白奶油"].map((name, side) => ({
-      name, family: families[side],
-      towerOrder: random() < 0.5 ? [1, 0, 2, 3] : [0, 1, 2, 3],
-      round: 0, score: 0, charge: 0, pending: 0, multiplicationUsed: 0, feedback: null
+      name, side, round: 0, score: 0, charge: 0, pending: 0, multiplicationUsed: 0, feedback: null
     }));
-    const questions = [...shuffle(earlyQuestions, random), ...shuffle(lateQuestions, random)];
-    const match = {players, questions, random, winner: null};
+    const match = {players, questions: createQuestions(random), random, winner: null};
     players.forEach(player => openQuestion(match, player));
     return match;
   }
@@ -150,7 +200,7 @@ const EquationTowerBattle = (() => {
         const selected = row < group;
         const kind = tileKind(tile);
         return control(labelTile(tile), "pick", `${from}-${row}`,
-          `class="tile${selected ? " selected" : ""}" data-kind="${kind}" aria-pressed="${selected}" aria-label="${name}第 ${row + 1} 張 ${labelTile(tile)}"${locked ? " disabled" : ""}`);
+          `class="tile${selected ? " selected" : ""}${tile.length > 2 ? " tile-long" : ""}" data-kind="${kind}" aria-pressed="${selected}" aria-label="${name}第 ${row + 1} 張 ${labelTile(tile)}"${locked ? " disabled" : ""}`);
       });
       if (group && pick.flip) cards.splice(0, group, ...cards.slice(0, group).reverse());
       const canPlace = !locked && pick && (pick.from !== from || pick.flip);
@@ -162,12 +212,15 @@ const EquationTowerBattle = (() => {
     });
     const output = piles.at(-1);
     const value = valueOf(output);
+    const multiplicationStatus = level.multiplications === undefined ? "" : `・已用 ${countMultiplications(output)} 個 ×`;
     const readout = output.length
-      ? `${output.length} 層${value === null ? "・頂牌須是數字，下面接運算牌" : `・目前算出 ${value}`}`
+      ? `${output.length} 層${value === null ? "・頂牌須是數字，下面接運算牌" : `・目前算出 ${value}`}${multiplicationStatus}`
       : "出貨塔目前是空的";
     return `<div class="battle-target" aria-label="本題任務">
         <p>第 ${player.round + 1} 題</p><p>目標 <strong>${level.target}</strong></p>
-        <p><strong>${level.height}</strong> 層</p><p><strong>${moves}</strong> 步</p>
+        <p><strong>${level.height}</strong> 層</p>
+        ${level.multiplications === undefined ? "" : `<p>用 <strong>${level.multiplications}</strong> 個 ×</p>`}
+        <p><strong>${moves}</strong> 步</p>
       </div>
       <div class="battle-towers">${towers.join("")}</div>
       <p class="battle-readout">${readout}</p>
@@ -212,7 +265,7 @@ const EquationTowerBattle = (() => {
         <span>攻擊進度 <strong>${charge}%</strong></span>
         <progress max="100" value="${charge}" aria-label="${name}的攻擊進度"></progress>
       </div>
-      <p class="battle-queue" aria-live="polite">本題 ${attacked ? "＋1" : "0"}・待落 ${pending}／${queueLimit}・乘法 ${multiplicationUsed}／${multiplicationLimit}</p>`;
+      <p class="battle-queue" aria-live="polite">本題 ${attacked ? "＋1" : "0"}・待落 ${pending}／${queueLimit}・乘法加塊 ${multiplicationUsed}／${multiplicationLimit}</p>`;
       const message = notice ? [
         `${notice.title}！＋${notice.points} 分・攻擊進度＋${notice.progress}%`,
         notice.attack === "sent" ? "送出 1 塊" : notice.attack === "full" ? "對手待落已滿" : ""

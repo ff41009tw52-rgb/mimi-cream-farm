@@ -20,9 +20,14 @@ function valueOf(pile){
   }
   return total+term;
 }
+function countMultiplications(pile){
+  return pile.filter(tile=>tile.startsWith("×")).length;
+}
 function isGoal(piles,level){
   const output=piles.at(-1);
-  return (level.height===undefined||output.length===level.height)&&valueOf(output)===level.target;
+  return (level.height===undefined||output.length===level.height)
+    && (level.multiplications===undefined||countMultiplications(output)===level.multiplications)
+    && valueOf(output)===level.target;
 }
 function replay(piles,level,moves){
   for(const move of moves){
