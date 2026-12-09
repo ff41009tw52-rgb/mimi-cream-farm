@@ -7,24 +7,26 @@ const EquationTowerBattle = (() => {
     [["+2", "+1"], ["5", "×4"], ["×3"], []]
   ];
   // [target, height, ordinary minimum, attack [source tower, tile] for each family]
-  const questionBank = [
+  const earlyQuestions = [
     [22, 3, 2, [[0, "+2"], [1, "+2"]]],
-    [8, 3, 2, [[1, "+2"], [0, "+2"]]],
-    [23, 4, 2, [[0, "+2"], [0, "+2"]]],
     [18, 4, 3, [[1, "+3"], [0, "+2"]]],
-    [13, 3, 3, [[0, "+1"], [1, "+1"]]],
     [12, 4, 3, [[1, "+3"], [0, "+2"]]],
     [10, 4, 3, [[1, "×2"], [0, "−6"]]],
     [63, 5, 3, [[0, "+1"], [0, "+2"]]],
-    [26, 4, 3, [[0, "+2"], [1, "+2"]]],
-    [27, 5, 3, [[0, "+2"], [0, "+2"]]],
-    [25, 5, 3, [[0, "+2"], [0, "−4"]]],
-    [21, 5, 4, [[0, "+5"], [0, "+2"]]],
     [24, 5, 4, [[0, "+3"], [0, "+2"]]],
-    [29, 4, 4, [[0, "+1"], [1, "+1"]]],
-    [30, 5, 4, [[0, "+4"], [0, "+2"]]],
-    [19, 5, 4, [[0, "+3"], [0, "+2"]]],
-    [9, 3, 4, [[0, "+4"], [1, "+4"]]]
+    [19, 5, 4, [[0, "+3"], [0, "+2"]]]
+  ];
+  const lateQuestions = [
+    [8, 3, 2, [[1, "×3"], [0, "×3"]]],
+    [23, 4, 2, [[0, "×3"], [0, "×3"]]],
+    [13, 3, 3, [[0, "×2"], [1, "×2"]]],
+    [26, 4, 3, [[0, "×3"], [1, "×3"]]],
+    [27, 5, 3, [[1, "×3"], [1, "×3"]]],
+    [25, 5, 3, [[1, "×2"], [1, "×2"]]],
+    [21, 5, 4, [[0, "×2"], [1, "×2"]]],
+    [29, 4, 4, [[0, "×2"], [1, "×2"]]],
+    [30, 5, 4, [[0, "×2"], [1, "×2"]]],
+    [9, 3, 4, [[0, "×3"], [1, "×3"]]]
   ];
 
   function openQuestion(match, player) {
@@ -50,7 +52,8 @@ const EquationTowerBattle = (() => {
       towerOrder: random() < 0.5 ? [1, 0, 2, 3] : [0, 1, 2, 3],
       round: 0, score: 0, charge: 0, pending: 0, feedback: null
     }));
-    const match = {players, questions: shuffle(questionBank, random), random, winner: null};
+    const questions = [...shuffle(earlyQuestions, random), ...shuffle(lateQuestions, random)];
+    const match = {players, questions, random, winner: null};
     players.forEach(player => openQuestion(match, player));
     return match;
   }

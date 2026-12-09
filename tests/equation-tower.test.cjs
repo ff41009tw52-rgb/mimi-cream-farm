@@ -325,6 +325,9 @@ for (const familyRoll of [0.1, 0.9]) {
       }
       assert.equal(run("match.players[0].level.target"), run("match.players[1].level.target"));
       assert.equal(run("match.players[0].level.height"), run("match.players[1].level.height"));
+      assert.equal(run(`match.questions.slice(7).every(([, , , recipes]) =>
+        ["×2", "×3"].includes(recipes[0][1]) && recipes[0][1] === recipes[1][1])`), true,
+        "Both players always get the same multiplication block for any attack from question 8");
     }
   }
 }
@@ -384,6 +387,29 @@ run("match.players[0].score=15");
 solveBattle(0);
 assert.equal(run("match.winner"), 0);
 assert.equal(run("match.players[1].pending"), 1, "Crossing 17 still settles the earned attack");
+
+createBattle();
+for (let i = 0; i < 6; i++) solveBattle(1, false);
+solveBattle(0);
+assert.equal(run("match.players[1].round"), 6);
+assert.equal(run("match.players[1].pending"), 1);
+solveBattle(1);
+assert.equal(run("match.players[1].round"), 7);
+assert.equal(run("match.players[1].attacked"), true);
+const lateStarter = assignedStarts[1].flat();
+const lateCards = read("match.players[1].piles.flat()");
+for (const card of lateStarter) {
+  const index = lateCards.indexOf(card);
+  assert.notEqual(index, -1);
+  lateCards.splice(index, 1);
+}
+assert.equal(lateCards.length, 1);
+assert.match(lateCards[0], /^×[23]$/, "An incoming attack is a multiplication block when opening question 8");
+
+solveBattle(1);
+assert.equal(run("match.players[1].round"), 8);
+assert.equal(run("match.players[1].attacked"), false, "A late question stays ordinary when nothing is queued");
+assert.equal(run("match.players[1].piles.flat().length"), 5);
 
 const tapEvents = new Map();
 const targets = [0, 1].map(side => ({side, closest() { return this; }}));
