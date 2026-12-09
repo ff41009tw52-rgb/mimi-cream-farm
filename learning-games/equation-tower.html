@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f1e4">
 <title>方程式塔｜橘咪咪與白奶油</title>
-<link rel="stylesheet" href="equation-tower-base.css">
+<link rel="stylesheet" href="equation-tower-base.css?v=tower-standalone-1">
 <style>
 .bench{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:start}.bench>*{min-width:0}.playfield{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:#fffaf2;box-shadow:var(--shadow);overflow:hidden}.levelbar{padding:16px 19px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.level-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.level-title h2{font-size:1.26rem;line-height:1.15;letter-spacing:-.02em}.level-title small{font-size:.83rem;font-weight:750;color:#86532e}.levels{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.levels button{background:#f1e8d7;min-width:33px;min-height:33px;border-radius:8px;font-size:.88rem;font-weight:830;color:#655342;padding:3px}.levels button[aria-current=true]{background:var(--green);color:white}.levels button.cleared:not([aria-current=true]){background:#e2e9d5;color:#345139}
 .coach{min-height:75px;display:flex;align-items:center;gap:12px;margin:0 16px 13px;padding:12px 14px;border-radius:14px;border:1px solid #ebd6b4;background:#f9edda}.coach.step{background:#fbefcc;border-color:#ecd499}.coach.good{background:#e8eedb;border-color:#cddbbb}.coach.warn{background:#f9e4d5;border-color:#ecc0a3}.coach-icon{flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#edcc8a;color:#5c3d1c;font-size:.94rem;font-weight:900}.good .coach-icon{background:#c7d8b6;color:#214735}.coach p{font-size:.96rem;font-weight:735;line-height:1.45}.coach small{display:block;margin-top:3px;color:#70543f;font-size:.85rem;line-height:1.3}
@@ -185,7 +185,7 @@ body:has(.tall-pile){--tile-height:clamp(38px,5.7svh,62px)}
   </dl>
   <form method="dialog"><button id="rules-confirm" class="basic filled" value="play" type="submit">開始遊戲</button></form>
 </dialog>
-<script src="equation-tower-core.js"></script>
+<script src="equation-tower-core.js?v=tower-standalone-1"></script>
 <script>
 const tutorials=[
   {id:"T1",name:"搬一張",mode:"teach",target:7,rule:"single",piles:[["4"],["+3"],[]],

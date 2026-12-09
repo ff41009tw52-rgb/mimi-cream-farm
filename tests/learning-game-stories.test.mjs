@@ -19,7 +19,7 @@ test('each published language and math entry point opens its own playable briefi
         assert.ok(html.includes(`<title>${game.title}｜`), game.url);
         assert.match(html, /<dialog[^>]+class="rules-dialog"/);
         assert.match(html, /<form method="dialog">/);
-        assert.match(html, /src="equation-tower-core\.js"/);
+        assert.match(html, /src="equation-tower-core\.js(?:\?[^"]*)?"/);
         continue;
       }
       const mode = html.match(/data-story="([^"]+)"/)?.[1];
