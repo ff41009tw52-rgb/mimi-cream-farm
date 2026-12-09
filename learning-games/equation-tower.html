@@ -15,8 +15,8 @@ main.page{padding-top:32px;padding-bottom:38px}.intro{display:flex;justify-conte
 .bench{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:start}.bench>*{min-width:0}.playfield{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:#fffaf2;box-shadow:var(--shadow);overflow:hidden}.levelbar{padding:16px 19px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.level-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.level-title h2{font-size:1.26rem;line-height:1.15;letter-spacing:-.02em}.level-title small{font-size:.83rem;font-weight:750;color:#86532e}.levels{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.levels button{background:#f1e8d7;min-width:33px;min-height:33px;border-radius:8px;font-size:.88rem;font-weight:830;color:#655342;padding:3px}.levels button[aria-current=true]{background:var(--green);color:white}.levels button.cleared:not([aria-current=true]){background:#e2e9d5;color:#345139}
 .coach{min-height:75px;display:flex;align-items:center;gap:12px;margin:0 16px 13px;padding:12px 14px;border-radius:14px;border:1px solid #ebd6b4;background:#f9edda}.coach.step{background:#fbefcc;border-color:#ecd499}.coach.good{background:#e8eedb;border-color:#cddbbb}.coach.warn{background:#f9e4d5;border-color:#ecc0a3}.coach-icon{flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#edcc8a;color:#5c3d1c;font-size:.94rem;font-weight:900}.good .coach-icon{background:#c7d8b6;color:#214735}.coach p{font-size:.96rem;font-weight:735;line-height:1.45}.coach small{display:block;margin-top:3px;color:#70543f;font-size:.85rem;line-height:1.3}
 .arena{padding:17px 16px 14px;background-color:#f6eddd;background-image:radial-gradient(#b58f6631 1px,transparent 1.4px);background-size:16px 16px;border-top:1px solid #ecdfc9;border-bottom:1px solid #ecdfc9}
-.towers{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1.4vw,14px)}.tower{display:flex;flex-direction:column;align-items:stretch;position:relative;min-width:0;padding:5px 7px 9px;border:1px solid #e3d5bc;background:#fff9edba;border-radius:15px;min-height:318px}.tower.goal{background:#e8ecdb;border-color:#c7cfb3}.tower.hotdrop,.tower.drag-hover{box-shadow:inset 0 0 0 2px #558166;background:#e0ebd8}.tower-label{text-align:center;font-size:.87rem;color:#695541;font-weight:840;padding:3px 0 8px}.goal .tower-label{color:#335742}.stack{min-height:180px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding-bottom:7px}.empty{margin:auto;color:#8a7960;font-size:.82rem;font-weight:720}.pile-name{display:inline-block}.goal .empty{color:#657457}
-.tile{width:100%;max-width:108px;min-height:39px;display:block;position:relative;border-radius:8px;border:1px solid #cc8a57;background:#f6d1a2;color:#65351e;box-shadow:0 3px 0 #ca8b5a28;font-variant-numeric:tabular-nums;font-size:1.22rem;font-weight:900;line-height:1.07;padding:3px 4px;white-space:nowrap;cursor:grab;transition:background .13s ease,transform .14s ease,box-shadow .14s ease}.tile:hover:not(:disabled){background:#f5c48b;transform:translateY(-1px)}.tile[data-kind=multiply]{background:#dce8d0;border-color:#a0b68b;color:#2d5238}.tile[data-kind=subtract]{background:#f1d8d3;border-color:#cb9c93;color:#713d3b}.tile.selected{outline:2px solid #315f4b;outline-offset:-2px;box-shadow:0 2px 7px #2b573941;transform:translateY(-1px)}.tile:disabled{cursor:default}.tile:disabled:not(.selected){box-shadow:none}.guided{outline:3px solid #a76a28!important;outline-offset:2px;z-index:1}.guided:focus-visible{outline-color:#245e76!important}
+.towers{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1.4vw,14px)}.tower{display:flex;flex-direction:column;align-items:stretch;position:relative;min-width:0;padding:5px 7px 9px;border:1px solid #e3d5bc;background:#fff9edba;border-radius:15px;min-height:318px}.tower.goal{background:#e8ecdb;border-color:#c7cfb3}.tower.hotdrop{box-shadow:inset 0 0 0 2px #558166;background:#e0ebd8}.tower-label{text-align:center;font-size:.87rem;color:#695541;font-weight:840;padding:3px 0 8px}.goal .tower-label{color:#335742}.stack{min-height:180px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding-bottom:7px}.empty{margin:auto;color:#8a7960;font-size:.82rem;font-weight:720}.pile-name{display:inline-block}.goal .empty{color:#657457}
+.tile{width:100%;max-width:108px;min-height:39px;display:block;position:relative;border-radius:8px;border:1px solid #cc8a57;background:#f6d1a2;color:#65351e;box-shadow:0 3px 0 #ca8b5a28;font-variant-numeric:tabular-nums;font-size:1.22rem;font-weight:900;line-height:1.07;padding:3px 4px;white-space:nowrap;cursor:pointer;transition:background .13s ease,transform .14s ease,box-shadow .14s ease}.tile:hover:not(:disabled){background:#f5c48b;transform:translateY(-1px)}.tile[data-kind=multiply]{background:#dce8d0;border-color:#a0b68b;color:#2d5238}.tile[data-kind=subtract]{background:#f1d8d3;border-color:#cb9c93;color:#713d3b}.tile.selected{outline:2px solid #315f4b;outline-offset:-2px;box-shadow:0 2px 7px #2b573941;transform:translateY(-1px)}.tile:disabled{cursor:default}.tile:disabled:not(.selected){box-shadow:none}.guided{outline:3px solid #a76a28!important;outline-offset:2px;z-index:1}.guided:focus-visible{outline-color:#245e76!important}
 .drop{min-height:40px;font-size:.83rem;padding:5px;border-radius:8px;border:1px dashed #bfae94;background:#fff8ea;color:#675744;font-weight:790;transition:background .14s ease}.tower.goal .drop{background:#f0f3e6;border-color:#a6b694;color:#355d48}.drop.active,.drop:hover:not(:disabled),.tower.goal .drop.active{background:var(--green);border-color:var(--green);color:#fff;border-style:solid}
 .selection-tools{display:flex;min-height:50px;gap:7px;align-items:center;margin-top:7px;flex-wrap:wrap}.selection-tools .data{color:#524c3b;font-size:.87rem;font-weight:760;min-width:78px;flex:1;line-height:1.35}.chips{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:3px}.chip{padding:2px 5px;border-radius:4px;background:#fff8e9;border:1px solid #dbccb4;font-weight:850;color:#57452d}.controls{min-height:62px;padding:11px 16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.controls .right{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
 .basic{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d7c7ac;background:#fffaf0;color:#4d4232;font-weight:770;padding:7px 10px;min-height:40px;border-radius:8px;white-space:nowrap}.basic:hover:not(:disabled){filter:brightness(.96)}.basic.filled{background:var(--green);border-color:var(--green);color:white}.basic.on{background:#dedfc9;border-color:#8d9e72;color:#324c30}.basic.ghost{background:transparent}.basic.small{min-height:34px;font-size:.85rem;padding:4px 7px}
@@ -30,8 +30,7 @@ details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var
 .levels .random[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
 .tower.available{border:1px dashed #8c9c70;background-color:#f5f3df}
 .tower.goal.available{background-color:#e3ecd8;border-color:#64836d}
-.tower.drag-hover{outline:2px solid #426e52;outline-offset:-2px}
-.tile{max-width:108px;min-height:41px;background:linear-gradient(180deg,#ffdcab,#efbe87);border-radius:10px;box-shadow:0 4px 0 #b9774238,inset 0 1px 0 #ffffff9c;touch-action:none}
+.tile{max-width:108px;min-height:41px;background:linear-gradient(180deg,#ffdcab,#efbe87);border-radius:10px;box-shadow:0 4px 0 #b9774238,inset 0 1px 0 #ffffff9c;touch-action:manipulation}
 .tile[data-kind=number]{display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#704d9a,#58377d);border-color:#4b306b;color:#fffaf6;border-radius:14px 14px 9px 9px;box-shadow:0 4px 0 #50336b40,inset 0 1px 0 #ffffff65}
 .tile[data-kind=number]:hover:not(:disabled){background:#62408a}
 .tile[data-kind=multiply]{background:linear-gradient(180deg,#e7efdd,#c9dbbc)}
@@ -43,9 +42,6 @@ details{font-size:.88rem;margin-top:12px;background:#fffaf0;border:1px solid var
 .bundle .tile.selected{outline:0;transform:none;box-shadow:0 3px 0 #735c4a31}
 .bundle .tile:hover:not(:disabled){transform:none}
 @keyframes turn-pile{0%{transform:translateY(-4px) scaleY(.62);opacity:.8}100%{transform:translateY(-4px) scaleY(1);opacity:1}}
-.tower-ghost{position:fixed;top:0;left:0;z-index:10;display:flex;flex-direction:column;align-items:stretch;gap:5px;width:var(--ghost-width,88px);pointer-events:none;opacity:.97;filter:drop-shadow(0 9px 11px #30251a50)}
-.tower-ghost span.tile{display:flex;align-items:center;justify-content:center}
-.tower.is-dragging .tile.dragged{opacity:.38}
 .preview .check{margin-top:6px}
 .solution{padding:9px 10px;margin-top:8px;border-radius:8px;background:#eeeedd;color:var(--greenDark);font-size:1rem}
 .solution .equation{font-weight:840;overflow-wrap:anywhere}
@@ -194,11 +190,13 @@ body:has(.rules-dialog[open]){overflow:hidden}
   100%{transform:translate3d(var(--drift),var(--fall),0) rotate(var(--spin));opacity:0}
 }
 </style>
+<link rel="stylesheet" href="equation-tower-battle.css">
 </head>
 <body>
 <main class="page">
 <div class="intro"><div><h1>方程式塔</h1><p>幫橘咪咪搬積木，用最少的步數疊出目標數。</p></div><nav id="modes" class="tabbar" aria-label="遊戲模式"></nav></div>
-<div class="bench"><aside id="score" aria-label="目標和步數"></aside><section id="game" class="playfield" aria-label="積木工作台"></section><aside id="help" aria-label="提示與解法" hidden></aside></div>
+<div class="bench" id="solo"><aside id="score" aria-label="目標和步數"></aside><section id="game" class="playfield" aria-label="積木工作台"></section><aside id="help" aria-label="提示與解法" hidden></aside></div>
+<section id="battle" hidden aria-label="雙人競賽"></section>
 <footer class="page-end">
 <button class="basic ghost rules-open" id="rules-open" type="button" aria-haspopup="dialog">遊戲規則</button>
 <p class="return-link"><a href="../math.html#games">← 回數學遊戲清單</a></p>
@@ -207,13 +205,20 @@ body:has(.rules-dialog[open]){overflow:hidden}
 <div class="confetti-layer" id="confetti" aria-hidden="true" hidden></div>
 <dialog id="rules" class="rules-dialog" aria-labelledby="rules-title">
   <h2 id="rules-title" tabindex="-1" autofocus>方程式塔｜遊戲規則</h2>
-  <dl>
+  <dl id="solo-rules">
     <div><dt>怎麼過關</dt><dd>把牌疊到出貨塔。最上面放一張紫色數字牌，下面接運算牌。算出目標數就過關。</dd></div>
     <div><dt>先算什麼</dt><dd>從上往下讀算式，先乘除，後加減。同一級運算從左往右算。例如 5＋3×2＝11。</dd></div>
     <div><dt>怎麼算步數</dt><dd>每放下一次算 1 步。搬一張、搬整疊，或翻過來再搬，都只算 1 步。原地翻轉也算 1 步，點牌和預覽不算。</dd></div>
   </dl>
+  <dl id="battle-rules" hidden>
+    <div><dt>兩人一起玩</dt><dd>各守一側。點一張牌選取它和上方的牌，再點目的塔。出貨塔要符合目標數和指定層數。</dd></div>
+    <div><dt>怎麼得分</dt><dd>一般過關得 1 分，攻擊進度加 34%。用最少步數過關得 2 分，攻擊進度加 100%。先達 17 分獲勝。</dd></div>
+    <div><dt>攻擊怎麼落下</dt><dd>每滿 100% 送出 1 塊，剩下的進度保留。對手下一題才加入，每題最多 1 塊，待落最多 2 塊。</dd></div>
+    <div><dt>怎麼算步數</dt><dd>放下一次算 1 步，原地翻轉也是 1 步。復原只回到上一個盤面，已用的步數照算。</dd></div>
+  </dl>
   <form method="dialog"><button id="rules-confirm" class="basic filled" value="play" type="submit">開始遊戲</button></form>
 </dialog>
+<script src="equation-tower-battle.js"></script>
 <script>
 const makeMove=(from,take,to,flip=false)=>({from,take,to,flip});
 const tutorials=[
@@ -285,9 +290,13 @@ const hardPatterns=[
   {sources:[["+1","−4","+8"],["×3","−6","−2"],["5","+5","×3"]],target:56,
     moves:[[0,3,1,0],[1,2,0,0],[1,3,0,0],[0,2,1,1],[1,3,3,0],[2,3,3,0]]}
 ];
-const modes={teach:"教學",normal:"一般關",hard:"困難關"};
+const modes={teach:"教學",normal:"一般關",hard:"困難關",battle:"雙人競賽"};
 const modeControl=document.querySelector("#modes");
 const game=document.querySelector("#game");
+const solo=document.querySelector("#solo");
+const battleArea=document.querySelector("#battle");
+let battleMode=false;
+let battleView=null;
 const score=document.querySelector("#score");
 const helpPanel=document.querySelector("#help");
 const confetti=document.querySelector("#confetti");
@@ -295,6 +304,8 @@ const rulesDialog=document.querySelector("#rules");
 const rulesOpen=document.querySelector("#rules-open");
 const rulesConfirm=document.querySelector("#rules-confirm");
 function showRules(starting=false){
+  document.querySelector("#solo-rules").hidden=battleMode;
+  document.querySelector("#battle-rules").hidden=!battleMode;
   rulesConfirm.textContent=starting?"開始遊戲":"回到遊戲";
   rulesDialog.showModal();
 }
@@ -349,7 +360,8 @@ function valueOf(pile){
   return total+term;
 }
 function isGoal(piles,level){
-  return valueOf(piles.at(-1))===level.target;
+  const output=piles.at(-1);
+  return (level.height===undefined||output.length===level.height)&&valueOf(output)===level.target;
 }
 function replay(piles,level,moves){
   for(const move of moves){
@@ -522,8 +534,6 @@ function saveBest(level,moves){
 const proofs=new Map();
 const recentRandom=[];
 let state=null;
-let gesture=null;
-let suppressClick=false;
 let keyboard=false;
 let tipRequest=0;
 const button=(text,action,arg="",style="",opts={})=>`<button type="button" class="${style}" data-action="${action}" data-arg="${arg}" ${opts.disabled?"disabled":""}${opts.aria?` aria-label="${opts.aria}"`:""}${opts.current?` aria-current="true"`:""}${opts.pressed!==undefined?` aria-pressed="${opts.pressed}"`:""}${opts.extra?` ${opts.extra}`:""}>${text}</button>`;
@@ -548,7 +558,6 @@ function enter(mode,index,focus=false){
 function startLevel(level,index,focus=false){
   if(!level.proof&&!proofs.has(level.id)) proofs.set(level.id,shortest(level.piles,level));
   ++tipRequest;
-  clearGesture();
   clearConfetti();
   state={level,index,piles:copyPiles(level.piles),pick:null,history:[],done:false,
     notice:null,tip:null,check:false,review:false,helpOpen:false,generating:false};
@@ -697,12 +706,31 @@ function goalReadout(stack){
   }
   return `<div class="goal-preview${value===null&&stack.length?" needs-start":""}" aria-live="polite">${text}</div>`;
 }
+function renderModes(){
+  const current=battleMode?"battle":state.level.mode;
+  modeControl.innerHTML=Object.entries(modes).map(([id,name])=>button(name,"mode",id,"",{pressed:id===current})).join("");
+}
+function switchMode(mode){
+  battleMode=mode==="battle";
+  solo.hidden=battleMode;
+  battleArea.hidden=!battleMode;
+  clearSoloTaps();
+  battleView?.cancelTaps();
+  if(battleMode){
+    clearConfetti();
+    battleView??=EquationTowerBattle.mount(battleArea);
+    renderModes();
+    if(keyboard) battleArea.querySelector("h2").focus({preventScroll:true});
+  }else{
+    enter(mode,0,keyboard);
+  }
+}
 function render(focus=null){
   const {level,piles,index,pick,done,history,tip,generating,review,helpOpen}=state;
   const list=groups[level.mode];
   const teaching=level.mode==="teach";
   const next=expected();
-  modeControl.innerHTML=Object.entries(modes).map(([id,name])=>button(name,"mode",id,"",{pressed:id===level.mode})).join("");
+  renderModes();
   const levels=list.map((entry,i)=>button(String(i+1),"level",i,Number.isInteger(records[entry.id])?"cleared":"",{current:i===index,aria:`第 ${i+1} 關，${entry.name}`})).join("");
   const randomButton=teaching?"":button(generating?"出題中…":"隨機出題","random","","basic small random",{
     disabled:generating,pressed:level.isRandom??false
@@ -800,7 +828,7 @@ function animateCards(rects,move){
     card.animate([{transform:`translate(${old.left-now.left}px,${old.top-now.top}px)`,zIndex:5},{transform:"translate(0,0)",zIndex:5}],{duration:235, easing:"cubic-bezier(.2,.75,.35,1)"});
   });
 }
-function commit(to,originRects=null){
+function commit(to){
   const {pick,piles,level,done,history}=state;
   if(done||!pick||state.generating) return;
   const move=makeMove(pick.from,pick.take,to,pick.flip);
@@ -813,7 +841,7 @@ function commit(to,originRects=null){
   }
   const newPiles=shifted(piles,level.rule,move);
   if(!newPiles) return;
-  const rects=originRects??sourceRects(move);
+  const rects=sourceRects(move);
   history.push(piles);
   state.piles=newPiles;
   state.pick=null;
@@ -852,7 +880,7 @@ function askTip(kind){
   },25);
 }
 const actions={
-  mode:mode=>enter(mode,0,keyboard),
+  mode:switchMode,
   level:index=>enter(state.level.mode,Number(index),keyboard),
   reset:()=>startLevel(state.level,state.index,keyboard),
   random:requestRandom,
@@ -889,121 +917,23 @@ const actions={
   check:()=>{state.check=true;render(keyboard?"[data-action=check]":null);},
   review:()=>{state.review=!state.review;render(keyboard?"[data-action=review]":null);}
 };
-function clearGesture(){
-  if(!gesture) return;
-  gesture.ghost?.remove();
-  gesture.tower?.classList.remove("is-dragging");
-  gesture.hover?.classList.remove("drag-hover");
-  gesture.tower?.querySelectorAll(".dragged").forEach(card=>card.classList.remove("dragged"));
-  gesture=null;
-}
-function dragGhost(current){
-  const ghost=document.createElement("div");
-  ghost.className="tower-ghost";
-  ghost.setAttribute("aria-hidden","true");
-  const cards=state.piles[current.from].slice(0,current.take);
-  if(current.flip) cards.reverse();
-  ghost.innerHTML=cards.map(card=>{
-    const kind=tileKind(card);
-    return `<span class="tile" data-kind="${kind}">${tileFace(card,kind,state.level.mode==="teach")}</span>`;
-  }).join("");
-  current.width=Math.max(40,current.source.getBoundingClientRect().width);
-  ghost.style.setProperty("--ghost-width",`${current.width}px`);
-  document.body.append(ghost);
-  return ghost;
-}
-function positionGesture(event){
-  const moving=gesture;
-  moving.ghost.style.transform=`translate3d(${Math.round(event.clientX-moving.width/2)}px,${Math.round(event.clientY-16)}px,0)`;
-  const candidate=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-column]");
-  const canPlace=candidate&&(Number(candidate.dataset.column)!==moving.from||moving.flip);
-  const hover=canPlace?candidate:null;
-  if(hover!==moving.hover){
-    moving.hover?.classList.remove("drag-hover");
-    hover?.classList.add("drag-hover");
-    moving.hover=hover;
-  }
-}
-document.addEventListener("pointerdown",()=>{suppressClick=false;});
-document.addEventListener("click",event=>{
-  if(suppressClick&&event.detail!==0){suppressClick=false;return;}
-  const control=event.target.closest("[data-action]");
-  if(!control){
-    const target=event.target.closest("[data-column]");
-    if(target&&state.pick&&!state.done){keyboard=false;commit(Number(target.dataset.column));}
+function activateSolo(control,fromKeyboard){
+  if(control.dataset.action===undefined){
+    if(state.pick&&!state.done){keyboard=fromKeyboard;commit(Number(control.dataset.column));}
     return;
   }
   if(control.disabled || (state.generating&&control.dataset.action!=="mode"&&control.dataset.action!=="level")) return;
-  keyboard=event.detail===0;
+  keyboard=fromKeyboard;
   actions[control.dataset.action]?.(control.dataset.arg);
+}
+const clearSoloTaps=EquationTowerBattle.bindTaps(game,"[data-action], [data-column]",activateSolo);
+document.addEventListener("click",event=>{
+  if(event.composedPath().includes(game)) return;
+  const control=event.target.closest("[data-action]");
+  if(control) activateSolo(control,event.detail===0);
 });
 document.addEventListener("keydown",event=>{
-  if(rulesDialog.open||event.key!=="Escape"||(!gesture&&!state.pick)) return;
-  clearGesture();
-  if(state.pick) actions.cancel();
-});
-game.addEventListener("pointerdown",event=>{
-  if(gesture||state.done||state.generating||event.button!==0||event.isPrimary===false) return;
-  const source=event.target.closest("[data-action=pick]");
-  if(!source||source.disabled) return;
-  const [from,row]=source.dataset.arg.split("-").map(Number);
-  if(state.pick&&state.pick.from!==from) return;
-  const current=state.pick?.from===from&&row<state.pick.take?state.pick:null;
-  gesture={
-    id:event.pointerId, x:event.clientX, y:event.clientY, source, from,
-    take:current?.take??row+1, flip:current?.flip??false, before:state.pick,
-    active:false, tower:source.closest("[data-column]"), hover:null, ghost:null
-  };
-});
-window.addEventListener("pointermove",event=>{
-  const current=gesture;
-  if(!current||event.pointerId!==current.id) return;
-  if(!current.active){
-    if(Math.hypot(event.clientX-current.x,event.clientY-current.y)<9) return;
-    keyboard=false;
-    const step=expected();
-    const matchesLesson=!step||(step.from===current.from&&step.take===current.take);
-    if(!matchesLesson){
-      suppressClick=true;
-      clearGesture();
-      pickedGroup(current.from,current.take);
-      return;
-    }
-    current.active=true;
-    state.pick={from:current.from,take:current.take,flip:current.flip};
-    state.notice=null;
-    current.source.setPointerCapture?.(current.id);
-    current.ghost=dragGhost(current);
-    current.tower.classList.add("is-dragging");
-    current.tower.querySelectorAll("[data-tile]").forEach(card=>{
-      if(Number(card.dataset.arg.split("-")[1])<current.take) card.classList.add("dragged");
-    });
-  }
-  event.preventDefault();
-  positionGesture(event);
-},{passive:false});
-window.addEventListener("pointerup",event=>{
-  if(!gesture||event.pointerId!==gesture.id) return;
-  const current=gesture;
-  if(current.active) positionGesture(event);
-  const destination=current.hover?Number(current.hover.dataset.column):null;
-  const boxes=current.ghost&&canAnimate()?Array.from(current.ghost.children,card=>card.getBoundingClientRect()):null;
-  if(current.flip) boxes?.reverse();
-  clearGesture();
-  if(!current.active) return;
-  suppressClick=true;
-  if(destination!==null) commit(destination,boxes);
-  else {
-    state.pick=current.before;
-    render();
-  }
-});
-window.addEventListener("pointercancel",event=>{
-  if(!gesture||event.pointerId!==gesture.id) return;
-  const before=gesture.before;
-  clearGesture();
-  state.pick=before;
-  render();
+  if(!battleMode&&!rulesDialog.open&&event.key==="Escape"&&state.pick) actions.cancel();
 });
 enter("teach",0);
 showRules(true);

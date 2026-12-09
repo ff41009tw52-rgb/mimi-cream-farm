@@ -26,7 +26,7 @@ const document = {
   addEventListener() {}
 };
 const browser = vm.createContext({
-  document, window: { addEventListener() {} }, localStorage: { getItem() {}, setItem() {} },
+  document, window: { addEventListener(event, callback) { listeners.set('window' + event, callback); } }, localStorage: { getItem() {}, setItem() {} },
   matchMedia: () => ({ matches: reducedMotion }),
   setTimeout(callback) { timers.push(callback); return callback; },
   clearTimeout(callback) {
@@ -34,6 +34,7 @@ const browser = vm.createContext({
     if (index >= 0) timers.splice(index, 1);
   }
 });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-battle.js'), 'utf8'), browser);
 vm.runInContext(code, browser);
 const run = js => vm.runInContext(js, browser);
 const read = js => JSON.parse(run(`JSON.stringify(${js})`));
@@ -42,7 +43,9 @@ const dialog = elements.get('#rules');
 assert.equal(dialog.open, true);
 assert.equal(elements.get('#rules-confirm').textContent, '開始遊戲');
 assert.match(html, /<form method="dialog">/);
-assert.equal((html.match(/<dt>/g) ?? []).length, 3);
+const soloRules = html.split('id="solo-rules"')[1].split('</dl>')[0];
+assert.equal((soloRules.match(/<dt>/g) ?? []).length, 3);
+assert.match(elements.get('#modes').innerHTML, /雙人競賽/);
 assert.match(html, /先乘除，後加減/);
 assert.doesNotMatch(html, /加碼/);
 dialog.close();
@@ -280,3 +283,99 @@ for (const level of regular) {
 }
 console.log('Verified the rules, tutorial comparison, minimum-step celebration, reduced motion, 23 hard patterns, and 380 generated games.');
 console.log('Minimum move distribution:', Object.fromEntries([...counts].sort()));
+
+const createBattle = (random = 0.999) => run(`var match = EquationTowerBattle.createMatch(() => ${random});`);
+const battleAct = (side, action, arg) => run(`EquationTowerBattle.act(match, ${side}, ${JSON.stringify(action)}, ${JSON.stringify(arg)})`);
+function battleMove(side, {from, take, flip, to}) {
+  assert.equal(battleAct(side, "pick", `${from}-${take - 1}`), true);
+  if (flip) assert.equal(battleAct(side, "flip"), true);
+  assert.equal(battleAct(side, "place", `${to}`), true);
+}
+function solveBattle(side, optimal = true) {
+  const route = read(`shortest(match.players[${side}].piles, match.players[${side}].level).moves`);
+  if (!optimal) {
+    battleMove(side, route[0]);
+    assert.equal(battleAct(side, "undo"), true);
+    assert.equal(run(`match.players[${side}].moves`), 1, "Undo keeps the number of moves attempted");
+  }
+  route.forEach(move => battleMove(side, move));
+}
+
+createBattle();
+assert.deepEqual(read("match.players[0].piles.map(pile => pile.length)"), [2, 2, 1, 0]);
+assert.equal(run("match.players[0].level.target"), run("match.players[1].level.target"));
+assert.equal(run("new Set(match.questions.map(([target]) => target)).size"), 19);
+run(`
+  for (const [target, height, minimum, tower, attack] of match.questions) {
+    const base = match.players[0].piles;
+    const withAttack = copyPiles(base);
+    withAttack[tower].splice(1, 0, attack);
+    const level = { target, height, rule: "flip" };
+    if (shortest(base, level, minimum)?.moves.length !== minimum ||
+        shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
+      throw Error("Invalid competition puzzle: " + target + " / " + height);
+    }
+  }
+`);
+
+for (let game = 0; game < 3; game++) solveBattle(0, false);
+assert.deepEqual(read("match.players.map(p => [p.score, p.charge, p.pending, p.attacked])"), [
+  [3, 2, 0, false], [0, 0, 1, false]
+]);
+solveBattle(0);
+solveBattle(0);
+assert.deepEqual(read("match.players.map(p => [p.score, p.charge, p.pending])"), [[7, 2, 0], [0, 0, 2]]);
+assert.equal(run("match.players[0].feedback.attack"), "full");
+assert.equal(run("match.players[0].feedback.title"), "精準出擊");
+const opponentBoard = read("match.players[1].piles");
+assert.equal(battleAct(1, "pick", "0-0"), true);
+assert.deepEqual(read("match.players[1].piles"), opponentBoard);
+assert.equal(battleAct(1, "cancel"), true);
+solveBattle(1);
+assert.equal(run("match.players[1].attacked"), true);
+assert.equal(run("match.players[1].pending"), 1);
+assert.equal(run("match.players[1].piles.flat().length"), 6);
+assert.equal(run("match.players[1].piles[0][0]"), "5");
+solveBattle(1);
+assert.equal(run("match.players[1].score"), 4, "The real attacked board still scores two points");
+while (run("match.winner") === null) solveBattle(0);
+assert.equal(run("match.players[0].score"), 17);
+assert.equal(run("match.winner"), 0);
+assert.equal(battleAct(1, "pick", "0-0"), false, "The game stops accepting moves after a win");
+
+createBattle();
+run("match.players[0].score=15");
+solveBattle(0);
+assert.equal(run("match.winner"), 0);
+assert.equal(run("match.players[1].pending"), 1, "Crossing 17 still settles the earned attack");
+
+const tapEvents = new Map();
+const targets = [0, 1].map(side => ({side, closest() { return this; }}));
+const root = {
+  contains(control) { return targets.includes(control); },
+  addEventListener(type, handler) { tapEvents.set(type, handler); }
+};
+const taps = [];
+browser.tapRoot = root;
+browser.tapAction = (control, keyboard) => taps.push([control.side, keyboard]);
+document.elementFromPoint = x => targets[Number(x > 100)];
+run("EquationTowerBattle.bindTaps(tapRoot, 'button', tapAction)");
+const pointer = (id, side, x = side ? 150 : 50) => ({
+  pointerId: id, pointerType: "touch", isPrimary: side === 0,
+  target: targets[side], button: 0, clientX: x, clientY: 50
+});
+tapEvents.get("pointerdown")(pointer(10, 0));
+tapEvents.get("pointerdown")(pointer(11, 1));
+listeners.get("windowpointerup")(pointer(11, 1));
+listeners.get("windowpointerup")(pointer(10, 0));
+tapEvents.get("click")({...pointer(10, 0), detail: 1});
+assert.deepEqual(taps, [[1, false], [0, false]], "Both fingers activate once, including the second touch");
+tapEvents.get("pointerdown")(pointer(12, 0));
+listeners.get("windowpointermove")(pointer(12, 0, 80));
+listeners.get("windowpointerup")(pointer(12, 0));
+tapEvents.get("pointerdown")(pointer(13, 1));
+listeners.get("windowpointercancel")(pointer(13, 1));
+listeners.get("windowpointerup")(pointer(13, 1));
+tapEvents.get("click")({target: targets[1], detail: 0});
+assert.deepEqual(taps, [[1, false], [0, false], [1, true]], "Moving or cancelling a finger does not act, and keyboard activation works");
+console.log("Verified the same-screen race, nineteen validated targets, scoring, queue limit, and simultaneous tap dispatch.");
