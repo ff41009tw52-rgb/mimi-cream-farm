@@ -120,26 +120,27 @@ const EquationTowerBattle = (() => {
   function openQuestion(match, player) {
     const {height, minimum, multiplications, hands} = match.questions[player.round];
     const {target, piles: start, regularAttack, multiplicationAttack} = hands[player.side];
-    const attacked = player.pending > 0;
+    const attackStyle = player.incomingStyles.shift() ?? null;
+    const attacked = attackStyle !== null;
     const piles = copyPiles(start);
     let attackTower = null;
     if (attacked) {
       const useMultiplication = multiplicationAttack && player.multiplicationUsed < multiplicationLimit;
       const [tower, tile] = useMultiplication ? multiplicationAttack : regularAttack;
       if (useMultiplication) player.multiplicationUsed++;
-      player.pending--;
       piles[tower].splice(1, 0, tile);
       attackTower = tower;
     }
     Object.assign(player, {
       level: {target, height, multiplications, rule: "flip", minimum: minimum + Number(attacked)},
-      piles, attacked, attackTower, moves: 0, pick: null, history: []
+      piles, attacked, attackTower, attackStyle, moves: 0, pick: null, history: []
     });
   }
 
   function createMatch(random = Math.random) {
     const players = ["橘咪咪", "白奶油"].map((name, side) => ({
-      name, side, round: 0, score: 0, charge: 0, pending: 0, multiplicationUsed: 0, feedback: null
+      name, side, round: 0, score: 0, charge: 0, incomingStyles: [], multiplicationUsed: 0, feedback: null,
+      get pending() { return this.incomingStyles.length; }
     }));
     const match = {players, questions: createQuestions(random), random, winner: null};
     players.forEach(player => openQuestion(match, player));
@@ -155,14 +156,19 @@ const EquationTowerBattle = (() => {
     player.score += points;
     player.charge += progress;
     let attack = null;
+    let attackStyle = null;
     if (player.charge >= 100) {
       player.charge -= 100;
       attack = opponent.pending === queueLimit ? "full" : "sent";
-      if (attack === "sent") opponent.pending++;
+      if (attack === "sent") {
+        const {styles} = EquationTowerRockEffects;
+        attackStyle = styles[Math.floor(match.random() * styles.length)];
+        opponent.incomingStyles.push(attackStyle);
+      }
     }
     player.feedback = {
       title: optimal ? finishNames[Math.floor(match.random() * finishNames.length)] : "一般過關",
-      points, progress, attack
+      points, progress, attack, attackStyle
     };
     if (player.score >= winningScore) {
       match.winner = index;
@@ -285,7 +291,7 @@ const EquationTowerBattle = (() => {
       <p class="battle-feedback" aria-live="polite"></p>
       <div class="battle-board" tabindex="-1" aria-label="${player.name}的盤面"></div>
     </article>`).join("")}</div>
-    <div class="battle-effects" aria-hidden="true"></div>
+    <div class="battle-effects" aria-hidden="true"><canvas class="battle-rock-canvas"></canvas></div>
     <audio src="equation-tower-battle-music.wav" loop preload="none"></audio>`;
 
     const panels = Array.from(root.querySelectorAll("[data-player]"), panel => ({
@@ -295,6 +301,8 @@ const EquationTowerBattle = (() => {
     }));
     const result = root.querySelector(".battle-result");
     const effects = root.querySelector(".battle-effects");
+    const canvas = effects.querySelector("canvas");
+    const rocks = EquationTowerRockEffects.mount(canvas);
     const music = root.querySelector("audio");
     const musicToggle = root.querySelector("#battle-music-toggle");
     let soundEngine;
@@ -356,10 +364,14 @@ const EquationTowerBattle = (() => {
       return cue;
     }
 
-    function showAttack(index) {
-      addCue(effects, "battle-attack", 620).dataset.sender = index;
-      addCue(panels[index].hud.querySelector(".battle-charge"), "battle-charge-cue", 620);
-      addCue(panels[1 - index].hud.querySelector(".battle-queue"), "battle-incoming-cue", 930, "待落 ＋1");
+    function showAttack(index, style) {
+      const source = panels[index].hud.querySelector(".battle-charge");
+      const queue = panels[1 - index].hud.querySelector(".battle-queue");
+      const timing = rocks.play({phase: "send", style, side: index, anchor: queue.querySelector(".battle-pending"), source});
+      if (!timing) addCue(effects, "battle-attack", 620).dataset.sender = index;
+      addCue(source, "battle-charge-cue", 620);
+      const cue = addCue(queue, "battle-incoming-cue", timing ? timing.duration : 930, "待落 ＋1");
+      if (timing) cue.style.animationDelay = `${timing.strike - 125}ms`;
       playCue("send", .09);
     }
 
@@ -371,7 +383,7 @@ const EquationTowerBattle = (() => {
         <span>攻擊進度 <strong>${charge}%</strong></span>
         <progress max="100" value="${charge}" aria-label="${name}的攻擊進度"></progress>
       </div>
-      <p class="battle-queue" aria-live="polite">本題 ${attacked ? "＋1" : "0"}・待落 ${pending}／${queueLimit}・乘法加塊 ${multiplicationUsed}／${multiplicationLimit}</p>`;
+      <p class="battle-queue" aria-live="polite">本題 ${attacked ? "＋1" : "0"}・<span class="battle-pending">待落 ${pending}／${queueLimit}</span>・乘法加塊 ${multiplicationUsed}／${multiplicationLimit}</p>`;
       const message = notice ? [
         `${notice.title}！＋${notice.points} 分・攻擊進度＋${notice.progress}%`,
         notice.attack === "sent" ? "送出 1 塊" : notice.attack === "full" ? "對手待落已滿" : ""
@@ -396,7 +408,8 @@ const EquationTowerBattle = (() => {
       const {battleAction, value} = button.dataset;
       if (battleAction === "restart") {
         cancelTaps();
-        effects.replaceChildren();
+        rocks.clear();
+        effects.replaceChildren(canvas);
         match = createMatch();
         result.hidden = true;
         setText(result, "");
@@ -437,11 +450,12 @@ const EquationTowerBattle = (() => {
       addCue(board.querySelector(".battle-goal"), `battle-goal-cue${strength}`, 550);
       addCue(hud.querySelector(".battle-points"), `battle-point-cue${strength}`, 750, `＋${points} 分`);
       playCue(points === 2 ? "optimal" : "clear");
-      if (attackSent) showAttack(index);
+      if (attackSent) showAttack(index, player.feedback.attackStyle);
       if (player.round !== previousRound && player.attackTower !== null) {
         const block = board.querySelector(`[data-battle-action="pick"][data-value="${player.attackTower}-1"]`);
-        addCue(block, "battle-landing-cue", 780);
-        playCue("land", .18);
+        const timing = rocks.play({phase: "land", style: player.attackStyle, side: index, anchor: block});
+        addCue(block, timing ? "battle-landing-cue battle-rock-landing-cue" : "battle-landing-cue", timing?.duration ?? 780);
+        playCue("land", timing ? timing.strike / 1000 : .18);
       }
     });
     renderAll();

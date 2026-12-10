@@ -35,6 +35,7 @@ const browser = vm.createContext({
   }
 });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-core.js'), 'utf8'), browser);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-rock-effects.js'), 'utf8'), browser);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-battle.js'), 'utf8'), browser);
 vm.runInContext(code, browser);
 const run = js => vm.runInContext(js, browser);
@@ -50,7 +51,7 @@ assert.match(elements.get('#modes').innerHTML, /<a href="equation-tower-battle\.
 assert.doesNotMatch(html, /<script src="equation-tower-battle\.js(?:\?[^"]*)?"|id="battle"/);
 const battleHtml = fs.readFileSync(path.join(__dirname, '../learning-games/equation-tower-battle.html'), 'utf8');
 assert.match(battleHtml, /id="battle"/);
-assert.match(battleHtml, /<script src="equation-tower-core\.js(?:\?[^"]*)?"><\/script>\s*<script src="equation-tower-battle\.js(?:\?[^"]*)?">/);
+assert.match(battleHtml, /<script src="equation-tower-core\.js(?:\?[^"]*)?"><\/script>\s*<script src="equation-tower-rock-effects\.js(?:\?[^"]*)?"><\/script>\s*<script src="equation-tower-battle\.js(?:\?[^"]*)?">/);
 assert.match(battleHtml, /EquationTowerBattle\.mount\(document\.querySelector\("#battle"\)\)/);
 assert.match(battleHtml, /href="\.\.\/math\.html#games"/);
 assert.match(battleHtml, /href="equation-tower\.html"/);
@@ -410,6 +411,7 @@ solveBattle(0);
 solveBattle(0);
 assert.deepEqual(read("match.players.map(p => [p.score, p.charge, p.pending])"), [[7, 2, 0], [0, 0, 2]]);
 assert.equal(run("match.players[0].feedback.attack"), "full");
+assert.equal(run("match.players[0].feedback.attackStyle"), null, "A full queue doesn't launch a decorative attack");
 assert.equal(run("match.players[0].feedback.title"), "精準出擊");
 const opponentBoard = read("match.players[1].piles");
 assert.deepEqual(opponentBoard, assignedStarts[1], "The other player can keep working on the original question");
@@ -464,6 +466,23 @@ assert.equal(run("match.players[1].attackTower"), null, "A question without a qu
 assert.equal(run("match.players[1].piles.flat().length"), 5);
 assert(["1", "2"].includes(String(run("match.players[1].level.multiplications"))),
   "Late questions require multiplication even when no opponent attack is pending");
+
+createBattle();
+for (const [sample, style] of [[0.05, "boulder"], [0.45, "shower"], [0.95, "rings"]]) {
+  run(`match.random = () => ${sample}`);
+  if (run("match.players[1].pending") === 2) {
+    solveBattle(1);
+    assert.equal(run("match.players[1].attackStyle"), "boulder", "An attack lands with the first queued style");
+  }
+  solveBattle(0);
+  assert.equal(run("match.players[0].feedback.attackStyle"), style, "Each successful attack draws a rock effect");
+}
+for (const style of ["shower", "rings"]) {
+  solveBattle(1);
+  assert.equal(run("match.players[1].attackStyle"), style, "The same style replays when that block lands");
+}
+solveBattle(1);
+assert.equal(run("match.players[1].attackStyle"), null, "A normal deal clears the previous landing's style");
 
 createBattle();
 for (let i = 0; i < 6; i++) solveBattle(1, false);
