@@ -1,4 +1,4 @@
-import {answerQuestion} from './plant-question.js?v=20261210-answer-first';
+import {answerQuestion} from './plant-question.js?v=20261210-question-details';
 
 if (window.parent!==window && new URLSearchParams(location.search).get('dock')==='1') {
   document.documentElement.classList.add('in-plant-dock');
@@ -9,7 +9,7 @@ const field=document.querySelector('#question');
 const results=document.querySelector('#answers');
 const status=document.querySelector('#status');
 const clear=document.querySelector('#clear');
-let previousTopic='';
+let previousContext=null;
 
 const guides={
   mimi:{name:'橘咪咪',image:'mimi-avatar.jpg',label:'先試試看'},
@@ -64,7 +64,7 @@ function showAnswer(question, answers) {
       const button=element('button','button secondary suggestion',answer.suggestion);
       button.type='button';
       button.setAttribute('aria-label','接著問，'+answer.suggestion);
-      button.addEventListener('click',()=>ask(answer.suggestion));
+      button.addEventListener('click',()=>ask(answer.suggestion,answer.context));
       exchange.append(button);
     }
     card.append(exchange);
@@ -76,17 +76,16 @@ function showAnswer(question, answers) {
   card.scrollIntoView({block:'start'});
 }
 
-function ask(question) {
+function ask(question, context=previousContext) {
   const trimmed=question.trim();
   if(!trimmed) return;
-  const answers=answerQuestion(trimmed,previousTopic);
+  const answers=answerQuestion(trimmed,context);
   if(!answers.length) {
     field.setCustomValidity('先寫下你的問題。');
     field.reportValidity();
     return;
   }
-  const known=answers.filter(answer=>!['teacher','observe'].includes(answer.id));
-  previousTopic=known.at(-1)?.id??'';
+  previousContext=answers.filter(answer=>answer.context).at(-1)?.context??null;
   field.setCustomValidity('');
   field.value='';
   showAnswer(trimmed,answers);
@@ -107,7 +106,7 @@ for(const button of document.querySelectorAll('[data-question]')) {
   button.addEventListener('click',()=>ask(button.textContent));
 }
 clear.addEventListener('click',()=>{
-  previousTopic='';
+  previousContext=null;
   results.replaceChildren();
   clear.hidden=true;
   status.textContent='已清除問答。';

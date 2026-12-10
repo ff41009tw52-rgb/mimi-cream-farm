@@ -1,4 +1,4 @@
-import {topics, sources} from './plant-knowledge.js?v=20261210-answer-first';
+import {topics, sources, rootingEstimates, seedEstimates} from './plant-knowledge.js?v=20261210-question-details';
 
 const variations = [
   [/阡插|芊插|仟插|插枝|枝條繁殖/g,'扦插'],
@@ -8,11 +8,15 @@ const variations = [
   [/淋水|澆灌|灌溉|浇水|(?:多久|幾天)澆一次水?|要不要澆(?=嗎?$)|要澆(?=嗎$)/g,'澆水'],
   [/蔫了|蔫掉|垂了|垂垂/g,'下垂'],
   [/黄叶|葉(?:片|子)?(?:開始|有點)?變?黃/g,'黃葉'],
-  [/生根|長(?:出)?小根|長出根/g,'發根']
+  [/生根|長(?:出)?小根|長出根|根(?:會)?長出來|冒出根/g,'發根']
 ];
 
+function clean(input) {
+  return input.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
+}
+
 function normalize(input) {
-  let text=input.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
+  let text=clean(input);
   for (const [variant, standard] of variations) text=text.replace(variant,standard);
   return text;
 }
@@ -36,6 +40,7 @@ const shortTopics=new Map(corpus.flatMap(({topic,cues}) =>
   [...cues,...(topic.shortQueries??[]).map(normalize)].map(cue=>[cue,topic])
 ));
 const combinedTopics=topics.filter(topic=>topic.match);
+const topicsById=new Map(topics.map(topic=>[topic.id,topic]));
 const backgroundCues=new Set(['扦插','土插','水插','枝條','枝節','插穗','種子','發芽','花盆','長根','發根']);
 const ambiguousCues=new Set([
   '換水','水位','水變混濁','水變濁','水混濁','水都變濁',
@@ -74,23 +79,106 @@ function rank(text) {
 
 const chemicals = /農藥|除草劑|殺蟲劑|漂白水|消毒水|殺蟲藥/;
 const eating = /可(?:不可以|以)吃|能(?:不能)?吃|誤食|中毒|可(?:不可以|以)泡茶/;
-const shortFollowup = /^(那|所以|接下來|(?:還要|要)?等(?:多久|幾天|幾週)|多久|幾天|什麼時候|怎麼知道|然後)/;
+const shortFollowup = /^(那|所以|接下來|(?:還要|要)?等(?:多久|幾天|幾週)|多久|幾天|什麼時候|怎麼知道|然後|還沒|它|這盆|這株|這樣)/;
 const journalPlant = /^(?:我的|這盆|這株)?(?:薄荷|艾草|芳香萬壽菊|萬壽菊)的?/;
-const germinationTime = /(?:發芽.*(?:幾天|多久|時間)|(?:幾天|多久).*發芽)/;
+const plantName = /芳香萬壽菊|萬壽菊|薄荷|蘄艾|艾草/g;
+const waterMethod = /水插|插在水|插進水|放在水|放進水/;
+const soilMethod = /土插|插在土|插進土|插(?:在|進)培養土|培養土扦插/;
+const rootWords = /發根|長根|有根|看到根|冒根/;
+const rootBackground=new Set(['mint','mugwort','marigold','cuttings','water-rooting','roots']);
+const elapsedTime = /[\d一二兩三四五六七八九十幾半]+(?:個)?(?:天|日|週|周|星期|月)/;
+const stillWaiting = /還沒|仍沒|都沒|沒有呢|還看不到|一直沒|等不到|還是不/;
+const contextSwitch = /^(?:那麼?)?(?:(?:薄荷|艾草|芳香萬壽菊|萬壽菊|蘄艾)(?:的)?)?(?:水插|土插)?(?:呢|嗎)$/;
 
-function result(topic, text, followup) {
-  const useNext=followup || (topic.id==='seed' && germinationTime.test(text));
+function questionIntent(text) {
+  if (/怎(?:麼|樣)知道|如何知道|怎麼判斷|如何判斷|怎麼確認|怎麼看出/.test(text)) return 'check';
+  if (/多少|多(?:深|高|長(?!時間))|幾(?:片|公分|毫升|cc|匙|節|杯)|用量|水位|水深/.test(text)) return 'amount';
+  if (/多久|多長時間|多快|幾(?:天|日|週|周|個?星期|個?月|小時|次)|什麼時候|何時|每天.*嗎|隔多久|間隔|頻率/.test(text)) return 'time';
+  if (/為什麼|為何|怎麼會|怎麼突然|怎麼(?:變黃|變黑|黃葉)|什麼原因|原因|是不是缺/.test(text)) return 'cause';
+  if (/怎麼辦|怎辦|怎麼救|怎麼處理|如何處理/.test(text)) return 'action';
+  if (/可以|能不能|可不可以|要不要|需要|一定要|還要|能曬|要曬嗎|可以嗎/.test(text)) return 'decision';
+  return '';
+}
+
+function questionDetails(text, raw) {
+  const names=[...new Set((text.match(plantName)??[]).map(name=>({萬壽菊:'芳香萬壽菊',蘄艾:'艾草'}[name]??name)))];
+  const plant=names.length===1 ? names[0] : '';
+  const water=waterMethod.test(text);
+  const soil=soilMethod.test(text);
+  const method=water && soil ? 'both' : water ? 'water' : soil ? 'soil' : '';
+  const stage=/已經長根|長根後|已長根|長好根|長根了|發根了|根已經長|換盆後|已經換盆|穩定生長/.test(text)
+    ? 'rooted'
+    : method || /扦插|還沒長根|未發根|插穗|剛插/.test(text)
+      ? 'cutting'
+      : /剛(?:發芽|冒芽|出芽)|幼苗|子葉|真葉/.test(text) ? 'seedling' : '';
+  return {plant,method,stage,intent:questionIntent(raw)||questionIntent(text)};
+}
+
+function rootReply(text, context) {
+  const {plant,method,intent}=context;
+  const subject=(plant||'枝條')+(method==='water'?'水插':method==='soil'?'土插':'');
+  const observeWater='從容器外看枝節附近有沒有新長出的細根。把看到根的日期記在日記裡。';
+  const observeSoil='先別拔枝條。每天比一比葉子和新芽的樣子，等老師一起確認有沒有根。';
+  const cream=method==='water' ? observeWater : method==='soil' ? observeSoil : '水插時看看枝節附近有沒有小根。土插先別拔枝條，記下葉子和新芽的變化。';
+  if (stillWaiting.test(text) && (rootWords.test(text) || elapsedTime.test(text) || context.followup)) {
+    const waterCheck='先看枝節有沒有碰到清水，再看枝條是不是還硬挺。水變混濁就換水。';
+    const soilCheck='先摸摸介質，讓它保持微濕，再看看盆底有沒有積水。枝條先留在介質裡。';
+    return {
+      mimi:subject+'還沒看到根，可以先檢查照顧條件。'+(method==='water'?waterCheck:method==='soil'?soilCheck:'水插就看枝節有沒有碰到清水，土插就摸摸介質是否微濕。')+'如果枝條變黑、變軟或有臭味，拍照請老師看看。',
+      cream,
+      suggestion:'怎麼知道枝條已經長根了？'
+    };
+  }
+  if (/新芽|新葉|長出葉/.test(text) && /有根|長根|發根/.test(text)) return {
+    mimi:'新芽或新葉可以當成觀察線索。水插時，可以從外面找枝節旁新長出的細根，再記下發根日期。土插先別拔枝條，可以等老師一起確認。',
+    cream,
+    suggestion:'怎麼知道枝條已經長根了？'
+  };
+  if (intent==='check') return {
+    mimi:method==='water'
+      ? '從容器外看下方枝節附近，有沒有長出白色或淺色的細根。'
+      : method==='soil'
+        ? '土插的根藏在介質裡，先別拔起枝條。新芽和挺立的葉子是觀察線索，可以等老師一起確認有沒有長根。'
+        : '水插可以從外面看枝節附近有沒有細根。土插先別拔起枝條，可以觀察新芽，再請老師一起確認。',
+    cream,
+    suggestion:method==='soil'?'土插多久澆一次水？':'水插的根要多長才可以換盆？'
+  };
+  if (intent==='action' && /(?:發根|長根|有根)了/.test(text)) return {
+    mimi:method==='water'
+      ? '水插看到小根後，先讓根繼續留在清水裡。等根長得更明顯，再請老師一起看看能不能換到土盆。'
+      : method==='soil'
+        ? '土插已確認有根時，可以讓枝條留在原盆繼續生長。土變乾再補水，等生長穩定後再考慮換盆。'
+        : '水插看到小根後，先讓根留在清水裡，等根長得更明顯再考慮換盆。土插已確認有根時，可以讓枝條留在原盆繼續生長。',
+    cream,
+    suggestion:method==='soil'?'土插多久澆一次水？':'水插的根要多長才可以換盆？'
+  };
+  if (intent!=='time') return;
+  const estimates=rootingEstimates[plant];
+  const estimate=estimates?.[method]??estimates?.general??(method==='water'
+    ? {mimi:'水插可以先在第 1～2 週拍照比較，看看水裡的枝節有沒有長出小根。時間會隨植物種類和溫度改變。',sources:['rooting']}
+    : {mimi:'常見草本香草可以先抓約 2～3 週觀察根系。農業部的資料中，草本香草在土插後約 15～21 天根系較完整，天氣和植物種類都會影響時間。',sources:['cuttings']});
+  return {...estimate,cream,suggestion:'怎麼知道枝條已經長根了？'};
+}
+
+function result(topic, text, context) {
+  const {intent,plant,followup}=context;
+  const variant=topic.id==='roots' ? rootReply(text,context)
+    : topic.id==='seed' && intent==='time' ? seedEstimates[plant]??{mimi:topic.next}
+    : topic.replies?.[intent];
+  const detail=variant?.when && !variant.when(context,text) ? undefined : variant;
+  const opening=typeof detail?.mimi==='function' ? detail.mimi(context,text) : detail?.mimi;
   const productNote=topic.productNote && text.includes('發芽藥') ? topic.productNote : '';
   return {
     id:topic.id,
-    mimi:(useNext?topic.next:topic.mimi)+productNote,
-    cream:topic.cream,
-    suggestion:topic.suggestion,
-    sources:topic.sources.map(key=>sources[key])
+    mimi:(opening??(followup?topic.next:topic.mimi))+productNote,
+    cream:detail?.cream??topic.cream,
+    suggestion:detail?.suggestion??topic.suggestion,
+    sources:(detail?.sources??topic.sources).map(key=>sources[key]),
+    context
   };
 }
 
-function matchTopic(text) {
+function matchTopic(text, details) {
   const combined=combinedTopics.find(topic=>topic.match(text));
   if (combined) return combined;
   const shortText=text.replace(/^(?:那麼|那|請問)/,'').replace(/(?:怎麼辦|怎辦)$/,'').replace(/[了嗎呢吧啊呀]$/,'');
@@ -100,14 +188,20 @@ function matchTopic(text) {
   const ranked=rank(text);
   const best=ranked.find(entry=>entry.hasFocus) ??
     ranked.find(entry=>entry.clues.length || (text.length>=4 && entry.similarity>=.36));
+  if ((!best || rootBackground.has(best.topic.id)) && rootWords.test(text) &&
+    !/換水|水位|水深|水裝多少/.test(text) &&
+    (['time','check','action'].includes(details.intent) || stillWaiting.test(text))) {
+    return topicsById.get('roots');
+  }
   return best?.topic;
 }
 
-export function answerQuestion(question, previousTopic='') {
-  const fragments=question.trim().split(/[？?；;\n]+|以及|還想知道/).map(normalize).filter(Boolean);
+export function answerQuestion(question, previousContext=null) {
+  const fragments=question.trim().split(/[？?；;\n]+|以及|還想知道/).map(clean).filter(Boolean);
   const answers=[];
-  let previous=topics.find(topic=>topic.id===previousTopic);
-  for(const text of fragments) {
+  let previous=typeof previousContext==='string' ? {topic:previousContext} : previousContext;
+  for(const raw of fragments) {
+    const text=normalize(raw);
     if(chemicals.test(text) || eating.test(text)) {
       if(!answers.some(answer=>answer.id==='teacher')) answers.push({
         id:'teacher',
@@ -119,12 +213,35 @@ export function answerQuestion(question, previousTopic='') {
       });
       continue;
     }
-    const topic=matchTopic(text);
-    const followup=!topic && previous && text.length<=22 && shortFollowup.test(text);
-    const answerTopic=topic || (followup ? previous : null);
+    const details=questionDetails(text,raw);
+    const comparesMethods=details.method==='both' && /比較|比.*快|哪個/.test(text) &&
+      /快|多久|發根|長根/.test(text) && !/換水|澆水/.test(text);
+    const elliptical=!!previous && (contextSwitch.test(text) || shortFollowup.test(text) ||
+      (elapsedTime.test(text) && stillWaiting.test(text)));
+    const matched=comparesMethods ? topicsById.get('roots') : matchTopic(text,details);
+    const switching=elliptical && previous.topic==='roots' && previous.intent &&
+      (details.plant || details.method) && contextSwitch.test(text);
+    const continuesSeedling=elliptical && previous.stage==='seedling' && !details.stage &&
+      matched?.id==='fertilizer' && (!details.plant || details.plant===previous.plant);
+    const topic=switching ? topicsById.get(previous.topic)
+      : continuesSeedling ? topicsById.get('seed-fertilizer') : matched;
+    const followup=elliptical && (!matched || matched.id===previous.topic);
+    const answerTopic=topic || (followup ? topicsById.get(previous.topic) : null);
     if (answerTopic) {
-      if(!answers.some(answer=>answer.id===answerTopic.id)) answers.push(result(answerTopic,text,followup));
-      previous=answerTopic;
+      const retain=elliptical && (!details.plant || details.plant===previous.plant);
+      const context={
+        topic:answerTopic.id,
+        plant:details.plant||(retain?previous.plant:''),
+        method:details.method||(retain?previous.method:''),
+        stage:details.stage||(retain?previous.stage:''),
+        intent:comparesMethods?'time':details.intent||((switching||followup)?previous.intent:''),
+        followup
+      };
+      if(!answers.some(answer=>answer.id===answerTopic.id && answer.context.intent===context.intent &&
+        answer.context.plant===context.plant && answer.context.method===context.method)){
+        answers.push(result(answerTopic,text,context));
+      }
+      previous=context;
       continue;
     }
     if (!answers.some(answer=>answer.id==='observe')) answers.push({

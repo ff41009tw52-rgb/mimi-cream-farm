@@ -117,3 +117,55 @@ test('answers independent questions in the same submission', () => {
     ['seed-fertilizer', 'yellow', 'light', 'water-rooting']
   );
 });
+
+test('gives sourced rooting estimates for the named plant and method', () => {
+  const [both] = answerQuestion('薄荷大概多久會長根');
+  assert.match(both.mimi, /^薄荷扦插約 1～2 週.*水插約 2 週.*土插約 7～14 天/);
+  assert.match(both.suggestion, /怎麼知道.*長根/);
+  for (const question of ['薄荷水插什麼時候會生根？', '泡水的薄荷幾天會有根']) {
+    const [answer] = answerQuestion(question);
+    assert.match(answer.mimi, /^薄荷水插約 2 週/);
+    assert.doesNotMatch(answer.mimi, /土插/);
+    assert.ok(answer.sources.some(source => source.url.includes('nparks.gov.sg')));
+  }
+  assert.match(answerQuestion('薄荷插進土裡大約幾天發根')[0].mimi, /^薄荷土插約 7～14 天/);
+  assert.match(answerQuestion('芳香萬壽菊土插幾週會長根')[0].mimi, /^芳香萬壽菊土插約 7～14 天/);
+  assert.match(answerQuestion('艾草扦插多久長根')[0].mimi, /蘄艾.*3 週～1 個月.*移植/);
+});
+
+test('answers quantity, frequency, timing, and cause before general care', () => {
+  for (const [question, lead] of [
+    ['要澆多少水？', /^已長根的盆栽，土乾了就慢慢澆到盆底開始滴水/],
+    ['薄荷每次多少水', /^已長根的盆栽，土乾了就慢慢澆到盆底開始滴水/],
+    ['剛土插一次要澆幾毫升', /^剛土插.*微濕/],
+    ['薄荷多久澆一次', /^薄荷.*土.*乾濕/],
+    ['水插的水要加多高', /^加到.*枝節.*葉/],
+    ['水插要隔幾天換水', /^水插可以先每週換水一到兩次/],
+    ['薄荷種子多久發芽', /^薄荷種子.*20～25°C.*7～10 天/],
+    ['水插的根要多長才可以換盆', /^可以把約 2.5 公分當作/],
+    ['換盆要用多少土', /^先加一點介質.*舊土面/],
+    ['水插換盆要放多少土', /^先放少量.*覆住根/],
+    ['水插可以放在窗邊嗎', /^可以放在明亮的窗邊/],
+    ['水插根長出來了怎麼辦', /^水插看到小根後.*水裡/],
+    ['扦插後多久能施肥', /^等枝條長根、開始穩定生長後/],
+    ['剛土插可以直接曬太陽嗎', /^先避開烈日直曬/],
+    ['為什麼葉子會變黃', /^葉子變黃可能跟.*水分.*光線.*蟲害/],
+    ['葉子黃了怎麼辦', /^先摸摸土.*葉背/]
+  ]) assert.match(answerQuestion(question)[0].mimi, lead, question);
+});
+
+test('answers follow-ups in context and uses explicit changes in plant or method', () => {
+  const [first] = answerQuestion('薄荷水插多久長根');
+  for (const question of ['兩週了還沒有呢？', '已經14天還沒長根', '那還沒看到呢？']) {
+    const [reply] = answerQuestion(question, first.context);
+    assert.match(reply.mimi, /^薄荷水插.*先看.*枝節/);
+    assert.doesNotMatch(reply.mimi, /盆土|拔起/);
+  }
+  assert.match(answerQuestion(first.suggestion, first.context)[0].mimi, /枝節.*細根/);
+  assert.match(answerQuestion('那土插呢？', first.context)[0].mimi, /^薄荷土插約 7～14 天/);
+  assert.match(answerQuestion('那芳香萬壽菊土插呢？', first.context)[0].mimi, /^芳香萬壽菊土插約 7～14 天/);
+  assert.match(answerQuestion('那艾草呢？', first.context)[0].mimi, /^艾草/);
+  assert.equal(answerQuestion('魚缸換水', first.context)[0].id, 'observe');
+  const [watering]=answerQuestion('薄荷已長根的盆栽多久澆一次');
+  assert.match(answerQuestion('那每次多少水？', watering.context)[0].mimi, /澆到盆底開始滴水/);
+});
