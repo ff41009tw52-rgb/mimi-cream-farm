@@ -1,13 +1,14 @@
-import {topics, sources} from './plant-knowledge.js?v=20261201-species';
+import {topics, sources} from './plant-knowledge.js?v=20261210-short-questions';
 
 const variations = [
   [/阡插|芊插|仟插|插枝|枝條繁殖/g,'扦插'],
   [/浸水|泡水|水培|插水/g,'水插'],
-  [/換新水|水要多久換|更換水/g,'換水'],
-  [/淋水|澆灌|灌溉|浇水/g,'澆水'],
+  [/換新水|換一次水|更換水/g,'換水'],
+  [/水(?:要多久|多久要?)換/g,'多久換水'],
+  [/淋水|澆灌|灌溉|浇水|(?:多久|幾天)澆一次水?|要不要澆(?=嗎?$)|要澆(?=嗎$)/g,'澆水'],
   [/蔫了|蔫掉|垂了|垂垂/g,'下垂'],
-  [/黄叶|葉片黃|葉子黃/g,'黃葉'],
-  [/生根|長小根/g,'發根']
+  [/黄叶|葉(?:片|子)(?:開始)?變?黃/g,'黃葉'],
+  [/生根|長(?:出)?小根|長出根/g,'發根']
 ];
 
 function normalize(input) {
@@ -31,6 +32,9 @@ const corpus=topics.map(topic=>({
   cues:[...new Set(topic.cues.map(normalize))],
   examples:[topic.title,...topic.examples].map(text=>ngrams(normalize(text)))
 }));
+const shortTopics=new Map(corpus.flatMap(({topic,cues}) =>
+  [...cues,...(topic.shortQueries??[]).map(normalize)].map(cue=>[cue,topic])
+));
 
 // Weight shared character sequences by how few topics use them.
 const weights=new Map();
@@ -60,7 +64,8 @@ function rank(text) {
 }
 
 const referToTeacher = /農藥|除草劑|殺蟲劑|漂白水|消毒水|殺蟲藥|可以吃|能吃嗎|能不能吃|誤食|中毒|可以泡茶/;
-const shortFollowup = /^(那|所以|接下來|要等多久|多久|什麼時候|怎麼知道|然後)/;
+const shortFollowup = /^(那|所以|接下來|(?:還要|要)?等(?:多久|幾天|幾週)|多久|幾天|什麼時候|怎麼知道|然後)/;
+const journalPlant = /^(?:我的|這盆|這株)?(?:薄荷|艾草|芳香萬壽菊|萬壽菊)的?/;
 
 function result(topic, followup=false) {
   return {
@@ -86,12 +91,18 @@ export function answerQuestion(question, previousTopic='') {
       });
       continue;
     }
+    const shortText=text.replace(/^(?:那麼|那|請問)/,'').replace(/(?:怎麼辦|怎辦|[了嗎呢吧啊呀])$/,'');
+    const shortTopic=shortTopics.get(text)??shortTopics.get(shortText)??shortTopics.get(shortText.replace(journalPlant,''));
+    if (shortTopic) {
+      if(!answers.some(answer=>answer.id===shortTopic.id)) answers.push(result(shortTopic));
+      continue;
+    }
     const best=rank(text);
     if (previous && text.length<=22 && shortFollowup.test(text) && best.clues.length===0) {
       if(!answers.some(answer=>answer.id===previous.id)) answers.push(result(previous,true));
       continue;
     }
-    if(best.score>=.32&&(best.clues.length||best.similarity>=.36)) {
+    if(best.score>=.32&&(best.clues.length||(text.length>=4&&best.similarity>=.36))) {
       if(!answers.some(answer=>answer.id===best.topic.id)) answers.push(result(best.topic));
     } else {
       unmatched=true;
@@ -100,7 +111,7 @@ export function answerQuestion(question, previousTopic='') {
   if(unmatched||!answers.length) answers.push({
     id:'clarify',
     mimi:answers.length?'有一個部分我還沒讀懂，你可以再單獨問一次。':'我還抓不到你想問的重點。你想問澆水、扦插，還是種植時遇到的變化？',
-    cream:'可以寫下植物名，告訴我它插在水裡還是種在土裡，再說說你看到什麼。例如「薄荷種在土裡，葉子垂下來了，怎麼辦？」',
+    cream:'只要寫一個重點就可以，例如「葉子黃了」或「多久換水」。',
     sources:[]
   });
   return answers;
