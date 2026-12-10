@@ -90,7 +90,7 @@ const EquationTowerRockEffects = (() => {
     ctx.beginPath();
     ctx.ellipse(x, y, Math.max(1, w), Math.max(1, h), .04, 0, tau);
     ctx.strokeStyle = rgba(palette.light, strength * .32);
-    ctx.lineWidth = 9;
+    ctx.lineWidth = 13;
     ctx.stroke();
     ctx.strokeStyle = rgba(palette.core, strength);
     ctx.lineWidth = 2.2;
@@ -102,12 +102,13 @@ const EquationTowerRockEffects = (() => {
     for (const [y, scale] of [[0, 1], [h, -1]]) {
       ctx.save();
       ctx.translate(0, y); ctx.scale(1, scale);
-      const trail = ctx.createLinearGradient(0, 0, 0, 28);
+      const glowDepth = Math.min(48, h * .085);
+      const trail = ctx.createLinearGradient(0, 0, 0, glowDepth);
       trail.addColorStop(0, rgba(palette.light, strength * .7));
       trail.addColorStop(.3, rgba(palette.light, strength * .25));
       trail.addColorStop(1, rgba(palette.light, 0));
       ctx.fillStyle = trail;
-      ctx.fillRect(0, 0, w, 28);
+      ctx.fillRect(0, 0, w, glowDepth);
       ctx.strokeStyle = rgba(palette.core, strength);
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -131,7 +132,7 @@ const EquationTowerRockEffects = (() => {
 
   function drawImpact(ctx, style, palette, w, spot, progress) {
     const spread = 1 - (1 - progress) ** 2;
-    const range = style === "rings" ? Math.min(w * .49, 330) : Math.min(w * .35, 200);
+    const range = style === "rings" ? Math.min(w * .67, 480) : Math.min(w * .49, 340);
     const rings = style === "rings" ? [0, .14, .29] : [0, .15];
     for (const delay of rings) {
       const pulse = clamp((progress - delay) / (1 - delay));
@@ -148,15 +149,17 @@ const EquationTowerRockEffects = (() => {
       rock(ctx, ...ending, piece.size * (1 - .68 * progress), piece.spin + progress * 3, palette, (1 - progress) * .87);
     }
   }
-  function drawDescent(ctx, style, palette, w, from, spot, progress, landing, direction) {
-    const distance = Math.max(8, Math.min(w * .07, landing ? 65 : 61));
+  function drawDescent(ctx, style, palette, w, h, from, spot, progress, landing, direction) {
+    const distance = Math.max(8, Math.min(w * .123, h * .25, landing ? 120 : 112));
     const bend = landing ? .22 : .12;
+    const nearPass = landing ? 0 : Math.min(h * .11, distance * .64);
     const path = (p, offset = 0) => [
       cubic(from.x + offset, from.x + w * bend * direction + offset, spot.x + w * .11 * direction + offset * .48, spot.x + offset * .37, p),
-      cubic(from.y, from.y - (landing ? 8 : 12), spot.y * (landing ? .48 : .42), spot.y, p)
+      cubic(from.y, from.y - (landing ? 8 : 12), spot.y * (landing ? .48 : .42), spot.y, p) + Math.sin(Math.PI * p) * nearPass
     ];
     const p = progress ** 1.24;
-    const viewScale = .32 + Math.sin(clamp(progress / .94) * Math.PI * .92) * .77;
+    const approach = Math.sin(clamp(progress / .94) * Math.PI * .92);
+    const viewScale = mix(.32 + approach * .77, .22, clamp((progress - .63) / .37) ** 2);
     if (style === "rings") {
       for (const delay of [.12, .3]) {
         const follow = clamp(p - delay);
@@ -240,7 +243,7 @@ const EquationTowerRockEffects = (() => {
           const origin = landing
             ? {x: w * (direction === 1 ? .72 : .28), y: 26}
             : {...position(scene.source, scene.sourceFallback, bounds), y: 33};
-          drawDescent(ctx, style, palette, w, origin, spot, progress, landing, direction);
+          drawDescent(ctx, style, palette, w, h, origin, spot, progress, landing, direction);
           strength = .16 + Math.sin(progress * Math.PI) * .25;
           reach = progress * .45;
         } else {

@@ -171,7 +171,7 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
 .battle-target strong { font-size: 1.1rem; color: var(--player-dark); }
 .battle-target-value { font-weight: 760; }
 .battle-target-value strong { font-size: 1.62rem; line-height: 1.05; }
-.battle-board, .battle-board button { touch-action: none; user-select: none; }
+.battle-board { user-select: none; -webkit-user-select: none; }
 .battle-board:focus-visible { outline: 2px solid var(--player-focus); outline-offset: 3px; border-radius: 8px; }
 .battle-towers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--battle-gap); margin-top: 8px; }
 .battle-tower {
@@ -224,6 +224,10 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
 #battle .tile[data-kind="subtract"] { color: #70392f; background: #f4c9bb; border-color: #b57969; }
 #battle .tile-long { font-size: clamp(.92rem, 2.25vw, 1.4rem); padding-inline: 2px; }
 #battle .tile.selected { outline: 3px solid var(--player-focus); outline-offset: -2px; box-shadow: inset 0 0 0 4px #fff9e0; }
+#battle button.tile { touch-action: none; -webkit-touch-callout: none; cursor: grab; }
+#battle button.tile:disabled { cursor: default; }
+#battle .tile.battle-lifted { opacity: .42; }
+.battle-tower.battle-drop-target { outline: 3px solid var(--player-focus); outline-offset: -2px; }
 #battle .tile:focus-visible { z-index: 1; outline: 3px solid #20394c; outline-offset: 1px; }
 .battle-place {
   min-height: 44px;
@@ -312,6 +316,17 @@ main.page.battle-page { max-width: 1440px; padding-top: clamp(18px, 3vw, 42px); 
 }
 .battle-effects { position: fixed; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; }
 .battle-rock-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.battle-drag-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+.battle-drag-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--battle-gap);
+  filter: drop-shadow(0 4px 5px #26180c80);
+}
+#battle .battle-drag-ghost .tile { display: grid; place-items: center; width: 100%; }
 .battle-attack {
   --attack-color: #ff963b;
   --attack-light: #ffefd0;

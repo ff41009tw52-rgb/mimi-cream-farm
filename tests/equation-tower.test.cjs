@@ -311,11 +311,17 @@ function solveBattle(side, optimal = true) {
   route.forEach(move => battleMove(side, move));
 }
 
-assert.equal(run('isGoal([[],[],[],["5","+2"]], {target:7,height:2,multiplications:1})'), false,
-  "A late answer with the right value and height still needs the assigned multiplication count");
-assert.equal(run('isGoal([[],[],[],["5","×2"]], {target:10,height:2,multiplications:1})'), true);
+assert.equal(run('isGoal([[],[],[],["5","+2"]], {target:7,multiplications:1})'), false,
+  "A late answer with the right value still needs the assigned multiplication count");
+assert.equal(run('isGoal([[],[],[],["5","×2"]], {target:10,multiplications:1})'), true);
 
 createBattle();
+assert.equal(run(`(() => {
+  const {level} = match.players[0];
+  return [[String(level.target)], [String(level.target), "+1", "−1", "+2", "−2", "+3", "−3"]]
+    .every(output => isGoal([[], [], [], output], level));
+})()`), true, "The numeric goal admits both a short and a tall correct tower");
+assert.doesNotMatch(battleHtml, /指定層數/);
 const openingPlayers = read("match.players");
 assert.notEqual(openingPlayers[0].level.target, openingPlayers[1].level.target, 'Opponents solve different numeric goals');
 assert.notDeepEqual(openingPlayers[0].piles.flat().sort(), openingPlayers[1].piles.flat().sort(),
@@ -330,8 +336,8 @@ for (const random of [0, 0.24, 0.5, 0.75, 0.999]) {
   const targets = questions.flatMap(q => q.hands.map(hand => hand.target));
   assert.equal(new Set(targets).size, 34, 'Both players get distinct targets throughout the match');
   schedulesBySeed.add(targets.join(','));
-  assert(questions.slice(0, 3).every(q => q.height === 3 && q.minimum === 2));
-  assert(questions.slice(3, 5).every(q => q.height === 4 && q.minimum === 3));
+  assert(questions.slice(0, 3).every(q => q.minimum === 2));
+  assert(questions.slice(3, 5).every(q => q.minimum === 3));
   assert.deepEqual(questions.slice(5, 7).map(q => q.multiplications), [1, 1]);
   assert.deepEqual(questions.slice(7).map(q => q.multiplications).sort(), [1, 1, 1, 1, 2, 2, 2, 2, 2, 2]);
   for (const [round, question] of questions.entries()) {
@@ -374,11 +380,11 @@ const assignedStarts = read("match.players.map(player => player.piles)");
 const freshStart = side => read(`match.questions[match.players[${side}].round].hands[${side}].piles`);
 run(`
   for (const [round, question] of match.questions.entries()) {
-    const {height, minimum, multiplications, hands} = question;
+    const {minimum, multiplications, hands} = question;
     for (const {target, piles, regularAttack, multiplicationAttack} of hands) {
-      const level = {target, height, multiplications, rule: "flip"};
+      const level = {target, multiplications, rule: "flip"};
       if (shortest(piles, level, minimum)?.moves.length !== minimum) {
-        throw Error("Invalid generated puzzle: " + target + " / " + height);
+        throw Error("Invalid generated puzzle: " + target);
       }
       if (round < 3 && shortest(piles, {...level, rule: "bundle"}, 2)?.moves.length !== 2) {
         throw Error("An opening hand should be solvable without flipping");
@@ -388,7 +394,7 @@ run(`
         const withAttack = copyPiles(piles);
         withAttack[tower].splice(1, 0, attack);
         if (shortest(withAttack, level, minimum + 1)?.moves.length !== minimum + 1) {
-          throw Error("Invalid generated attack: " + target + " / " + height);
+          throw Error("Invalid generated attack: " + target);
         }
         if (round < 3 && shortest(withAttack, {...level, rule: "bundle"}, 3)?.moves.length !== 3) {
           throw Error("An attacked opening hand should still be solvable without flipping");
@@ -515,6 +521,7 @@ const root = {
 const taps = [];
 browser.tapRoot = root;
 browser.tapAction = (control, keyboard) => taps.push([control.side, keyboard]);
+browser.window.PointerEvent = function PointerEvent() {};
 document.elementFromPoint = x => targets[Number(x > 100)];
 run("bindTowerTaps(tapRoot, 'button', tapAction)");
 const pointer = (id, side, x = side ? 150 : 50) => ({
@@ -535,4 +542,37 @@ listeners.get("windowpointercancel")(pointer(13, 1));
 listeners.get("windowpointerup")(pointer(13, 1));
 tapEvents.get("click")({target: targets[1], detail: 0});
 assert.deepEqual(taps, [[1, false], [0, false], [1, true]], "Moving or cancelling a finger does not act, and keyboard activation works");
-console.log("Verified distinct hands and targets in all seventeen rounds, fair move counts, late multiplication, scoring, queue limit, and simultaneous tap dispatch.");
+
+const drags = [];
+browser.dragHandlers = {
+  start(control) { drags.push(['start', control.side]); return {side: control.side}; },
+  move(drag, event) { drags.push(['move', drag.side, event.clientX]); },
+  end(drag, event) { drags.push(['end', drag.side, event?.clientX ?? null]); }
+};
+run("bindTowerTaps(tapRoot, 'button', tapAction, dragHandlers)");
+tapEvents.get("pointerdown")(pointer(30, 0));
+tapEvents.get("pointerdown")(pointer(31, 1));
+listeners.get("windowpointermove")(pointer(30, 0, 80));
+listeners.get("windowpointermove")(pointer(31, 1, 180));
+listeners.get("windowpointerup")(pointer(31, 1, 185));
+listeners.get("windowpointerup")(pointer(30, 0, 85));
+assert.deepEqual(drags, [
+  ['start', 0], ['move', 0, 80], ['start', 1], ['move', 1, 180], ['end', 1, 185], ['end', 0, 85]
+], "Two drags retain separate starts, positions, and releases");
+tapEvents.get("pointerdown")(pointer(32, 0));
+listeners.get("windowpointermove")(pointer(32, 0, 80));
+listeners.get("windowpointercancel")(pointer(32, 0));
+listeners.get("windowpointerup")(pointer(32, 0, 85));
+assert.deepEqual(drags.at(-1), ['end', 0, null], "A cancelled drag never sends a drop position");
+assert.equal(taps.length, 3, "Drag releases do not also activate the tap handler");
+
+createBattle();
+const startingDrag = read("match.players[0].piles");
+const fromDrag = startingDrag.findIndex(pile => pile.length === 2);
+assert.equal(battleAct(0, "drag", {to: fromDrag, pick: {from: fromDrag, take: 2, flip: false}}), false);
+assert.deepEqual(read("match.players[0].piles"), startingDrag);
+assert.equal(run("match.players[0].moves"), 0);
+assert.equal(battleAct(0, "drag", {to: 3, pick: {from: fromDrag, take: 2, flip: true}}), true);
+assert.deepEqual(read("match.players[0].piles[3]"), startingDrag[fromDrag].slice().reverse());
+assert.equal(run("match.players[0].moves"), 1, "A dragged stack counts as one move");
+console.log("Verified fair puzzles, late multiplication, scoring, queued attacks, and independent simultaneous taps and drags.");

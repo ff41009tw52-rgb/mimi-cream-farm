@@ -25,8 +25,7 @@ function countMultiplications(pile){
 }
 function isGoal(piles,level){
   const output=piles.at(-1);
-  return (level.height===undefined||output.length===level.height)
-    && (level.multiplications===undefined||countMultiplications(output)===level.multiplications)
+  return (level.multiplications===undefined||countMultiplications(output)===level.multiplications)
     && valueOf(output)===level.target;
 }
 function replay(piles,level,moves){
@@ -97,13 +96,28 @@ function shuffle(items,rng){
 
 // Native click synthesis can omit the second finger. Physical taps are
 // dispatched on pointerup for every contact; click handles keyboard/AT.
-function bindTowerTaps(root, selector, activate) {
+function bindTowerTaps(root, selector, activate, dragHandlers) {
   const contacts = new Map();
   const controlAt = target => {
     const control = target?.closest?.(selector);
     return control && !control.disabled && root.contains(control) ? control : null;
   };
   const withinTap = (press, event) => Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 12;
+  function finish(pointerId, event = null) {
+    const press = contacts.get(pointerId);
+    contacts.delete(pointerId);
+    if (!press) return;
+    if (press.drag) {
+      if (root.hasPointerCapture?.(pointerId)) root.releasePointerCapture(pointerId);
+      dragHandlers.end(press.drag, event);
+    } else if (event && withinTap(press, event) &&
+        controlAt(document.elementFromPoint(event.clientX, event.clientY)) === press.control) {
+      activate(press.control, false);
+    }
+  }
+  function cancelAll() {
+    for (const pointerId of contacts.keys()) finish(pointerId);
+  }
   root.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
     const control = controlAt(event.target);
@@ -111,21 +125,28 @@ function bindTowerTaps(root, selector, activate) {
   });
   window.addEventListener("pointermove", event => {
     const press = contacts.get(event.pointerId);
-    if (press && !withinTap(press, event)) contacts.delete(event.pointerId);
-  });
-  window.addEventListener("pointercancel", event => contacts.delete(event.pointerId));
-  window.addEventListener("pointerup", event => {
-    const press = contacts.get(event.pointerId);
-    contacts.delete(event.pointerId);
-    if (press && withinTap(press, event) &&
-        controlAt(document.elementFromPoint(event.clientX, event.clientY)) === press.control) {
-      activate(press.control, false);
+    if (!press) return;
+    if (!press.drag) {
+      if (withinTap(press, event)) return;
+      press.drag = dragHandlers?.start(press.control, press);
+      if (!press.drag) {
+        contacts.delete(event.pointerId);
+        return;
+      }
+      root.setPointerCapture?.(event.pointerId);
     }
+    dragHandlers.move(press.drag, event);
   });
+  window.addEventListener("pointercancel", event => finish(event.pointerId));
+  window.addEventListener("pointerup", event => finish(event.pointerId, event));
+  root.addEventListener("lostpointercapture", event => {
+    if (event.target === root) finish(event.pointerId);
+  });
+  window.addEventListener("blur", cancelAll);
   root.addEventListener("click", event => {
-    if (event.detail !== 0 || event.pointerType) return;
+    if (typeof window.PointerEvent === "function" && (event.detail !== 0 || event.pointerType)) return;
     const control = controlAt(event.target);
-    if (control) activate(control, true);
+    if (control) activate(control, event.detail === 0);
   });
-  return () => contacts.clear();
+  return cancelAll;
 }

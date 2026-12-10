@@ -15,44 +15,44 @@ const EquationTowerBattle = (() => {
   const additionPairs = [
     [[21, ["+4", "+5", "8", "+9", "+1"], [1, "+8"]],
       [17, ["+2", "+9", "7", "+8", "+6"], [1, "+1"]]],
-    [[10, ["+8", "+1", "2", "+5", "+3"], [1, "+7"]],
+    [[10, ["+1", "+1", "2", "+5", "+3"], [1, "+4"]],
       [13, ["3", "+6", "+4", "+2", "+9"], [0, "+8"]]],
     [[20, ["9", "+3", "+2", "+9", "+1"], [1, "+8"]],
       [16, ["2", "+9", "+5", "+7", "+8"], [0, "+7"]]]
   ];
   const subtractionPairs = [
-    [[9, ["+5", "−1", "+1", "+7", "4"], [0, "−7"]],
+    [[7, ["+5", "−3", "+1", "+7", "4"], [0, "+2"]],
       [15, ["+5", "+6", "+8", "−1", "3"], [1, "+1"]]],
-    [[12, ["+1", "−2", "4", "+3", "+4"], [1, "+6"]],
-      [6, ["+3", "−5", "2", "+4", "+6"], [0, "+3"]]]
+    [[12, ["+1", "−1", "4", "+3", "+4"], [1, "+2"]],
+      [1, ["+3", "−5", "2", "+4", "+6"], [1, "−2"]]]
   ];
-  // [height, minimum, required multiplication count, pair of hands]
+  // [minimum, required multiplication count, pair of hands]
   const introductoryMultiplication = [
-    [4, 3, 1, [[23, ["8", "+5", "−5", "+3", "×4"], [0, "+3"]],
+    [3, 1, [[23, ["8", "+5", "−5", "+3", "×4"], [0, "−2"]],
       [19, ["+1", "×2", "−2", "10", "+6"], [0, "+1"]]]],
-    [5, 3, 1, [[31, ["×4", "+5", "−3", "+4", "10"], [0, "+3"]],
+    [3, 1, [[31, ["×4", "+5", "−3", "+4", "10"], [1, "+1"]],
       [28, ["3", "+5", "+6", "×4", "−4"], [1, "+9"]]]]
   ];
   const latePairs = [
-    [3, 3, 1, [[8, ["×5", "+7", "×2", "10", "−1"], [1, "+4"], [1, "×2"]],
+    [3, 1, [[8, ["×5", "+7", "×2", "10", "−1"], [1, "+4"], [1, "×2"]],
       [29, ["8", "+5", "−8", "×5", "×3"], [0, "−6"], [0, "×2"]]]],
-    [3, 3, 1, [[24, ["×5", "+6", "×3", "9", "+5"], [1, "+2"], [1, "×3"]],
+    [3, 1, [[24, ["×5", "+6", "×3", "9", "+5"], [1, "+2"], [1, "×3"]],
       [47, ["8", "+7", "+2", "×4", "×5"], [0, "+3"], [0, "×3"]]]],
-    [3, 4, 1, [[18, ["×5", "×4", "+2", "4", "−8"], [1, "−6"], [1, "×2"]],
+    [4, 1, [[18, ["×5", "×4", "+2", "4", "−8"], [1, "−6"], [1, "×2"]],
       [53, ["+3", "10", "+7", "×5", "×2"], [0, "+9"], [0, "×2"]]]],
-    [3, 4, 1, [[42, ["+2", "10", "×3", "×4", "+6"], [0, "+5"], [0, "×3"]],
-      [22, ["×4", "×2", "9", "+4", "+3"], [1, "+5"], [1, "×3"]]]],
-    [4, 3, 2, [[33, ["3", "×4", "×3", "+2", "+7"], [0, "+7"], [0, "×3"]],
+    [4, 1, [[42, ["+2", "10", "×3", "×4", "+6"], [0, "+5"], [0, "×3"]],
+      [27, ["×4", "×2", "5", "+4", "+3"], [1, "+5"], [1, "×3"]]]],
+    [3, 2, [[33, ["3", "×4", "×3", "+2", "+7"], [0, "+7"], [0, "×3"]],
       [38, ["×2", "7", "+5", "×4", "+1"], [0, "+10"], [0, "×3"]]]],
-    [5, 3, 2, [[51, ["+4", "−1", "×2", "8", "×3"], [0, "+4"], [1, "×2"]],
+    [3, 2, [[51, ["+4", "−1", "×2", "8", "×3"], [0, "+4"], [1, "×2"]],
       [26, ["+2", "3", "×2", "×4", "+7"], [0, "+2"], [1, "×2"]]]],
-    [5, 3, 2, [[41, ["×3", "3", "+2", "×4", "+3"], [1, "+2"], [1, "×3"]],
+    [3, 2, [[41, ["×3", "3", "+2", "×4", "+3"], [1, "+2"], [1, "×3"]],
       [11, ["+2", "−3", "2", "×5", "×2"], [1, "−3"], [0, "×3"]]]],
-    [5, 4, 2, [[43, ["2", "×5", "×4", "+4", "+5"], [0, "+7"], [0, "×2"]],
-      [46, ["×4", "4", "+6", "×5", "+3"], [1, "+6"], [0, "×2"]]]],
-    [4, 4, 2, [[54, ["×5", "+5", "−6", "6", "×2"], [1, "+10"], [1, "×3"]],
+    [4, 2, [[43, ["2", "×5", "×4", "+4", "+5"], [0, "+2"], [0, "×2"]],
+      [70, ["×4", "4", "+6", "×5", "+3"], [1, "+6"], [0, "×2"]]]],
+    [4, 2, [[54, ["×5", "+5", "−6", "6", "×2"], [1, "+10"], [1, "×3"]],
       [45, ["×4", "5", "+2", "+4", "×5"], [0, "−7"], [0, "×3"]]]],
-    [5, 4, 2, [[48, ["×3", "+7", "5", "+7", "×4"], [1, "−2"], [1, "×2"]],
+    [4, 2, [[48, ["×3", "+7", "5", "+7", "×4"], [1, "+1"], [1, "×2"]],
       [14, ["+3", "×2", "×4", "10", "−4"], [0, "+1"], [1, "×2"]]]]
   ];
 
@@ -66,15 +66,15 @@ const EquationTowerBattle = (() => {
 
   function createQuestions(random) {
     const rounds = [
-      ...shuffle(additionPairs, random).map(pair => [3, 2, undefined, pair]),
-      ...shuffle(subtractionPairs, random).map(pair => [4, 3, undefined, pair]),
+      ...shuffle(additionPairs, random).map(pair => [2, undefined, pair]),
+      ...shuffle(subtractionPairs, random).map(pair => [3, undefined, pair]),
       ...introductoryMultiplication,
       ...shuffle(latePairs, random)
     ];
     // Every unscaled target belongs to exactly one hand and stays available.
-    const reservedTargets = new Set(rounds.flatMap(([, , , pair]) => pair.map(([target]) => target)));
+    const reservedTargets = new Set(rounds.flatMap(([, , pair]) => pair.map(([target]) => target)));
     const usedTargets = new Set();
-    return rounds.map(([height, minimum, multiplications, pair]) => {
+    return rounds.map(([minimum, multiplications, pair]) => {
       const variants = pair.map(([target, tiles, regularAttack, multiplicationAttack]) => {
         const options = [{target, tiles, regularAttack, multiplicationAttack}];
         const doubledTarget = target * 2;
@@ -113,12 +113,12 @@ const EquationTowerBattle = (() => {
           multiplicationAttack: hand.multiplicationAttack && [order.indexOf(multiplicationSource), multiplicationTile]
         };
       });
-      return {height, minimum, multiplications, hands};
+      return {minimum, multiplications, hands};
     });
   }
 
   function openQuestion(match, player) {
-    const {height, minimum, multiplications, hands} = match.questions[player.round];
+    const {minimum, multiplications, hands} = match.questions[player.round];
     const {target, piles: start, regularAttack, multiplicationAttack} = hands[player.side];
     const attackStyle = player.incomingStyles.shift() ?? null;
     const attacked = attackStyle !== null;
@@ -132,7 +132,7 @@ const EquationTowerBattle = (() => {
       attackTower = tower;
     }
     Object.assign(player, {
-      level: {target, height, multiplications, rule: "flip", minimum: minimum + Number(attacked)},
+      level: {target, multiplications, rule: "flip", minimum: minimum + Number(attacked)},
       piles, attacked, attackTower, attackStyle, moves: 0, pick: null, history: []
     });
   }
@@ -178,9 +178,8 @@ const EquationTowerBattle = (() => {
     }
   }
 
-  function place(match, index, to) {
+  function place(match, index, to, pick = match.players[index].pick) {
     const player = match.players[index];
-    const pick = player.pick;
     if (!pick) return false;
     const move = makeMove(pick.from, pick.take, to, pick.flip);
     const next = shifted(player.piles, player.level.rule, move);
@@ -208,6 +207,8 @@ const EquationTowerBattle = (() => {
       }
       case "place":
         return place(match, index, Number(value));
+      case "drag":
+        return place(match, index, value.to, value.pick);
       case "flip":
         if (!pick || pick.take < 2) return false;
         pick.flip = !pick.flip;
@@ -254,11 +255,10 @@ const EquationTowerBattle = (() => {
     const value = valueOf(output);
     const multiplicationStatus = level.multiplications === undefined ? "" : `・已用 ${countMultiplications(output)} 個 ×`;
     const readout = output.length
-      ? `${output.length} 層${value === null ? "・頂牌須是數字，下面接運算牌" : `・目前算出 ${value}`}${multiplicationStatus}`
+      ? `${value === null ? "頂牌須是數字，下面接運算牌" : `目前算出 ${value}`}${multiplicationStatus}`
       : "出貨塔目前是空的";
     return `<div class="battle-target" aria-label="本題任務">
         <p class="battle-round">第 ${player.round + 1} 題</p><p class="battle-target-value">目標 <strong>${level.target}</strong></p>
-        <p><strong>${level.height}</strong> 層</p>
         ${level.multiplications === undefined ? "" : `<p>用 <strong>${level.multiplications}</strong> 個 ×</p>`}
         <p><strong>${moves}</strong> 步</p>
       </div>
@@ -274,8 +274,11 @@ const EquationTowerBattle = (() => {
   function mount(root) {
     let match = createMatch();
     const portraits = ["life-mimi-avatar.webp", "life-cream-avatar.webp"];
+    const movementTip = typeof window.PointerEvent === "function"
+      ? "點牌再點目的塔，也可拖曳積木。"
+      : "點牌選取，再點目的塔。";
     root.innerHTML = `<header class="battle-header">
-      <div><h1>方程式塔 <span>雙人競賽</span></h1><p>點牌選取，再點目的塔。先達 ${winningScore} 分獲勝。</p></div>
+      <div><h1>方程式塔 <span>雙人競賽</span></h1><p>${movementTip}先達 ${winningScore} 分獲勝。</p></div>
       <div class="battle-actions">
         <button type="button" class="basic" id="battle-music-toggle" aria-label="背景音樂與音效" aria-pressed="false">聲音：關</button>
         <button type="button" class="basic" id="battle-rules-open" aria-haspopup="dialog">遊戲規則</button>
@@ -292,6 +295,7 @@ const EquationTowerBattle = (() => {
       <div class="battle-board" tabindex="-1" aria-label="${player.name}的盤面"></div>
     </article>`).join("")}</div>
     <div class="battle-effects" aria-hidden="true"><canvas class="battle-rock-canvas"></canvas></div>
+    <div class="battle-drag-layer" aria-hidden="true"></div>
     <audio src="equation-tower-battle-music.wav" loop preload="none"></audio>`;
 
     const panels = Array.from(root.querySelectorAll("[data-player]"), panel => ({
@@ -303,6 +307,8 @@ const EquationTowerBattle = (() => {
     const effects = root.querySelector(".battle-effects");
     const canvas = effects.querySelector("canvas");
     const rocks = EquationTowerRockEffects.mount(canvas);
+    const dragLayer = root.querySelector(".battle-drag-layer");
+    const activeDrags = new Map();
     const music = root.querySelector("audio");
     const musicToggle = root.querySelector("#battle-music-toggle");
     let soundEngine;
@@ -404,8 +410,7 @@ const EquationTowerBattle = (() => {
       });
     }
 
-    const cancelTaps = bindTowerTaps(root, "[data-battle-action]", (button, keyboard) => {
-      const {battleAction, value} = button.dataset;
+    function handleAction(index, battleAction, value, keyboard = false) {
       if (battleAction === "restart") {
         cancelTaps();
         rocks.clear();
@@ -417,7 +422,6 @@ const EquationTowerBattle = (() => {
         if (keyboard) panels[0].board.focus({preventScroll: true});
         return;
       }
-      const index = Number(button.closest("[data-player]").dataset.player);
       const player = match.players[index];
       const previousRound = player.round;
       const previousFeedback = player.feedback;
@@ -457,7 +461,71 @@ const EquationTowerBattle = (() => {
         addCue(block, timing ? "battle-landing-cue battle-rock-landing-cue" : "battle-landing-cue", timing?.duration ?? 780);
         playCue("land", timing ? timing.strike / 1000 : .18);
       }
-    });
+    }
+
+    function startDrag(button, press) {
+      if (button.dataset.battleAction !== "pick" || !root.contains(button) || match.winner !== null) return null;
+      const panel = button.closest("[data-player]");
+      const index = Number(panel.dataset.player);
+      if (activeDrags.has(index)) return null;
+      const player = match.players[index];
+      const [from, row] = button.dataset.value.split("-").map(Number);
+      const selected = player.pick?.from === from && row < player.pick.take;
+      const pick = selected ? {...player.pick} : {from, take: row + 1, flip: false};
+      const cards = Array.from(button.closest(".battle-tower").querySelectorAll(".tile"))
+        .filter(card => Number(card.dataset.value.split("-")[1]) < pick.take);
+      const bounds = cards[0].getBoundingClientRect();
+      const ghost = document.createElement("div");
+      ghost.className = "battle-drag-ghost";
+      ghost.style.width = `${bounds.width}px`;
+      for (const card of cards) {
+        const copy = document.createElement("span");
+        copy.className = card.classList.contains("tile-long") ? "tile tile-long" : "tile";
+        copy.dataset.kind = card.dataset.kind;
+        copy.textContent = card.textContent;
+        ghost.append(copy);
+        card.classList.add("battle-lifted");
+      }
+      dragLayer.append(ghost);
+      const drag = {
+        index, panel, pick, cards, ghost, piles: player.piles, target: null,
+        offsetX: press.x - bounds.left, offsetY: press.y - bounds.top
+      };
+      activeDrags.set(index, drag);
+      return drag;
+    }
+
+    function findDrop(drag, event) {
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".battle-tower");
+      if (target?.closest("[data-player]") !== drag.panel) return null;
+      return Number(target.dataset.value) !== drag.pick.from || drag.pick.flip ? target : null;
+    }
+
+    function moveDrag(drag, event) {
+      drag.ghost.style.transform = `translate3d(${event.clientX - drag.offsetX}px, ${event.clientY - drag.offsetY}px, 0)`;
+      const target = findDrop(drag, event);
+      if (target === drag.target) return;
+      drag.target?.classList.remove("battle-drop-target");
+      target?.classList.add("battle-drop-target");
+      drag.target = target;
+    }
+
+    function endDrag(drag, event) {
+      const target = event && findDrop(drag, event);
+      activeDrags.delete(drag.index);
+      drag.target?.classList.remove("battle-drop-target");
+      drag.cards.forEach(card => card.classList.remove("battle-lifted"));
+      drag.ghost.remove();
+      if (target && match.players[drag.index].piles === drag.piles) {
+        handleAction(drag.index, "drag", {to: Number(target.dataset.value), pick: drag.pick});
+      }
+    }
+
+    const cancelTaps = bindTowerTaps(root, "[data-battle-action]", (button, keyboard) => {
+      const {battleAction, value} = button.dataset;
+      const index = Number(button.closest("[data-player]")?.dataset.player);
+      if (!activeDrags.has(index)) handleAction(index, battleAction, value, keyboard);
+    }, {start: startDrag, move: moveDrag, end: endDrag});
     renderAll();
   }
 
