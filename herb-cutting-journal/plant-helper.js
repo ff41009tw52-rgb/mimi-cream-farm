@@ -1,4 +1,4 @@
-import {answerQuestion} from './plant-question.js?v=20261210-short-questions';
+import {answerQuestion} from './plant-question.js?v=20261210-answer-first';
 
 if (window.parent!==window && new URLSearchParams(location.search).get('dock')==='1') {
   document.documentElement.classList.add('in-plant-dock');
@@ -39,7 +39,9 @@ function speech(key,text) {
 
 function showAnswer(question, answers) {
   const card=element('article','answer-card');
-  card.append(element('h3','question',question));
+  const heading=element('h3','question',question);
+  heading.tabIndex=-1;
+  card.append(heading);
   for(const answer of answers) {
     const exchange=element('div','exchange');
     exchange.append(speech('mimi',answer.mimi),speech('cream',answer.cream));
@@ -58,21 +60,36 @@ function showAnswer(question, answers) {
       details.append(element('summary','','資料來源'),list);
       exchange.append(details);
     }
+    if(answer.suggestion) {
+      const button=element('button','button secondary suggestion',answer.suggestion);
+      button.type='button';
+      button.setAttribute('aria-label','接著問，'+answer.suggestion);
+      button.addEventListener('click',()=>ask(answer.suggestion));
+      exchange.append(button);
+    }
     card.append(exchange);
   }
   results.prepend(card);
   if(results.children.length>5) results.lastElementChild.remove();
   clear.hidden=false;
+  heading.focus({preventScroll:true});
+  card.scrollIntoView({block:'start'});
 }
 
 function ask(question) {
   const trimmed=question.trim();
   if(!trimmed) return;
   const answers=answerQuestion(trimmed,previousTopic);
-  const known=answers.filter(answer=>!['teacher','clarify'].includes(answer.id));
+  if(!answers.length) {
+    field.setCustomValidity('先寫下你的問題。');
+    field.reportValidity();
+    return;
+  }
+  const known=answers.filter(answer=>!['teacher','observe'].includes(answer.id));
   previousTopic=known.at(-1)?.id??'';
-  showAnswer(trimmed,answers);
+  field.setCustomValidity('');
   field.value='';
+  showAnswer(trimmed,answers);
   status.textContent='已回答「'+trimmed+'」，回覆在問答欄下面。';
 }
 
@@ -87,11 +104,7 @@ form.addEventListener('submit',event=>{
 });
 field.addEventListener('input',()=>field.setCustomValidity(''));
 for(const button of document.querySelectorAll('[data-question]')) {
-  button.addEventListener('click',()=>{
-    field.setCustomValidity('');
-    ask(button.textContent);
-    results.firstElementChild?.scrollIntoView({block:'nearest'});
-  });
+  button.addEventListener('click',()=>ask(button.textContent));
 }
 clear.addEventListener('click',()=>{
   previousTopic='';
