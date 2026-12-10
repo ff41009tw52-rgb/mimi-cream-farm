@@ -169,3 +169,57 @@ test('answers follow-ups in context and uses explicit changes in plant or method
   const [watering]=answerQuestion('薄荷已長根的盆栽多久澆一次');
   assert.match(answerQuestion('那每次多少水？', watering.context)[0].mimi, /澆到盆底開始滴水/);
 });
+
+test('gives the plant-specific depth and recognizes different ways of asking for cutting length', () => {
+  const [depth]=answerQuestion('薄荷種子埋多深？');
+  assert.match(depth.mimi, /^薄荷.*0\.5 公分/);
+  assert.ok(depth.sources.some(source=>source.url.includes('func=view&id=7')));
+  assert.match(answerQuestion('艾草種子要埋多深？')[0].mimi, /^艾草.*薄薄一層土/);
+
+  for (const question of ['剪下來的薄荷枝條要幾公分？', '薄荷插穗需要多長？', '剪薄荷枝條要剪幾公分？']) {
+    assert.match(answerQuestion(question)[0].mimi, /^薄荷.*5～10 公分/,question);
+  }
+  assert.doesNotMatch(answerQuestion('薄荷枝條要插進土裡幾公分？')[0].mimi, /5～10 公分/);
+});
+
+test('keeps the plant and care question when a student switches method or says 禮拜', () => {
+  const [soil]=answerQuestion('艾草土插多久長根？');
+  const [waiting]=answerQuestion('那兩週還沒長根呢？',soil.context);
+  const [water]=answerQuestion('那如果水插呢？',waiting.context);
+  assert.match(water.mimi, /^艾草水插.*枝節/);
+  assert.doesNotMatch(water.mimi, /每週換水/);
+
+  const [mint]=answerQuestion('薄荷水插要等多久才會長根？');
+  for(const question of ['兩個禮拜都沒有長根。', '兩禮拜了還沒有呢？']) {
+    const [answer]=answerQuestion(question,mint.context);
+    assert.match(answer.mimi, /^薄荷水插.*枝節/,question);
+  }
+});
+
+test('answers the current growth stage and daily watering question before background care', () => {
+  const [fertilizer]=answerQuestion('我已經有三片真葉了，可以加肥嗎？');
+  assert.match(fertilizer.mimi, /^已有真葉.*培養土/);
+  assert.match(answerQuestion('真葉已經長出四片，可以施肥嗎？')[0].mimi, /^已有真葉/);
+  assert.match(answerQuestion('還沒長出真葉，可以先施肥嗎？')[0].mimi, /^種子剛發芽，先不用施肥/);
+  assert.match(answerQuestion('土插還沒長根，要不要天天澆水？')[0].mimi, /^土插先看介質乾濕再澆水/);
+});
+
+test('distinguishes what is in the water and gives an answer about rice rinse water', () => {
+  for(const question of ['水裡有小白點，是根還是蟲？', '水插枝節有白白的東西是什麼？']) {
+    const [answer]=answerQuestion(question);
+    assert.match(answer.mimi, /枝節.*細根.*會移動/,question);
+    assert.doesNotMatch(answer.mimi, /^先把這盆和其他植物隔開/);
+  }
+  assert.match(answerQuestion('可不可以用洗米水澆薄荷？')[0].mimi, /^薄荷日常澆水先用清水.*洗米水/);
+  assert.match(answerQuestion('淘米水可以加進水插瓶嗎？')[0].mimi, /^水插.*清水/);
+});
+
+test('recognizes aquarium questions before interpreting water changes as plant care', () => {
+  const [earlier]=answerQuestion('薄荷水插多久換水？');
+  for(const question of ['魚缸多久換一次水？', '那水族箱多久換水呢？']) {
+    const [answer]=answerQuestion(question,earlier.context);
+    assert.match(answer.mimi, /^魚缸換水.*魚種.*水質/,question);
+    assert.doesNotMatch(answer.mimi, /每週|3～7 天/);
+    assert.equal(answer.context,undefined);
+  }
+});

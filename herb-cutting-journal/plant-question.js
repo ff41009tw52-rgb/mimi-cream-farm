@@ -1,11 +1,13 @@
-import {topics, sources, rootingEstimates, seedEstimates} from './plant-knowledge.js?v=20261210-question-details';
+import {topics, sources, rootingEstimates, seedReferences} from './plant-knowledge.js?v=20261210-followup-fixes';
 
 const variations = [
-  [/阡插|芊插|仟插|插枝|枝條繁殖/g,'扦插'],
-  [/浸水|泡水|水培|插水/g,'水插'],
+  [/阡插|芊插|仟插|(?<![水土])插枝|枝條繁殖/g,'扦插'],
+  [/浸水|泡水|水培|(?<![水土扦])插水/g,'水插'],
   [/換新水|換一次水|更換水/g,'換水'],
   [/水(?:要多久|多久要?)換/g,'多久換水'],
   [/淋水|澆灌|灌溉|浇水|(?:多久|幾天)澆一次水?|要不要澆(?=嗎?$)|要澆(?=嗎$)/g,'澆水'],
+  [/禮拜|礼拜/g,'星期'],
+  [/淘米水|洗米的水/g,'洗米水'],
   [/蔫了|蔫掉|垂了|垂垂/g,'下垂'],
   [/黄叶|葉(?:片|子)?(?:開始|有點)?變?黃/g,'黃葉'],
   [/生根|長(?:出)?小根|長出根|根(?:會)?長出來|冒出根/g,'發根']
@@ -79,6 +81,8 @@ function rank(text) {
 
 const chemicals = /農藥|除草劑|殺蟲劑|漂白水|消毒水|殺蟲藥/;
 const eating = /可(?:不可以|以)吃|能(?:不能)?吃|誤食|中毒|可(?:不可以|以)泡茶/;
+const aquarium = /魚缸|魚池|水族箱|水族缸|蝦缸|養魚|金魚|鬥魚/;
+const plantCare = /澆|水插|土插|扦插|盆栽|植物|香草|薄荷|艾草|萬壽菊/;
 const shortFollowup = /^(那|所以|接下來|(?:還要|要)?等(?:多久|幾天|幾週)|多久|幾天|什麼時候|怎麼知道|然後|還沒|它|這盆|這株|這樣)/;
 const journalPlant = /^(?:我的|這盆|這株)?(?:薄荷|艾草|芳香萬壽菊|萬壽菊)的?/;
 const plantName = /芳香萬壽菊|萬壽菊|薄荷|蘄艾|艾草/g;
@@ -88,12 +92,15 @@ const rootWords = /發根|長根|有根|看到根|冒根/;
 const rootBackground=new Set(['mint','mugwort','marigold','cuttings','water-rooting','roots']);
 const elapsedTime = /[\d一二兩三四五六七八九十幾半]+(?:個)?(?:天|日|週|周|星期|月)/;
 const stillWaiting = /還沒|仍沒|都沒|沒有呢|還看不到|一直沒|等不到|還是不/;
-const contextSwitch = /^(?:那麼?)?(?:(?:薄荷|艾草|芳香萬壽菊|萬壽菊|蘄艾)(?:的)?)?(?:水插|土插)?(?:呢|嗎)$/;
+const contextSwitch = /^(?:那麼?)?(?:如果|要是)?(?:是|改成|換成)?(?:(?:薄荷|艾草|芳香萬壽菊|萬壽菊|蘄艾)的?)?(?:水插|土插)?(?:呢|嗎)?$/;
+const trueLeavesPresent = /(?:有了?|長出|長了|冒出)(?:[\d一二兩三四五六七八九十幾]+(?:片|對|組))?真葉|真葉(?:已經?|都|也)?(?:長出來|長出|長了|有)/;
+const trueLeavesPending = /(?:沒|未)(?:有|長出|長|看到)?(?:[\d一二兩三四五六七八九十幾]+(?:片|對|組))?真葉/;
+const regularWatering = /(?:每天|天天)(?:都|要|都要)?(?:澆水|換水|施肥)|(?:要不要|需不需要|是否|要|需要)(?:天天|每天)/;
 
 function questionIntent(text) {
   if (/怎(?:麼|樣)知道|如何知道|怎麼判斷|如何判斷|怎麼確認|怎麼看出/.test(text)) return 'check';
   if (/多少|多(?:深|高|長(?!時間))|幾(?:片|公分|毫升|cc|匙|節|杯)|用量|水位|水深/.test(text)) return 'amount';
-  if (/多久|多長時間|多快|幾(?:天|日|週|周|個?星期|個?月|小時|次)|什麼時候|何時|每天.*嗎|隔多久|間隔|頻率/.test(text)) return 'time';
+  if (regularWatering.test(text) || /多久|多長時間|多快|幾(?:天|日|週|周|個?星期|個?月|小時|次)|什麼時候|何時|隔多久|間隔|頻率/.test(text)) return 'time';
   if (/為什麼|為何|怎麼會|怎麼突然|怎麼(?:變黃|變黑|黃葉)|什麼原因|原因|是不是缺/.test(text)) return 'cause';
   if (/怎麼辦|怎辦|怎麼救|怎麼處理|如何處理/.test(text)) return 'action';
   if (/可以|能不能|可不可以|要不要|需要|一定要|還要|能曬|要曬嗎|可以嗎/.test(text)) return 'decision';
@@ -110,7 +117,8 @@ function questionDetails(text, raw) {
     ? 'rooted'
     : method || /扦插|還沒長根|未發根|插穗|剛插/.test(text)
       ? 'cutting'
-      : /剛(?:發芽|冒芽|出芽)|幼苗|子葉|真葉/.test(text) ? 'seedling' : '';
+      : trueLeavesPresent.test(text) && !trueLeavesPending.test(text) ? 'true-leaves'
+        : /剛(?:發芽|冒芽|出芽)|幼苗|子葉|真葉/.test(text) ? 'seedling' : '';
   return {plant,method,stage,intent:questionIntent(raw)||questionIntent(text)};
 }
 
@@ -162,15 +170,17 @@ function rootReply(text, context) {
 
 function result(topic, text, context) {
   const {intent,plant,followup}=context;
+  const seed=seedReferences[plant];
   const variant=topic.id==='roots' ? rootReply(text,context)
-    : topic.id==='seed' && intent==='time' ? seedEstimates[plant]??{mimi:topic.next}
-    : topic.replies?.[intent];
+    : topic.id==='seed' && intent==='time' ? seed?.time??{mimi:topic.next}
+    : topic.id==='seed' && intent==='amount' && /埋|深|蓋|覆|幾公分/.test(text) ? seed?.depth??topic.replies.amount
+    : topic.stageReplies?.[context.stage]??topic.replies?.[intent];
   const detail=variant?.when && !variant.when(context,text) ? undefined : variant;
-  const opening=typeof detail?.mimi==='function' ? detail.mimi(context,text) : detail?.mimi;
+  const opening=detail?.mimi??(followup?topic.next:topic.mimi);
   const productNote=topic.productNote && text.includes('發芽藥') ? topic.productNote : '';
   return {
     id:topic.id,
-    mimi:(opening??(followup?topic.next:topic.mimi))+productNote,
+    mimi:(typeof opening==='function' ? opening(context,text) : opening)+productNote,
     cream:detail?.cream??topic.cream,
     suggestion:detail?.suggestion??topic.suggestion,
     sources:(detail?.sources??topic.sources).map(key=>sources[key]),
@@ -188,6 +198,8 @@ function matchTopic(text, details) {
   const ranked=rank(text);
   const best=ranked.find(entry=>entry.hasFocus) ??
     ranked.find(entry=>entry.clues.length || (text.length>=4 && entry.similarity>=.36));
+  if (details.method!=='water' && regularWatering.test(text) && /澆水/.test(text) &&
+    (!best || rootBackground.has(best.topic.id))) return topicsById.get('watering');
   if ((!best || rootBackground.has(best.topic.id)) && rootWords.test(text) &&
     !/換水|水位|水深|水裝多少/.test(text) &&
     (['time','check','action'].includes(details.intent) || stillWaiting.test(text))) {
@@ -213,6 +225,16 @@ export function answerQuestion(question, previousContext=null) {
       });
       continue;
     }
+    if (aquarium.test(text) && !plantCare.test(text)) {
+      if(!answers.some(answer=>answer.id==='observe')) answers.push({
+        id:'observe',
+        mimi:'魚缸換水要看魚種、魚缸大小和水質。可以先找你養的魚的飼養說明，或拿著魚缸的紀錄去問老師。',
+        cream:'記下魚的名字、魚缸大小和過濾器的種類，查資料時會更容易找到適合的做法。',
+        sources:[]
+      });
+      previous=null;
+      continue;
+    }
     const details=questionDetails(text,raw);
     const comparesMethods=details.method==='both' && /比較|比.*快|哪個/.test(text) &&
       /快|多久|發根|長根/.test(text) && !/換水|澆水/.test(text);
@@ -221,7 +243,7 @@ export function answerQuestion(question, previousContext=null) {
     const matched=comparesMethods ? topicsById.get('roots') : matchTopic(text,details);
     const switching=elliptical && previous.topic==='roots' && previous.intent &&
       (details.plant || details.method) && contextSwitch.test(text);
-    const continuesSeedling=elliptical && previous.stage==='seedling' && !details.stage &&
+    const continuesSeedling=elliptical && ['seedling','true-leaves'].includes(previous.stage) && !details.stage &&
       matched?.id==='fertilizer' && (!details.plant || details.plant===previous.plant);
     const topic=switching ? topicsById.get(previous.topic)
       : continuesSeedling ? topicsById.get('seed-fertilizer') : matched;

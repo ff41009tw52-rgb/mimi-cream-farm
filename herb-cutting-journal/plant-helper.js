@@ -1,4 +1,4 @@
-import {answerQuestion} from './plant-question.js?v=20261210-question-details';
+import {answerQuestion} from './plant-question.js?v=20261210-followup-fixes';
 
 if (window.parent!==window && new URLSearchParams(location.search).get('dock')==='1') {
   document.documentElement.classList.add('in-plant-dock');

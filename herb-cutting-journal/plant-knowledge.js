@@ -17,7 +17,8 @@ export const sources = {
   mintSeed: {name:'農業部｜薄荷種植指南', url:'https://kmweb.moa.gov.tw/event/kmgreening/guide.php?func=view&id=7'},
   marigoldSoil: {name:'臺中區農業改良場｜芳香萬壽菊扦插', url:'https://kmweb.moa.gov.tw/knowledge_view.php?id=16593'},
   marigoldGrowing: {name:'香港康樂及文化事務署｜芳香萬壽菊栽培', url:'https://www.lcsd.gov.hk/en/green/common/doc/tagelemm_herbs/tagelemm_herbs_leaflet.pdf#page=2'},
-  mugwortTiming: {name:'農業部｜蘄艾栽培參考', url:'https://kmweb.moa.gov.tw/theme_data.php?id=118&theme=city_farming'}
+  mugwortTiming: {name:'農業部｜蘄艾栽培參考', url:'https://kmweb.moa.gov.tw/theme_data.php?id=118&theme=city_farming'},
+  riceWater: {name:'馬里蘭大學農業推廣中心｜洗米水與植物養分', url:'https://ask.extension.org/kb/faq.php?id=862689'}
 };
 
 export const rootingEstimates = {
@@ -37,10 +38,18 @@ export const rootingEstimates = {
   }
 };
 
-export const seedEstimates = {
-  薄荷:{mimi:'薄荷種子在約 20～25°C、土保持微濕時，約 7～10 天可發芽。', sources:['mintSeed']},
-  芳香萬壽菊:{mimi:'芳香萬壽菊播種後，介質保持微濕，約 1 週可以觀察有沒有冒出幼苗。', sources:['marigoldGrowing']},
-  艾草:{mimi:'農業部的蘄艾播種資料約 2 週發芽。若你種的艾草有種子包裝，先看包裝上的天數和適合的溫度。', sources:['mugwortTiming','seed']}
+export const seedReferences = {
+  薄荷:{
+    time:{mimi:'薄荷種子在約 20～25°C、土保持微濕時，約 7～10 天可發芽。', sources:['mintSeed']},
+    depth:{mimi:'薄荷種子撒在微濕的土上，再覆蓋約 0.5 公分的薄土。播完輕輕給水，讓土保持微濕。', sources:['mintSeed']}
+  },
+  芳香萬壽菊:{
+    time:{mimi:'芳香萬壽菊播種後，介質保持微濕，約 1 週可以觀察有沒有冒出幼苗。', sources:['marigoldGrowing']}
+  },
+  艾草:{
+    time:{mimi:'農業部的蘄艾播種資料約 2 週發芽。若你種的艾草有種子包裝，先看包裝上的天數和適合的溫度。', sources:['mugwortTiming','seed']},
+    depth:{mimi:'艾草種子播在微濕的土上，覆蓋薄薄一層土就好。有種子包裝時，可以照包裝上的深度播種。', sources:['mugwort']}
+  }
 };
 
 export const topics = [
@@ -60,11 +69,25 @@ export const topics = [
         return stage==='rooted'?established:established+cutting;
       }},
       time:{mimi:({plant,stage})=>stage==='cutting'
-        ? '剛土插時可以每天摸一下介質。摸起來乾了再補水，讓介質保持微濕。'
+        ? '土插先看介質乾濕再澆水。可以每天摸一下，乾了再補水，讓介質保持微濕。'
         : (plant ? plant+'澆水' : '盆栽澆水')+'可以先看土的乾濕。土還濕就先等，已長根的盆栽在土變乾時再慢慢澆。'}
     },
     suggestion:'花盆為什麼要有排水孔？',
     sources:['watering','fertilizer']
+  },
+  {
+    id:'rice-water',
+    title:'可以用洗米水澆植物嗎？',
+    cues:[],
+    examples:[],
+    match:text=>text==='洗米水' || (/洗米水/.test(text) && /澆|灌|肥|植物|薄荷|艾草|萬壽菊|水插|土插|扦插/.test(text)),
+    mimi:({plant,method})=>method==='water'
+      ? '水插用乾淨的清水就好。洗米水的養分多寡不固定，觀察發根時用清水，也比較容易看清楚水質和枝節。'
+      : (plant||'香草')+'日常澆水先用清水。洗米水裡可能有少量養分，但每次的含量不一定。需要補肥時，請老師按包裝說明確認用量。',
+    cream:'在日記裡記下你用什麼水，也記錄土的乾濕或水是否清澈。',
+    next:'觀察日記可以先用清水照顧，記下澆水或換水的日期。',
+    suggestion:'要澆多少水？',
+    sources:['riceWater','rooting','watering']
   },
   {
     id:'add-water',
@@ -92,7 +115,7 @@ export const topics = [
     next:'扦插後先顧好濕度和光線。發根時間會隨植物和環境變化，可以拍照記下一天天的變化。',
     replies:{
       amount:{mimi:({method,plant},text)=>{
-        if (/剪多長|剪幾公分|枝條.*多長|插穗.*多長/.test(text)) {
+        if (/剪(?:多長|幾公分)|(?:枝條|插穗)(?:本身)?(?:要|大概|差不多|留|需要)*(?:幾公分|多長|長度)/.test(text)) {
           return plant==='薄荷'
             ? '薄荷可以先選約 5～10 公分長的健康枝條。剪下後保留頂端的葉片。'
             : '不少香草可先選約 10 公分長、帶頂芽的健康枝條。挑好後，再看下方枝節適合插在哪裡。';
@@ -277,6 +300,13 @@ export const topics = [
     productNote:'如果「發芽藥」是用品名稱，先請老師看包裝，確認它是不是肥料。',
     cream:'看看最早長出的葉子，和後來冒出的葉子長得一不一樣。',
     next:'等幼苗長出幾片真葉，再看看用的是已經有肥料的培養土，還是需要補肥的栽培介質。',
+    stageReplies:{
+      'true-leaves':{
+        mimi:'已有真葉，可以先請老師看看培養土需不需要補肥。如果土裡本來有肥，幼苗也持續長新葉，可以先照原來的方式照顧。若需要補肥，再和老師一起看包裝用量。',
+        cream:'記下有幾片真葉，也看看這幾天有沒有長出新的葉片。',
+        suggestion:'怎麼分辨子葉和真葉？'
+      }
+    },
     suggestion:'怎麼分辨子葉和真葉？',
     sources:['seed']
   },
@@ -329,6 +359,19 @@ export const topics = [
     next:'如果變黑範圍擴大，或枝條有臭味，帶著照片和你的觀察紀錄去請老師看。',
     suggestion:'水插多久換水？',
     sources:['rooting','symptoms']
+  },
+  {
+    id:'water-specks',
+    title:'水裡的白點是根還是蟲？',
+    cues:[],
+    examples:[],
+    match:text=>/水裡|水中|水插|泡在水|瓶裡/.test(text) &&
+      /白點|白白的東西|白色小點|白色點點/.test(text) && !/葉背|葉面|葉片上|葉子上/.test(text),
+    mimi:'先看白點在哪裡。固定在枝節附近、慢慢變成細根的，可能是新根。如果白點自己在水裡會移動，可以拍一小段影片，請老師一起辨認。',
+    cream:'今天先從容器外拍張照片，明天再從同一個角度拍，看看白點的位置和形狀有沒有變。',
+    next:'隔著容器觀察白點有沒有連著枝節，再和昨天拍的照片比一比。',
+    suggestion:'怎麼知道枝條已經長根了？',
+    sources:['rooting']
   },
   {
     id:'pests',
