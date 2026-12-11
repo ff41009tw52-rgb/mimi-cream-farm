@@ -42,6 +42,19 @@
       publishedAt: '2026-12-02'
     }),
     Object.freeze({
+      id: 'iron-rust-lab',
+      grades: Object.freeze(['5']),
+      gradeLabel: '五年級',
+      subject: 'science',
+      icon: 'fas fa-flask',
+      title: '檢驗鐵生鏽是否會用掉氧氣',
+      description: '比較滴醋鋼絲絨與空廣口瓶，觀察生鏽後的氧氣及燭火變化，再完成實驗紀錄與條件分類。',
+      url: 'iron-rust-lab-large-text.html',
+      actionLabel: '開始實驗',
+      actionIcon: 'fas fa-flask',
+      publishedAt: '2026-12-11T16:31:00+08:00'
+    }),
+    Object.freeze({
       id: 'air-and-combustion',
       grades: Object.freeze(['5']),
       gradeLabel: '五年級',
@@ -264,6 +277,7 @@
         "grade4-bulb-circuits",
         "grade4-light-reflection",
         "air-and-combustion",
+        "iron-rust-lab",
         "plant-helper",
         "herb-cutting-journal",
         "qingxi-earth-atlas",
