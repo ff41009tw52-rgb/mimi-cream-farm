@@ -259,6 +259,10 @@ function journalSave_(db,student,input) {
   for (var image of images) {
     if (record.photos.some(function (photo) { return photo.id === image.id; })) continue;
     var driveId = journalPutPhoto_(image.id,image.bytes);
+    // A new upload can reuse a file that is still waiting to be moved to the trash.
+    if (db.pendingTrash.includes(driveId)) {
+      db.pendingTrash = db.pendingTrash.filter(function (id) { return id !== driveId; });
+    }
     record.photos.push({id:image.id,drive_id:driveId,photo_withdrawn:0,photo_version:0});
     changed = true;
   }
@@ -383,19 +387,49 @@ function journalDrainTrash_(db) {
   }
 }
 
-function journalDeleteStudent_(db,student,input) {
-  if (typeof input.name !== 'string' || input.name.trim() !== student.name) journalError_('姓名要和日記上的名字相同。請確認後再試。');
-  var photos = journalObservations_(db,student.id).flatMap(function (record) {
+function journalQueuePhotos_(db,records) {
+  var photos = records.flatMap(function (record) {
     return record.photos.map(function (photo) { return photo.drive_id; });
   }).filter(Boolean);
   db.pendingTrash = Array.from(new Set(db.pendingTrash.concat(photos)));
+  return photos.length;
+}
+
+function journalDeleteStudent_(db,student,input) {
+  if (typeof input.name !== 'string' || input.name.trim() !== student.name) journalError_('姓名要和日記上的名字相同。請確認後再試。');
+  var photosQueued = journalQueuePhotos_(db,journalObservations_(db,student.id));
   db.students = db.students.filter(function (item) { return item.id !== student.id; });
   db.observations = db.observations.filter(function (item) { return item.student_id !== student.id; });
   db.letters = db.letters.filter(function (item) { return item.student_id !== student.id; });
   journalWrite_(db);
   try { journalDrainTrash_(db); }
   catch (error) { console.error('Journal photo cleanup will retry',error.name); }
-  return {ok:true,photosQueued:photos.length};
+  return {ok:true,photosQueued:photosQueued};
+}
+
+function journalStudentDetail_(db,student) {
+  return {student:{id:student.id,name:student.name,revision:student.revision},
+    observations:journalPublicObservations_(db,student.id),canDeleteObservation:true};
+}
+
+function journalDeleteObservation_(db,student,input) {
+  if (typeof input.id !== 'string' || !JOURNAL_UUID.test(input.id)) journalError_('請重新開啟這筆觀察紀錄。');
+  var index = db.observations.findIndex(function (item) { return item.id === input.id; });
+  if (index === -1) return journalStudentDetail_(db,student);
+  var record = db.observations[index];
+  if (record.student_id !== student.id) journalError_('找不到這筆觀察紀錄。',404);
+  if (!Number.isSafeInteger(input.revision) || input.revision !== student.revision) {
+    journalError_('觀察紀錄剛有更新。請點「更新紀錄」，確認內容後再刪除。',409);
+  }
+  journalQueuePhotos_(db,[record]);
+  db.observations.splice(index,1);
+  if (student.seen_revision === student.revision) student.seen_revision++;
+  student.revision++;
+  journalWrite_(db);
+  // The classroom's existing cleanup also retries files that cannot be trashed yet.
+  try { journalDrainTrash_(db); }
+  catch (error) { console.error('Journal photo cleanup will retry',error.name); }
+  return journalStudentDetail_(db,student);
 }
 
 function journalClass_(db) {
@@ -477,8 +511,10 @@ function journalRoute_(db,token,path,method,input) {
     if (parts[2] === 'classroom' && JOURNAL_UUID.test(id)) {
       var profile = db.students.find(function (item) { return item.id === id; });
       if (!profile) journalError_('找不到這位學生。',404);
-      if (method === 'GET' && parts.length === 4) return {student:{id:id,name:profile.name,revision:profile.revision},
-        observations:journalPublicObservations_(db,id)};
+      if (method === 'GET' && parts.length === 4) return journalStudentDetail_(db,profile);
+      if (method === 'POST' && parts.length === 6 && parts[4] === 'observations' && parts[5] === 'delete') {
+        return journalDeleteObservation_(db,profile,input);
+      }
       if (method === 'POST' && parts.length === 5) {
         if (parts[4] === 'delete') return journalDeleteStudent_(db,profile,input);
         if (parts[4] === 'observations') return journalSave_(db,profile,input);

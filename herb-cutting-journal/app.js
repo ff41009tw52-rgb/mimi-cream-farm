@@ -26,6 +26,7 @@ const main=document.querySelector('#main');
 const nav=document.querySelector('#top-nav');
 const notice=document.querySelector('#toast');
 let user,today='',records=[],students=[],detail=null,screen='home',plant='mugwort',day='';
+let growthPlant='',canDeleteObservation=false;
 let first='',second='',firstPhoto='',secondPhoto='',search='',status='',toastTimer,refreshTimer;
 let uploads=[],uploadJob=null;
 const maxPhotosPerSave=6;
@@ -205,10 +206,13 @@ function recordList(editable) {
   return `<div class="list">${records.map(item=>{
     const key=plantKey(item);
     const photos=shownPhotos(item);
+    const editButton=editable?button('改紀錄或照片','edit',`data-plant="${esc(key)}" data-day="${item.day}"`):'';
+    const deleteButton=editable&&teacher&&canDeleteObservation?button('刪除紀錄','delete-observation',
+      `data-id="${esc(item.id)}" aria-label="刪除 ${esc(label(key))} ${date(item.day)} 的紀錄"`):'';
     return `<article class="entry gallery-entry">
       <div><strong>${esc(label(key))} · ${date(item.day)}</strong>
       ${details(item)?'<p>'+details(item)+'</p>':''}${item.note?'<p>'+esc(item.note)+'</p>':''}</div>
-      ${editable?button('改紀錄或照片','edit',`data-plant="${esc(key)}" data-day="${item.day}"`):''}
+       ${deleteButton?`<div class="row entry-actions">${editButton}${deleteButton}</div>`:editButton}
       <div class="entry-gallery">${photos.length?photos.map((photo,i)=>photoTile(photo,`${label(key)} 第 ${i+1} 張`)).join('')
         :'<span class="muted withdrawn-photo">照片已撤回</span>'}</div></article>`;
   }).join('')}</div>`;
@@ -474,10 +478,73 @@ async function openTeacherLetters() {
       ? letters.map(item=>letterCard(item,true)).join('')
       : '<p class="muted">目前沒有學生來信。</p>'}</section>`);
 }
+function measurement(value) {
+  if (typeof value!=='number' && (typeof value!=='string' || !value.trim())) return null;
+  const number=Number(value);
+  return Number.isFinite(number)&&number>=0?number:null;
+}
+function growthChart(items,key,title,unit) {
+  const values=items.map(item=>item[key]);
+  const measured=values.filter(value=>value!==null);
+  if (!measured.length) return `<figure class="growth-chart"><h3>${title}（${unit}）</h3>
+    <p class="muted">這種植物還沒有填寫${title}。</p></figure>`;
+
+  const max=measured.reduce((largest,value)=>Math.max(largest,value),0);
+  const interval=Math.max(key==='leaves'?1:.1,max/4);
+  const magnitude=10**Math.floor(Math.log10(interval));
+  const step=Number((magnitude*[1,2,5,10].find(factor=>factor*magnitude>=interval)).toPrecision(4));
+  const top=step*4;
+  const start=items[0].time, end=items.at(-1).time, range=end-start;
+  const x=time=>range?48+322*(time-start)/range:209;
+  const y=value=>130-114*value/top;
+  const ticks=range?[start,end]:[start];
+  if (range>=4*86400000) ticks.splice(1,0,start+Math.floor(range/86400000/2)*86400000);
+  const tickDate=time=>{
+    const iso=new Date(time).toISOString().slice(0,10);
+    return date(iso.slice(new Date(start).getUTCFullYear()===new Date(end).getUTCFullYear()?5:2));
+  };
+  const path=items.map(({time},i)=>values[i]===null?'':
+    `${i===0||values[i-1]===null?'M':'L'} ${x(time)} ${y(values[i])}`).join(' ');
+  const latest=items.findLast(item=>item[key]!==null);
+  return `<figure class="growth-chart growth-${key}"><figcaption><h3>${title}（${unit}）</h3>
+    <p class="muted">最新 ${latest[key]} ${unit} · ${date(latest.day)}</p></figcaption>
+    <svg viewBox="0 0 398 162" role="img" aria-label="${title}趨勢圖，${measured.length} 筆測量">
+      ${[0,1,2,3,4].map(index=>{
+        const number=Number((index*step).toPrecision(5));
+        return `<line x1="48" x2="370" y1="${y(number)}" y2="${y(number)}"></line>
+          <text x="40" y="${y(number)+4}" text-anchor="end">${number}</text>`;
+      }).join('')}
+      ${ticks.map(time=>`<text x="${x(time)}" y="151" text-anchor="middle">${tickDate(time)}</text>`).join('')}
+      <path d="${path}"></path>
+      ${items.filter(item=>item[key]!==null).map(item=>`<circle cx="${x(item.time)}" cy="${y(item[key])}" r="4">
+        <title>${date(item.day)} · ${item[key]} ${unit}</title></circle>`).join('')}
+    </svg></figure>`;
+}
+function growthContent() {
+  const items=records.filter(item=>plantKey(item)===growthPlant).map(item=>({...item,
+    height:measurement(item.height),leaves:measurement(item.leaves),time:Date.parse(item.day+'T00:00:00Z')
+  })).sort((a,b)=>a.time-b.time);
+  return `<div class="growth-charts">${growthChart(items,'height','高度','公分')}${growthChart(items,'leaves','葉片數','片')}</div>
+    <details class="growth-measurements"><summary>查看各日數值（${items.length} 筆）</summary>
+      <div class="table-wrap"><table aria-label="各日觀察數值"><thead><tr>
+        <th scope="col">日期</th><th scope="col">高度（公分）</th><th scope="col">葉片數（片）</th>
+        <th scope="col">植物狀態</th><th scope="col">澆水或換水</th></tr></thead><tbody>
+        ${items.map(item=>`<tr><th scope="row">${date(item.day)}</th><td>${item.height??'—'}</td><td>${item.leaves??'—'}</td>
+          <td>${esc(item.condition||'—')}</td><td>${esc(item.water||'—')}</td></tr>`).join('')}
+      </tbody></table></div></details>`;
+}
+function growthView() {
+  const plants=[...new Set(records.map(plantKey))];
+  if (!plants.includes(growthPlant)) growthPlant=plants[0]??'';
+  return `<section class="panel growth-panel" aria-labelledby="growth-title">
+    <div class="letter-heading"><h2 id="growth-title">生長統計</h2>
+      ${plants.length?`<label class="field">植物<select id="growth-plant">${options(plants.map(key=>[key,label(key)]),growthPlant)}</select></label>`:''}
+    </div>${plants.length?`<div id="growth-content">${growthContent()}</div>`:empty('還沒有觀察紀錄','')}</section>`;
+}
 function detailView() {
   paint(title('教師儀表板',esc(detail.name)+'的觀察日記','學生編號 '+short(detail.id)+' · '+records.length+' 筆紀錄',
-    button('回學生名單','back')+button('更新紀錄','refresh-student')+button('刪除學生資料','delete-student'))+compare()+
-    `<section class="panel detail-list"><div class="letter-heading"><h2 class="section-title">觀察紀錄</h2>
+    button('回學生名單','back')+button('更新紀錄','refresh-student')+button('刪除學生資料','delete-student'))+growthView()+compare()+
+    `<section class="panel detail-list"><div class="letter-heading"><h2 id="observation-title" class="section-title" tabindex="-1">觀察紀錄</h2>
     ${button('新增觀察','teacher-new-record')}</div>${records.length?recordList(true):recordList(false)}</section>
     <dialog id="delete-student-dialog" aria-labelledby="delete-student-title" aria-describedby="delete-student-explanation">
       <form id="delete-student-form" class="gate-form" data-id="${esc(detail.id)}">
@@ -489,7 +556,15 @@ function detailView() {
           <button type="submit" class="button danger">確認刪除</button>
         </div>
       </form>
-    </dialog>`);
+    </dialog>
+    ${canDeleteObservation?`<dialog id="delete-observation-dialog" aria-labelledby="delete-observation-title" aria-describedby="delete-observation-explanation">
+      <form id="delete-observation-form" class="gate-form">
+        <h2 id="delete-observation-title">刪除觀察紀錄</h2>
+        <p id="delete-observation-explanation"></p>
+        ${errorBox}<div class="row">${button('取消','cancel-delete','autofocus')}
+          <button type="submit" class="button danger">確認刪除</button></div>
+      </form>
+    </dialog>`:''}`);
 }
 function teacherRecordView() {
   paint(title('教師儀表板',esc(detail.name)+'的觀察日記','',button('回這位學生的日記','refresh-student'))+recordForm());
@@ -508,7 +583,9 @@ async function loadStudent(id,reset) {
   const data=await api('/classroom/'+encodeURIComponent(id));
   detail=data.student;
   records=data.observations;
+  canDeleteObservation=data.canDeleteObservation===true;
   if (reset) {
+    growthPlant='';
     plant=plantChoices().find(([key])=>getDays(key).length>=2)?.[0]||(records[0]?plantKey(records[0]):'mugwort');
     first=second=firstPhoto=secondPhoto='';
   }
@@ -614,7 +691,8 @@ async function markReplyRead(letter) {
 document.addEventListener('toggle',event=>markReplyRead(event.target),true);
 
 document.addEventListener('cancel',event=>{
-  if (event.target.id==='delete-student-dialog' && event.target.querySelector('button[type=submit]').disabled) {
+  if (['delete-student-dialog','delete-observation-dialog'].includes(event.target.id) &&
+      event.target.querySelector('button[type=submit]').disabled) {
     event.preventDefault();
   }
 },true);
@@ -622,7 +700,8 @@ document.addEventListener('cancel',event=>{
 document.addEventListener('submit',async event=>{
   const form=event.target;
   const replyId=form.dataset.replyId;
-  if (!replyId&&!['student-form','legacy-form','teacher-form','record-form','letter-form','mailbox-form','delete-student-form'].includes(form.id)) return;
+  if (!replyId&&!['student-form','legacy-form','teacher-form','record-form','letter-form','mailbox-form',
+    'delete-student-form','delete-observation-form'].includes(form.id)) return;
   event.preventDefault();
   const send=event.submitter||form.querySelector('button[type=submit]');
   if (send.disabled || form.getAttribute('aria-busy')==='true') return;
@@ -662,6 +741,18 @@ document.addEventListener('submit',async event=>{
       toast('已刪除這位學生的資料。');
       const list=document.querySelector('#class-rows');
       await loadClass().then(()=>{ if (list.isConnected) classView(); }).catch(()=>{});
+    } else if (form.id==='delete-observation-form') {
+      const record=records.find(item=>item.id===form.dataset.id);
+      if (!record) throw new Error('找不到這筆觀察紀錄，請更新紀錄再試。');
+      const path='/classroom/'+encodeURIComponent(detail.id)+'/observations/delete';
+      const result=await post(path,{id:record.id,revision:detail.revision});
+      for (const photo of photoEntries(record)) recentPhotos.delete(photo.id);
+      detail=result.student;
+      records=result.observations;
+      form.closest('dialog').close();
+      detailView();
+      document.querySelector('#observation-title').focus({preventScroll:true});
+      toast('已刪除這筆觀察紀錄。');
     } else if (form.id==='letter-form') {
       const subject=data.get('subject').trim();
       const message=data.get('message').trim();
@@ -779,6 +870,9 @@ document.addEventListener('change',async event=>{
       const next=document.querySelector(`#record-form [name="${input.name}"]`);
       (plant===newPlant&&input.name==='species'?document.querySelector('[name=plantName]'):next)?.focus();
     }
+  } else if (input.id==='growth-plant') {
+    growthPlant=input.value;
+    document.querySelector('#growth-content').innerHTML=growthContent();
   } else if (input.id.startsWith('compare-')) {
     if (input.id==='compare-plant') { plant=input.value; first=second=firstPhoto=secondPhoto=''; }
     if (input.id==='compare-first') { first=input.value; firstPhoto=''; }
@@ -801,7 +895,16 @@ document.addEventListener('click',async event=>{
     if (action==='delete-student') {
       document.querySelector('#delete-student-dialog').showModal();
       document.querySelector('#delete-student-form input').focus();
-    } else if (action==='cancel-student-delete') {
+    } else if (action==='delete-observation') {
+      const record=records.find(item=>item.id===id);
+      if (!record) return;
+      const dialog=document.querySelector('#delete-observation-dialog');
+      dialog.querySelector('form').dataset.id=id;
+      dialog.querySelector('.error').textContent='';
+      dialog.querySelector('#delete-observation-explanation').textContent=
+        `將刪除${detail.name}在 ${date(record.day)} 的「${label(plantKey(record))}」觀察紀錄與照片。刪除後無法在網站上復原。`;
+      dialog.showModal();
+    } else if (action==='cancel-student-delete'||action==='cancel-delete') {
       actionButton.closest('dialog').close();
     } else if (action==='retry-photo') {
       const image=actionButton.closest('.journal-photo').querySelector('img');

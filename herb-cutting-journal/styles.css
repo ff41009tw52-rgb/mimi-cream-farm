@@ -40,11 +40,11 @@
 .withdrawn-photo{display:inline-block;font-size:.86rem}
 
 .access-actions{margin-top:.25rem}
-.button[data-action=delete-student]{color:#872e23;background:#f8eee6;border-color:#e8cfc0}
-.button[data-action=delete-student]:hover{background:#f2dfd4}
-#delete-student-dialog{width:min(31rem,calc(100% - 28px));max-height:90vh;border:1px solid var(--line);border-radius:16px;padding:1.25rem;background:var(--white);color:var(--ink)}
-#delete-student-dialog::backdrop{background:#152b22aa}
-#delete-student-form{margin:0;gap:.8rem}
+.button:is([data-action=delete-student],[data-action=delete-observation]){color:#872e23;background:#f8eee6;border-color:#e8cfc0}
+.button:is([data-action=delete-student],[data-action=delete-observation]):hover{background:#f2dfd4}
+:is(#delete-student-dialog,#delete-observation-dialog){width:min(31rem,calc(100% - 28px));max-height:90vh;border:1px solid var(--line);border-radius:16px;padding:1.25rem;background:var(--white);color:var(--ink)}
+:is(#delete-student-dialog,#delete-observation-dialog)::backdrop{background:#152b22aa}
+:is(#delete-student-form,#delete-observation-form){margin:0;gap:.8rem}
 .button.danger{background:#902e23;color:#fff}
 .button.danger:hover{background:#76251b}
 #photo-cleanup{margin:0 0 .7rem}
@@ -59,3 +59,30 @@
 .upload-item{display:flex;flex-direction:column;gap:.35rem;justify-content:space-between;margin:0}
 .upload-item figcaption .button{min-height:36px;padding:.35rem .55rem;font-size:.86rem}
 .compare-controls select,.compare figcaption select{max-width:100%}
+
+.entry-actions{justify-content:flex-end}
+.growth-panel{margin-bottom:14px}
+.growth-panel .field{width:min(15rem,100%)}
+.growth-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.growth-chart{
+  --series:#28614a;
+  display:grid;
+  gap:6px;
+  padding:12px;
+  background:#f8faf2;
+  border:1px solid var(--line);
+  border-radius:11px;
+}
+.growth-chart.growth-leaves{--series:#97601c}
+.growth-chart svg{display:block;width:100%;height:auto}
+.growth-chart line{stroke:#c5d3c1}
+.growth-chart text{fill:var(--ink);font-size:13px}
+.growth-chart path{fill:none;stroke:var(--series);stroke-width:2.5}
+.growth-chart circle{fill:var(--series);stroke:var(--white);stroke-width:1}
+.growth-measurements{margin-top:10px}
+.growth-measurements summary{width:fit-content;padding:.35rem 0;cursor:pointer;color:var(--green);font-weight:750}
+@media(max-width:720px){
+  .growth-charts{grid-template-columns:minmax(0,1fr)}
+  .gallery-entry:has(.entry-actions){grid-template-columns:minmax(0,1fr)}
+  .entry-actions{justify-content:flex-start}
+}
