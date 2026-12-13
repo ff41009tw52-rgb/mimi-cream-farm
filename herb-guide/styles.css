@@ -23,7 +23,7 @@ img { display: block; width: 100%; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; letter-spacing: .055em; }
 .brand svg { width: 30px; height: 30px; color: #567339; flex: 0 0 30px; }
 .top nav { display: flex; gap: 25px; }
-.top nav a { font-size: 14px; font-weight: 750; text-decoration: none; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 750; text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
 .hero {
   display: grid;
@@ -47,7 +47,7 @@ h1 span { display: block; }
 h2 { font-size: clamp(26px, 3.2vw, 39px); line-height: 1.25; letter-spacing: -.025em; font-weight: 900; }
 .section-intro p { color: var(--muted); }
 .plant-nav { display: flex; flex-wrap: wrap; gap: 9px; margin: 20px 0 23px; }
-.plant-nav a { display: block; border-radius: 100px; border: 1px solid #cbd5bd; background: #eef1e5; padding: 6px 14px; font-size: 14px; font-weight: 750; text-decoration: none; }
+.plant-nav a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 100px; border: 1px solid #cbd5bd; background: #eef1e5; padding: 6px 14px; font-size: 14px; font-weight: 750; text-decoration: none; }
 .plant-nav a:hover { background: var(--mist); border-color: #82956e; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px; }
 .plant { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 20px; scroll-margin-top: 18px; }
@@ -75,7 +75,7 @@ h3 { font-size: clamp(21px, 2.4vw, 27px); font-weight: 900; line-height: 1.3; }
 .plant-care dt { font-weight: 850; }
 .plant-care dd { margin: 0; color: var(--muted); }
 .sources { margin-block: 26px 38px; font-size: 14px; color: var(--muted); }
-.sources summary { cursor: pointer; font-weight: 800; width: fit-content; }
+.sources summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 800; width: fit-content; }
 .sources p { margin-top: 9px; }
 .sources ul { padding-left: 21px; }
 .sources li + li { margin-top: 6px; }
@@ -86,14 +86,14 @@ dialog { background: var(--card); color: var(--ink); border: 0; border-radius: 1
 dialog::backdrop { background: #10271fdf; }
 .dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 0 8px 5px; }
 .dialog-top h2 { font-size: 20px; }
-.dialog-top button { border: 1px solid var(--line); background: var(--mist); padding: 5px 12px; border-radius: 30px; cursor: pointer; }
+.dialog-top button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: var(--mist); padding: 5px 12px; border-radius: 30px; cursor: pointer; }
 dialog img { width: auto; max-width: 100%; max-height: 68dvh; margin: auto; object-fit: contain; border-radius: 8px; }
 dialog p { padding: 8px 5px 0; font-size: 14px; }
 .viewer-photo[hidden], .viewer-controls[hidden], .viewer-status[hidden] { display: none; }
 .viewer-status { min-height: 85px; color: var(--muted); }
 .viewer-caption, .viewer-source { max-width: 55ch; }
 .viewer-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 11px 5px 0; min-width: min(270px, 72vw); }
-.viewer-controls button { border: 1px solid #a3b092; background: var(--mist); border-radius: 8px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+.viewer-controls button { min-height: 44px; border: 1px solid #a3b092; background: var(--mist); border-radius: 8px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
 .viewer-controls button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .viewer-controls output { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) {

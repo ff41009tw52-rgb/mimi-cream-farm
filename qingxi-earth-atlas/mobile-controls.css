@@ -1,0 +1,36 @@
+nav a,
+nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.tools button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 680px) {
+  header {
+    height: auto;
+    min-height: 58px;
+    padding-block: 4px;
+  }
+
+  .bar button,
+  .region,
+  .topic {
+    min-height: 44px;
+  }
+}
