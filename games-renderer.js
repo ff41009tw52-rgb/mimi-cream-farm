@@ -3,6 +3,19 @@
 
   const homepageFeatures = Object.freeze([
     Object.freeze({
+      id: 'grade4-circuit-lab',
+      grades: Object.freeze(['4']),
+      gradeLabel: '四年級',
+      subject: 'science',
+      icon: 'fas fa-battery-full',
+      title: '電路實驗室',
+      description: '自由接線，試著用一條電線點亮裸燈泡、讓風扇反轉，或測試哪些物品會導電。',
+      url: 'grade4-lab/circuit-lab.html',
+      actionLabel: '開始實驗',
+      actionIcon: 'fas fa-flask',
+      publishedAt: '2026-12-15'
+    }),
+    Object.freeze({
       id: 'grade4-battery-circuits',
       grades: Object.freeze(['4']),
       gradeLabel: '四年級',
@@ -273,7 +286,7 @@
 
   const previewIds = document.currentScript?.hasAttribute('data-game-previews')
     ? new Set([
-        "grade4-battery-circuits",
+        "grade4-circuit-lab", "grade4-battery-circuits",
         "grade4-bulb-circuits",
         "grade4-light-reflection",
         "air-and-combustion",
