@@ -44,9 +44,6 @@ body{--tray:clamp(192px,18vw,252px)}
 @media(max-aspect-ratio:1/1){body{--tray:0px}#tray,#tray.testing{width:96%;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}#tray #toggle,#tray #page,#tray:not(.testing) [data-type=w]{grid-column:span 1;grid-row:span 1}#tray button{font-size:14px;padding:2px}#tray button svg,#tray:not(.testing) [data-type=w] svg{height:30px}footer{bottom:137px}#desk{height:calc(100% - 170px)}#hint{bottom:191px}header a{font-size:13px!important}#state{font-size:12px}}
 [data-press]{cursor:pointer;touch-action:none}
 [data-press]:focus-visible{outline:4px solid #198469}
-#foilMode{position:absolute;right:calc(var(--tray) + 38px);top:16px;background:#fffdf5;color:#246550;border:1px solid #dfcba7;box-shadow:0 3px 9px #56321d21;font-size:16px}
-@media(max-aspect-ratio:1/1){#foilMode{right:6px;top:7px;font-size:13px;padding:7px}}
-@media(max-height:500px){#foilMode{font-size:13px;top:6px;padding:6px}}
 </style>
 <header><a href="../index.html" style="color:#88441d;text-decoration:none;font-size:16px;white-space:nowrap" title="返回遊戲首頁">‹ 首頁</a><svg id="cats" viewBox="0 0 90 56" width="84" height="54"></svg><div><small>橘咪咪與白奶油</small><h1>電路實驗室</h1></div><div style="flex:1"></div>
 <button id="undo" title="復原"> <span>復原</span></button><button id="redo" title="重做"></button><button id="clearAll" title="清空"><span>清空</span></button><i></i>
@@ -57,8 +54,8 @@ body{--tray:clamp(192px,18vw,252px)}
 <radialGradient id="glow"><stop stop-color="white"/><stop offset=".28" stop-color="#fff7ab"/><stop offset=".58" stop-color="#ffcb38" stop-opacity=".47"/><stop offset="1" stop-color="#ffa600" stop-opacity="0"/></radialGradient>
 <radialGradient id="glass" cx=".35" cy=".25" r=".78"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".6" stop-color="#fff" stop-opacity=".19"/><stop offset=".88" stop-color="#bce4ef" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity=".96"/></radialGradient>
 <radialGradient id="amber"><stop stop-color="#fffecd"/><stop offset=".28" stop-color="#ffdc56"/><stop offset=".55" stop-color="#ffae17" stop-opacity=".54"/><stop offset="1" stop-color="#ff9412" stop-opacity="0"/></radialGradient>
-<radialGradient id="whitehot"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fffff8"/><stop offset=".52" stop-color="#fff9a1" stop-opacity=".94"/><stop offset="1" stop-color="#ffca1c" stop-opacity="0"/></radialGradient></defs><g id="scene"></g></svg>
-<div id="state" role="status"><div id="dot"></div><span id="statusText"></span></div><button id="foilMode" hidden>改用整片鋁箔</button><aside id="tray"><b>器材盒</b><button id="toggle" aria-pressed="false">測試物品</button></aside>
+<radialGradient id="whitehot"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fffff8"/><stop offset=".52" stop-color="#fff9a1" stop-opacity=".94"/><stop offset="1" stop-color="#ffca1c" stop-opacity="0"/></radialGradient><linearGradient id="foilSheet" x2="1" y2=".55"><stop stop-color="#8a95a6"/><stop offset=".25" stop-color="#fcffff"/><stop offset=".49" stop-color="#a8b3bb"/><stop offset=".65" stop-color="#eef4f8"/><stop offset="1" stop-color="#8992a2"/></linearGradient></defs><g id="scene"></g></svg>
+<div id="state" role="status"><div id="dot"></div><span id="statusText"></span></div><aside id="tray"><b>器材盒</b><button id="toggle" aria-pressed="false">測試物品</button></aside>
 <footer><button id="cut" aria-pressed="false" title="剪刀拆線">拆線</button><button id="flow">電流</button><button id="night">關燈</button><i></i><button id="shape">曲線</button><button id="reset" title="重設範例"></button></footer>
 <nav hidden id="menu"></nav><div id="hint" hidden></div></main>
 <script>
@@ -83,24 +80,31 @@ function light(a){
 }
 let pressing=null,paperMotion=''
 function paperSwitch(p){
- const shut=pressing?.id===p.id,foil=p.bridge,angle=shut?0:-25
- const flecks=Array.from({length:14},(_,i)=>'<path d="M'+(i*11)+' 0l11 0 -'+(i*7%12)+' 12Z" fill="'+(i%2?'#fff9':'#5556')+'"/>').join('')
- const strip=(x,y)=>'<g transform="translate('+x+' '+y+')">'+rect(0,0,154,12,2,'url(#metal)')+flecks+'</g>'
- const top=foil?'url(#metal)':'#f7cf8a',edge=foil?'#646a70':'#a46527'
- const hint=shut?'放開紙板':'按住紙板'
- return '<g data-press="'+p.id+'" tabindex="0" role="button" aria-pressed="'+shut+'" aria-label="按住紙板">'+
- rect(-130,-144,291,187,18,'transparent')+
- '<path d="M-125 5L116 5 146 31 -95 31Z" fill="'+top+'" stroke="'+edge+'" stroke-width="2"/>'+
- rect(-96,30,242,11,3,edge)+path('M-125 6v10l29 24V29Z',edge,3)+
- strip(-46,0)+path('M104 6h40v19','#757a7e',7)+
- '<g transform="translate(-112 0) rotate('+angle+')">'+(paperMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'<animateTransform attributeName="transform" additive="sum" type="rotate" from="'+(shut?-25:25)+' 0 0" to="0 0 0" begin="indefinite" dur="'+(shut?'.08':'.14')+'s" fill="freeze"/>':'')+
- '<path d="M-12 -23L15 -47H251L226 -23Z" fill="'+top+'" stroke="'+edge+'" stroke-width="2"/>'+
- rect(-12,-25,240,13,2,edge)+rect(-11,-24,238,8,2,top)+
- path('M0 -2v-6h73','#8a8e91',7)+strip(66,-12)+
- '<g transform="translate(129 -34)"><rect x="-74" y="-23" width="148" height="43" rx="20" fill="#207664"/><text y="7" fill="white" text-anchor="middle" font-size="23">'+hint+'</text></g></g>'+
- path('M-112 -6Q-133 -2 -111 14',edge,7)+
- (foil?path('M-112 0Q-113 6 -42 6','#a4adb4',10):'')+
- '<g transform="translate(11 81)">'+rect(-137,-22,274,42,19,shut||foil?'#246e57':'#765336')+'<text y="7" fill="white" text-anchor="middle" font-size="21">'+(foil?'整片鋁箔相連':shut?'兩片鋁箔接觸':'兩片鋁箔分開')+'</text></g></g>'
+ const held=pressing?.id===p.id,foil=p.bridge
+ const metal=(d)=>path(d,'#4e4948',8)+path(d,'#b6b9c2',5)+path(d,'#fffdf2',1.8)
+ const face=(side)=>{
+ let fill=foil?'url(#foilSheet)':side?'#fffefa':'#ebe9dc'
+ let g=rect(-105,-61,182,122,5,foil?'#717b88':'#b7aa95')+rect(-104,-60,180,118,4,fill)
+ if(foil)for(let i=0;i<42;i++){
+ let x=-103+(i%7)*25,y=-59+Math.floor(i/7)*19
+ g+='<path d="M'+x+' '+y+'l25 0 -'+(i*13%25)+' 19Z" fill="'+['#fff9','#596a862e','#fff5','#38404f42'][i%4]+'"/>'
+ }
+ return g
+ }
+ const upper=held?0:-54,shift=held?0:14
+ const click=held?'放開':'按住'
+ const plate=face(false)+metal('M91 19 H-7 C-33 19 -33 -9 -7 -9 H57 C82 -9 82 10 57 10 H3')+
+ '<g transform="translate('+shift+' '+upper+')">'+
+ (paperMotion===p.id&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'<animateTransform attributeName="transform" additive="sum" type="translate" from="'+(held?'14 -54':'-14 54')+'" to="0 0" begin="indefinite" dur=".1s" fill="freeze"/>':'')+
+ face(true)+metal('M12 1H67C91 1 91 -21 67 -21H-4C-32 -21 -32 10 -4 10H78 Q93 10 93 20')+
+ '<g transform="translate(-62 0) rotate(-36)">'+circ(0,0,29,'#257761')+'<text text-anchor="middle" y="6" font-size="19" fill="white">'+click+'</text></g></g>'
+ const label=foil?'迴紋針＋鋁箔紙':'迴紋針＋紙板'
+ return '<g data-press="'+p.id+'" tabindex="0" role="button" aria-pressed="'+held+'" aria-label="'+label+'">'+
+ rect(-142,-161,300,281,12,'transparent')+
+ '<g transform="rotate(36)">'+
+ '<path d="M-104 -60L'+(-104+shift)+' '+(upper-60)+'v118L-104 58Z" fill="'+(foil?'#949fae':'#d4cdbc')+'"/>'+
+ plate+metal('M91 19L101 38')+metal('M'+(93+shift)+' '+(20+upper)+'L114 -16')+
+ '</g></g>'
 }
 function art(p){
 if(p.t=='paperSwitch')return paperSwitch(p)
@@ -147,7 +151,7 @@ return (p.t=='bare'?rect(-19,40,38,15,7,'url(#metal)')+rect(-27,23,54,21,9,'#3c4
 let P=[],W=[],sel=null,start=null,drag=null,mode=0,flow=false,undoList=[],redoList=[],serial=0,tm,force=false
 const colors=['#d73e28','#344559','#15816c','#287bce'],part=(t,x,y)=>({t,x,y,r:0,id:++serial}),wire=(a,b,x=0,y=0,c=W.length%2)=>W.push({a,b,x,y,c,id:++serial}),find=id=>P.find(p=>p.id==id),key=(p,i)=>p.id+':'+i
 const loose=k=>k?.startsWith('~'),tip=(x,y)=>'~'+(++serial)+','+x+','+y
-function pos(k){if(loose(k))return k.split(',').slice(1).map(Number);let [id,i]=k.split(':'),p=find(id),r=p.r*Math.PI/180,l=(p.t=='b'?98:76)*(i*2-1);let [u,v]=p.t=='paperSwitch'?(+i?[144,24]:[-112,-3]):p.t=='bare'?(+i?[0,54]:[-29,1]):p.t=='j'?[0,0]:p.t=='coin'?[(+i?1:-1)*45,0]:p.t=='blade'?[-78,+i?16:-16]:p.t=='handle'?[-59,+i?34:-34]:[l,0];return [p.x+u*Math.cos(r)-v*Math.sin(r),p.y+u*Math.sin(r)+v*Math.cos(r)]}
+function pos(k){if(loose(k))return k.split(',').slice(1).map(Number);let [id,i]=k.split(':'),p=find(id),r=p.r*Math.PI/180,l=(p.t=='b'?98:76)*(i*2-1);let [u,v]=p.t=='paperSwitch'?(+i?[102,54]:[59,90]):p.t=='bare'?(+i?[0,54]:[-29,1]):p.t=='j'?[0,0]:p.t=='coin'?[(+i?1:-1)*45,0]:p.t=='blade'?[-78,+i?16:-16]:p.t=='handle'?[-59,+i?34:-34]:[l,0];return [p.x+u*Math.cos(r)-v*Math.sin(r),p.y+u*Math.sin(r)+v*Math.cos(r)]}
 function toast(t,d=3000){clearTimeout(tm);$('hint').textContent=t;$('hint').hidden=false;tm=setTimeout(()=>$('hint').hidden=true,d)}
 const snap=()=>JSON.stringify([P,W,$('presets').selectedIndex])
 function save(s=snap()){undoList.push(s);if(undoList.length>80)undoList.shift();redoList=[]}
@@ -169,9 +173,12 @@ if(n==6){add('b',490,412);wire(tip(214,267),tip(405,181),-50,-53,1);wire(tip(575
 if(n==7){let m=add('f',490,212),b=add('b',490,470);join(m,0,b,0,-121,0,1);join(m,1,b,1,121,0,0)}
 if(n==8){let b=add('b',460,369),l=add('bare',558,315);join(b,0,l,0,-76,-90,1)}
 if(n==10){
-let q=add('paperSwitch',304,270),l=add('l',730,256),b=add('b',500,494)
-join(b,0,q,0,-101,21,1);join(q,1,l,0,0,-29,1);join(l,1,b,1,99,13,0)
-setMode(0)
+ for(let shift of [0,480]){
+ let q=add('paperSwitch',144+shift,260),l=add('bare',364+shift,274),b=add('b',266+shift,508)
+ q.bridge=shift>0;b.r=180
+ join(b,1,q,0,-40,-7,0);join(q,1,l,0,-3,-36,0);join(l,1,b,0,75,0,1)
+ }
+ setMode(0)
 }
 if(n==9){let b=add('b',490,480),l=add('l',310,246),q=add('clip',677,246);join(l,0,b,0,-119,36,1);join(l,1,q,0,0,-24,0);join(q,1,b,1,113,39,0)}
 if(n===0){
@@ -198,6 +205,8 @@ if(n>=1&&n<=4){
 }
 render()}
 function comparison(){
+ if($('presets').selectedIndex==10)return '<g pointer-events="none">'+path('M490 97V552','#a1845e77',2)+['迴紋針＋紙板','迴紋針＋鋁箔紙'].map((name,i)=>'<g transform="translate('+(246+i*480)+' 81)">'+rect(-112,-23,224,45,21,'#246e57')+'<text y="8" text-anchor="middle" fill="white" font-size="24">'+name+'</text></g>').join('')+'</g>'
+
  const n=$('presets').selectedIndex
  if(n<1||n>4)return ''
  const tag=(x,t,c)=>'<g transform="translate('+x+' 71)">'+rect(-86,-22,172,43,21,c)+'<text fill="#fff" font-size="23" y="8" text-anchor="middle">'+t+'</text></g>'
@@ -284,14 +293,14 @@ let [x,y]=pos(k)
 return '<g class="port '+(start==k?'snap':'')+'" data-k="'+k+'" transform="translate('+x+' '+y+')">'+circ(0,0,29,'transparent')+'<circle class="rim" r="13" stroke="#844b25" stroke-width="2" fill="url(#brass)"/>'+circ(0,0,6,'#fff1bf')+'</g>'}).join('')}
 function releasePaper(e){
  if(!pressing||e?.pointerId!=null&&pressing.pointer!==e.pointerId)return
- let keyboard=pressing.pointer==='key';pressing=null;paperMotion='release';render();paperMotion=''
- if(keyboard)scene.querySelector('[data-press]')?.focus()
+ let keyboard=pressing.pointer==='key',which=pressing.id;pressing=null;paperMotion=which;render();paperMotion=''
+ if(keyboard)scene.querySelector('[data-press="'+which+'"]')?.focus()
 }
 function pressPaper(el,pointer){
  if(pressing||drag||cut)return
  sel=start=null
- pressing={id:Number(el.dataset.press),pointer};paperMotion='press';render();paperMotion=''
- if(pointer==='key')scene.querySelector('[data-press]')?.focus()
+ pressing={id:Number(el.dataset.press),pointer};paperMotion=pressing.id;render();paperMotion=''
+ if(pointer==='key')scene.querySelector('[data-press="'+pressing.id+'"]')?.focus()
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])main.addEventListener(event,releasePaper)
 window.addEventListener('blur',()=>releasePaper())
@@ -301,10 +310,7 @@ document.addEventListener('keydown',e=>{
  if(['Space','Enter'].includes(e.code)&&e.target.matches('[data-press]')){e.preventDefault();if(!e.repeat)pressPaper(e.target,'key')}
 })
 document.addEventListener('keyup',e=>{if(pressing?.pointer==='key'&&['Space','Enter'].includes(e.code))releasePaper()})
-$('foilMode').onclick=()=>{let q=P.find(p=>p.t=='paperSwitch');if(q){cancel();save();q.bridge=!q.bridge;render()}}
 function render(){
- const paper=P.find(p=>p.t=='paperSwitch')
- $('foilMode').hidden=!paper;$('foilMode').textContent=paper?.bridge?'換回兩片鋁箔':'改用整片鋁箔'
 
 solve();$('undo').disabled=!undoList.length;$('redo').disabled=!redoList.length
 scene.innerHTML=P.map(p=>p.a?'<g opacity="'+Math.min(1,.46*p.a*p.a)+'">'+circ(p.x+72*Math.sin(p.r*Math.PI/180),p.y-72*Math.cos(p.r*Math.PI/180),(135+45*p.a)*p.a,p.a>1.1?'url(#whitehot)':'url(#amber)')+'</g>':'').join('')+comparison()+W.map(w=>line(w)).join('')+(drag?.k&&!loose(drag.k)&&drag.moved?line({a:drag.k,c:0},drag.end):'')+
@@ -399,7 +405,7 @@ $('flow').onclick=e=>{flow=!flow;e.currentTarget.classList.toggle('active',flow)
 function setMode(n){mode=n;$('shape').lastChild.data=['曲線','折線','直線'][mode]}
 $('shape').onclick=()=>{setMode((mode+1)%3);render()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('請使用瀏覽器的全螢幕功能')}}
-$('help').onclick=()=>P.some(p=>p.t=='paperSwitch')?toast('紙板內側各貼一片鋁箔，各接一條電線。按住紙板再放開，觀察燈泡。換成整片鋁箔後，還能控制亮暗嗎？',9000):toast('拖電線兩端接線。點線可拔下單端或加分支。裸燈泡要接螺紋和底部，玻璃不通電。拖動燈泡讓接點碰電池，綠點代表接觸。液體僅供模擬。',8500)
+$('help').onclick=()=>P.some(p=>p.t=='paperSwitch')?toast('兩組都用迴紋針接電線。分別按住紙板和鋁箔紙，再放開。哪一組能控制燈泡的亮暗？',9000):toast('拖電線兩端接線。點線可拔下單端或加分支。裸燈泡要接螺紋和底部，玻璃不通電。拖動燈泡讓接點碰電池，綠點代表接觸。液體僅供模擬。',8500)
 document.onkeydown=e=>{if(e.key=='Escape'){cancel();render()}if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}}
 $('presets').selectedIndex=6;preset(6)
 </script></html>
