@@ -68,7 +68,7 @@ export function mountWorkbook(section) {
       </g>
       <g aria-hidden="true">
         <path class="workbook-glass" d="M309 136c-2-13-11-17-20-29a49 49 0 1 1 82 0c-9 12-18 16-20 29z" stroke-width="3"/>
-        <path d="M318 133v-20l-8-12h40l-8 12v20" fill="none" stroke="#697881" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M318 133v-20l-12-19 6-12 9 18 9-18 9 18 9-18 6 12-12 19v20" fill="none" stroke="#303a40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M300 83a30 30 0 0 1 15-25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
         <rect x="304" y="133" width="52" height="53" rx="8" fill="url(#workbook-metal)" stroke="#59656e" stroke-width="2"/>
         <path d="M306 146l48-5m-48 16 48-5m-48 16 48-5m-46 16 44-5" stroke="#5e6970" stroke-width="3" stroke-linecap="round"/>

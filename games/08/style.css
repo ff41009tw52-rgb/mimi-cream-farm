@@ -190,6 +190,7 @@
 
 .circuit-board--free { touch-action: none; }
 .circuit-board.can-grab-wire { cursor: grab; }
+.circuit-board.can-select-wire { cursor: pointer; }
 
 .circuit-board canvas, .circuit-bends, .circuit-parts {
   position: absolute;
@@ -303,17 +304,9 @@
   background: radial-gradient(ellipse at 32% 29%, #fff 0 13%, #e0e8eb 14% 100%);
 }
 
-.circuit-glass::after {
-  position: absolute;
-  bottom: 17px;
-  left: 18px;
-  width: 23px;
-  height: 13px;
-  border-top: 2px solid #65727d;
-  border-radius: 50%;
-  content: '';
-}
-
+.filament{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.filament .hot{opacity:0}
+.is-lit .filament .hot{opacity:1;filter:drop-shadow(0 0 2px #ffad00)}
 .circuit-component.is-lit .circuit-glass {
   --glass-brightness: calc(var(--glow) * 100%);
   border-color: #c98612;
@@ -427,12 +420,9 @@
   box-shadow: 0 0 0 1px #873b18;
   color: #fff;
   font-size: 20px;
-  cursor: ns-resize;
+  cursor: move;
 }
-
-.circuit-game .circuit-wire-handle[data-axis="x"] { cursor: ew-resize; }
 .circuit-game .circuit-board--free .circuit-wire-handle { width: 44px; height: 44px; }
-.circuit-game .circuit-wire-handle[data-axis="both"] { cursor: move; }
 
 .circuit-board.hide-aux :is(.circuit-terminal, .circuit-wire-handle, .circuit-rotate, .circuit-remove-part) {
   visibility: hidden;
@@ -502,3 +492,19 @@
 
   .circuit-game .circuit-wire-handle { width: 44px; height: 40px; }
 }
+
+.circuit-component .swap{left:calc(50% + 37px * var(--part-scale));top:calc(50% - 30px * var(--part-scale));min-height:31px;font-size:13px;padding:3px 6px;color:#853a17;border-color:#dcab7d;background:#fff9eb;transform:rotate(calc(-1 * var(--part-angle)))}
+.mounted .circuit-tip,.mounted .circuit-thread{display:none}
+.socket{position:absolute;left:-23px;top:76px;width:114px;height:27px;border:2px solid #253b42;border-radius:9px 9px 5px 5px;background:linear-gradient(#638080,#405b5b 48%,#2f494a 49%)}
+.socket:before{content:'';position:absolute;left:28px;width:54px;top:-20px;height:29px;background:linear-gradient(90deg,#2c4146,#60797d 32%,#34494b 90%);border:2px solid #293b42;border-radius:6px 6px 12px 12px}
+.socket i{position:absolute;top:2px;left:-3px;width:18px;height:18px;border:2px solid #684c24;background:linear-gradient(135deg,#fce099 44%,#664b22 45% 55%,#d9a74f 56%);border-radius:50%}
+.socket i+i{left:auto;right:-3px}
+.hide-aux .swap{display:none}
+.editing .hide-aux{background:white;border-color:#eee}
+.editing .hide-aux .circuit-part-shape{pointer-events:none}
+.editing .hide-aux~*{visibility:hidden}
+.editing button[data-tool=aux]{background:#b65320!important;color:white;border-color:#b65320!important}
+@media(max-width:700px){.circuit-component .swap{font-size:12px;padding:2px;min-height:26px}.circuit-toolbar button{padding:5px 8px;font-size:14px}}
+.circuit-component .swap{white-space:nowrap;width:max-content;left:calc(50% + 33px * var(--part-scale))}
+.circuit-board .fore{position:absolute;inset:0;pointer-events:none;z-index:1}
+.circuit-bends{z-index:3}

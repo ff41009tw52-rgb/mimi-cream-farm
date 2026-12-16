@@ -1,6 +1,7 @@
 const LEAD = 18;
 const EDGE = 8;
 const CLEARANCE = 6;
+const HANDLE_INSET = 24;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
@@ -59,20 +60,20 @@ function candidate(a, b, start, end, axis, track, obstacles) {
     sum + Math.abs(point.x - points[i].x) + Math.abs(point.y - points[i].y), 0);
   const span = Math.abs(firstCorner.x - lastCorner.x) + Math.abs(firstCorner.y - lastCorner.y);
   return {
-    points, axis, track, blocked,
+    points, blocked,
     score: length + points.length * 16 + (span < 12 ? 80 : 0),
     handle: { x: (firstCorner.x + lastCorner.x) / 2, y: (firstCorner.y + lastCorner.y) / 2 }
   };
 }
 
-export function routeWire(a, b, size, obstacles = [], adjustment = null) {
+function routeWire(a, b, size, obstacles) {
   const start = outgoing(a, size);
   const end = outgoing(b, size);
   let best = null;
   let lowest = Infinity;
-  for (const axis of adjustment ? [adjustment.axis] : ['x', 'y']) {
+  for (const axis of ['x', 'y']) {
     const limit = axis === 'x' ? size.width : size.height;
-    const target = adjustment?.track ?? (start[axis] + end[axis]) / 2;
+    const target = (start[axis] + end[axis]) / 2;
     const tracks = new Set([target, start[axis], end[axis], EDGE, limit - EDGE]);
     for (const box of obstacles) {
       tracks.add((axis === 'x' ? box.left : box.top) - CLEARANCE);
@@ -82,11 +83,43 @@ export function routeWire(a, b, size, obstacles = [], adjustment = null) {
       const track = clamp(value, EDGE, limit - EDGE);
       const route = candidate(a, b, start, end, axis, track, obstacles);
       const distance = Math.abs(track - target);
-      const score = route.blocked * 1e6 + (adjustment ? distance * 1000 : 0) + route.score + distance * 0.12;
+      const score = route.blocked * 1e6 + route.score + distance * 0.12;
       if (score < lowest) {
         lowest = score;
         best = route;
       }
+    }
+  }
+  return best;
+}
+
+function boundHandle(guide, size) {
+  const xMargin = Math.min(HANDLE_INSET, size.width / 2);
+  const yMargin = Math.min(HANDLE_INSET, size.height / 2);
+  return {
+    x: clamp(guide.x, xMargin, size.width - xMargin),
+    y: clamp(guide.y, yMargin, size.height - yMargin)
+  };
+}
+
+function routeSquare(a, b, size, obstacles, waypoint = null) {
+  if (!waypoint) {
+    const automatic = routeWire(a, b, size, obstacles);
+    const bounded = boundHandle(automatic.handle, size);
+    if (automatic.handle.x === bounded.x && automatic.handle.y === bounded.y) return automatic;
+    waypoint = bounded;
+  }
+
+  // Choose an approach to each side of the handle. The handle stays under the pointer
+  // while each leg can route around components, and opposite leads prevent folding back there.
+  const handle = boundHandle(waypoint, size);
+  let best = null;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const first = routeWire(a, { ...handle, dx, dy }, size, obstacles);
+    const last = routeWire({ ...handle, dx: -dx, dy: -dy }, b, size, obstacles);
+    const score = (first.blocked + last.blocked) * 1e6 + first.score + last.score;
+    if (!best || score < best.score) {
+      best = { points: simplify([...first.points, ...last.points.slice(1)]), handle, score };
     }
   }
   return best;
@@ -103,13 +136,13 @@ function appendCurve(points, a, controlA, controlB, b) {
   }
 }
 
-export function routeCurve(a, b, size, obstacles = [], waypoint = null) {
+function routeCurve(a, b, size, obstacles = [], waypoint = null) {
   const guide = waypoint ?? routeWire(a, b, size, obstacles).handle;
   const bounded = (x, y) => ({
     x: clamp(x, EDGE, size.width - EDGE),
     y: clamp(y, EDGE, size.height - EDGE)
   });
-  const handle = bounded(guide.x, guide.y);
+  const handle = boundHandle(guide, size);
   const chord = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const tangent = { x: (b.x - a.x) / chord, y: (b.y - a.y) / chord };
   const startLength = Math.hypot(handle.x - a.x, handle.y - a.y);
@@ -124,10 +157,10 @@ export function routeCurve(a, b, size, obstacles = [], waypoint = null) {
   const points = [a];
   appendCurve(points, a, curveControl(a, startLength), before, handle);
   appendCurve(points, handle, after, curveControl(b, endLength), b);
-  return { points, handle, axis: 'both' };
+  return { points, handle };
 }
 
-export function distanceToWire(point, points) {
+function distanceToWire(point, points) {
   let distance = Infinity;
   for (let i = 1; i < points.length; i += 1) {
     const a = points[i - 1];
@@ -140,3 +173,5 @@ export function distanceToWire(point, points) {
   }
   return distance;
 }
+
+export { distanceToWire, routeSquare, routeCurve, boundHandle };
