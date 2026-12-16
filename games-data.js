@@ -271,6 +271,17 @@
       grades: ['3'],
       gradeLabel: '三年級',
       icon: 'fas fa-seedling',
+      title: '四季農莊：島嶼物語（繪本版）',
+      description: '在四季中播種、澆水與照顧農田，收成後解鎖作物圖鑑。',
+      gameNumber: '12-2',
+      url: '12-2.html',
+      actionLabel: '開始種植',
+      actionIcon: 'fas fa-seedling'
+    },
+    {
+      grades: ['3'],
+      gradeLabel: '三年級',
+      icon: 'fas fa-seedling',
       title: '🌱 播種小達人',
       description: '來挑戰種植小白菜與番茄吧！學習「撒播」與「點播」的技巧，並用正確的方式幫幼苗覆土與澆水，成為優秀的小農夫！',
       gameNumber: '14',
@@ -368,7 +379,7 @@
       return Object.freeze({
         ...game,
         id: game.id || `game-${gameNumber}`,
-        url: `play.html?game=${encodeURIComponent(gameNumber)}`,
+        url: game.url || `play.html?game=${encodeURIComponent(gameNumber)}`,
         grades: Object.freeze([...game.grades])
       });
     })
