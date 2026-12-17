@@ -36,7 +36,7 @@
   .farm12-art-wrap.farm12-overview{pointer-events:none}
   .farm12-plot-crop-name{max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,2.4vw,14px)}
   @media(min-width:768px){.farm12-art-wrap.farm12-overview,.farm12-art-wrap.farm12-overview .farm12-art{width:78px;height:78px}}
-</style><link rel="stylesheet" href="assets/farm12/picturebook/theme-v2.css?v=20261002"><link rel="stylesheet" href="assets/farm12/picturebook/comfort-v3.css?v=20261216-picturebook-release"></head>
+</style><link rel="stylesheet" href="assets/farm12/picturebook/theme-v2.css?v=20261002"><link rel="stylesheet" href="assets/farm12/picturebook/comfort-v3.css?v=20261218-usability"></head>
 <body class="bg-slate-900 overflow-x-hidden">
 
   <div id="root"></div><footer class="story-home-footer"><a href="index.html">返回遊戲首頁</a></footer>
@@ -161,10 +161,21 @@
         </>}
       </span>;
     };
-    const PlotCareStatus = ({ plot, weather, detailed = false }) => {
+    const PlotCareStatus = ({ plot, weather, overview = false }) => {
       const status = plotCareSummary(plot, weather);
       const done = status.planted && !status.water && !status.bugs && !status.weeds && !status.wind;
-      return <div className={'story-plot-care-status' + (detailed ? ' is-detailed' : '')}>
+      const compact = [
+        status.urgent > 0 && <strong key="urgent" className="story-care-urgent">今天要處理 {status.urgent} 株</strong>,
+        status.mature > 0 && <strong key="harvest" className="story-care-harvest">可收成 {status.mature} 株</strong>,
+        status.wind > 0 && <span key="wind" className="story-care-notice">今晚要防風</span>,
+        status.water > 0 && <span key="water" className="story-care-water">缺水 {status.water} 株</span>,
+        status.bugs > 0 && <span key="bugs" className="story-care-notice">有蟲 {status.bugs} 株</span>,
+        status.weeds > 0 && <span key="weeds" className="story-care-notice">雜草 {status.weeds} 株</span>,
+        !!done && status.mature === 0 && <span key="done" className="story-care-done">今天照顧好了</span>
+      ].filter(Boolean).slice(0, 2);
+      return <>
+        {overview && <div className="story-plot-care-status story-care-compact">{compact}</div>}
+        <div className={'story-plot-care-status' + (overview ? ' story-care-overview' : '')}>
         {status.mature > 0 && <strong className="story-care-harvest">可收成 {status.mature} 株</strong>}
         {status.water > 0 && <span className="story-care-water"><Farm12UiIcon name="water" />缺水 {status.water} 株</span>}
         {status.bugs > 0 && <span className="story-care-notice"><Farm12StatusArt type="pest" />有蟲 {status.bugs} 株</span>}
@@ -173,8 +184,8 @@
         {status.wind > 0 && <span className="story-care-notice">今晚需要防風</span>}
         {!!done && <span className="story-care-done">今天照顧好了</span>}
         {!status.planted && <span className="story-care-empty">選好種子，就能播種</span>}
-        {detailed && status.bugs + status.weeds > 0 && <p className={status.urgent ? 'story-care-deadline is-urgent' : 'story-care-deadline'}>{status.urgent ? '標示「今天要處理」的作物已停長一天。今晚睡覺前，要把蟲害和雜草都清除，才能救回來。' : '蟲害或雜草會讓作物暫停生長。今天先處理好；若漏了一晚，隔天還有一次補救機會。'}</p>}
-      </div>;
+        </div>
+      </>;
     };
     const STORY_TOOLS = { wateringCan:0, sprinkler:1, chili:2, weed:3, fert_leaf:4, fert_root:5, fert_fruit:6, net:7, windbreak:8 };
     const STORY_TOOL_NAMES = { wateringCan:'澆水壺', sprinkler:'灑水器', chili:'辣椒水', weed:'除草剪刀', fert_leaf:'氮肥', fert_root:'磷肥', fert_fruit:'鉀肥', net:'防蟲網', windbreak:'防風網' };
@@ -318,6 +329,7 @@
       const [gold, setGold] = useState(100);
 
       const [tutorialStep, setTutorialStep] = useState(0);
+      const [showNewFarm, setShowNewFarm] = useState(false);
       const [tutorialFolded, setTutorialFolded] = useState(false);
       useEffect(() => setTutorialFolded(false), [tutorialStep]);
       const [flags, setFlags] = useState({
@@ -343,6 +355,7 @@
       const [shopTab, setShopTab] = useState('buy');
       const openMarket = () => {
         setShopMessage('');
+        if (tutorialStep === 2) setShopTab('buy');
         setShowShop(true);
       };
 
@@ -408,6 +421,13 @@
         dialog.focus({ preventScroll: true });
         const focusable = () => [...dialog.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), summary, [tabindex="0"]')].filter(node => node.getClientRects().length);
         const trapTab = (event) => {
+          if (event.key === 'Escape' && !currentEvent && !showQuestModal) {
+            if (showShop) setShowShop(false);
+            else if (['gallery', 'seasons', 'sleep'].includes(showModal)) setShowModal(null);
+            else return;
+            event.preventDefault();
+            return;
+          }
           if (event.key !== 'Tab') return;
           const controls = focusable();
           const active = document.activeElement;
@@ -425,7 +445,7 @@
         const node = focusRequest.target === 'field' ? fieldHeadingRef.current : document.getElementById(focusRequest.target);
         if (node) {
           node.focus({ preventScroll: true });
-          node.scrollIntoView({ block: 'start', behavior: 'instant' });
+          node.scrollIntoView({ block: focusRequest.block || 'start', inline: 'nearest', behavior: 'instant' });
         }
         setFocusRequest(null);
       }, [focusRequest, modalKey]);
@@ -494,7 +514,7 @@
         return () => window.clearTimeout(actionFxTimer.current);
       }, []);
 
-      const beginNewGame = (rawSave) => {
+      const beginNewGame = (rawSave, guided) => {
         expectedSave.current = rawSave;
         setLastSave(null);
         setSaveError('');
@@ -502,14 +522,15 @@
         setFarmName(farmName.trim() || '開心農莊');
         setOverwriteSave(null);
         setIsGameStarted(true);
-        setTutorialStep(1);
+        if (guided) setFlags(previous => ({ ...previous, firstHarvestGuide: 'growing' }));
+        setTutorialStep(guided ? 2 : 0);
       };
-      const requestNewGame = () => {
+      const requestNewGame = (guided) => {
         try {
           const rawSave = localStorage.getItem(Care.SAVE_KEY);
           updateSavePreview(rawSave);
-          if (rawSave === null) beginNewGame(null);
-          else setOverwriteSave({ rawSave, changed: false });
+          if (rawSave === null) beginNewGame(null, guided);
+          else setOverwriteSave({ rawSave, guided, changed: false });
         } catch (_) {
           setOpeningMessage('目前無法存取瀏覽器存檔。確認瀏覽器允許儲存後再試。');
         }
@@ -524,10 +545,10 @@
           const rawSave = localStorage.getItem(Care.SAVE_KEY);
           if (rawSave !== overwriteSave.rawSave) {
             updateSavePreview(rawSave);
-            setOverwriteSave({ rawSave, changed: true });
+            setOverwriteSave({ ...overwriteSave, rawSave, changed: true });
             return;
           }
-          beginNewGame(rawSave);
+          beginNewGame(rawSave, overwriteSave.guided);
         } catch (_) {
           setOpeningMessage('目前無法存取瀏覽器存檔。確認瀏覽器允許儲存後再試。');
           cancelNewGame();
@@ -581,6 +602,9 @@
         // 檢查收成後，畫面上是否還有其他「已經成熟」的作物
         const remainingMature = newPlots.some(p => p.slots.some(s => s.crop && s.growth >= s.crop.days));
 
+        if (flags.firstHarvestGuide === 'growing') {
+          setFlags(previous => ({ ...previous, firstHarvestGuide: 'gallery' }));
+        }
         setGallery(prevG => ({
           ...prevG,
           [crop.id]: { unlocked: true }
@@ -609,7 +633,11 @@
       useEffect(() => {
         if (tutorialStep === 2 && (inventory.seeds['sweetpotatoleaf'] || 0) > 0) setTutorialStep(3);
         if (tutorialStep === 3 && selectedTool === 'seed' && selectedSeed?.id === 'sweetpotatoleaf') setTutorialStep(4);
-        if (tutorialStep === 4 && plots[0].slots.some(s => s.crop)) setTutorialStep(5);
+        if (tutorialStep === 4 && plots[0].slots.some(s => s.crop)) {
+          setSelectedTool('water');
+          setSelectedSeed(null);
+          setTutorialStep(5);
+        }
         if (tutorialStep === 5) {
           const plantedSlots = plots[0].slots.filter(s => s.crop);
           if (plantedSlots.length > 0 && plantedSlots.every(s => s.isWatered)) {
@@ -693,6 +721,9 @@
             })
           })));
           setSchoolQuest(Care.normalizeQuest(state.schoolQuest));
+          setFlags({ ...(state.flags || { seenRain: false, seenTyphoon: false, seenQuest: false, seenBug: false, seenWeed: false, seenDay2Water: false, seenHarvest: false, seenAfterHarvest: false, seenQuestReward: false, seenForgotWater: false, tutSell: false, tutFert: false, tutNet: false }),
+            firstHarvestGuide: state.flags?.firstHarvestGuide || (state.tutorialStep >= 2 && state.tutorialStep <= 6 ? 'growing' : undefined)
+          });
           setFlags(state.flags || { seenRain: false, seenTyphoon: false, seenQuest: false, seenBug: false, seenWeed: false, seenDay2Water: false, seenHarvest: false, seenAfterHarvest: false, seenQuestReward: false, seenForgotWater: false, tutSell: false, tutFert: false, tutNet: false });
           setTutorialStep(state.tutorialStep || 0);
           setLastSave(state.savedAt ? { at: state.savedAt, day: state.day } : null);
@@ -1158,8 +1189,63 @@
           ? '從工具袋選一包種子，再點一格空地播種。'
           : heldItem.hint;
 
+      const openGallery = () => {
+        if (flags.firstHarvestGuide === 'gallery') {
+          setFlags(previous => ({ ...previous, firstHarvestGuide: 'done' }));
+        }
+        setShowModal('gallery');
+      };
+
+      const lessonPlot = plots[0];
+      const firstEmpty = lessonPlot.slots.find(slot => !slot.crop);
+      const firstDry = lessonPlot.slots.find(slot => slot.crop && slot.growth < slot.crop.days && !slot.isWatered);
+      const firstMature = lessonPlot.slots.find(slot => slot.crop && slot.growth >= slot.crop.days);
+      const plotCue = (slot, text) => activePlot === 0
+        ? { region: 'field', target: 'farm12-slot-0-' + slot.id, text }
+        : { region: 'field', target: 'farm12-plot-0', text: '先打開第 1 區農田。', overview: true };
+      const toolCue = (target, text) => ({ region: 'tools', target, text });
+      const headerCue = (target, text) => ({ region: 'header', target, text });
+      let tutorialCue = null;
+      if (flags.firstHarvestGuide === 'gallery') {
+        tutorialCue = { region: 'gallery', target: 'farm12-first-gallery', text: '打開圖鑑，看看剛收成的作物。' };
+      } else if (tutorialStep === 2) {
+        tutorialCue = showShop && shopTab === 'buy'
+          ? { region: 'shop', target: 'farm12-first-seed', text: '買 1 包地瓜葉種子。' }
+          : headerCue('farm12-shop-button', '到商店買地瓜葉種子。');
+      } else if (tutorialStep === 3 || (tutorialStep === 4 && selectedSeed?.id !== 'sweetpotatoleaf')) {
+        tutorialCue = toolCue('farm12-tool-seed_sweetpotatoleaf', '從工具袋選取地瓜葉種子。');
+      } else if (tutorialStep === 4 && firstEmpty) {
+        tutorialCue = plotCue(firstEmpty, '點一格空地播種，這包種子會種滿整區。');
+      } else if (tutorialStep === 5 || (tutorialStep === 0 && flags.firstHarvestGuide === 'growing')) {
+        if (firstMature) {
+          tutorialCue = plotCue(firstMature, '點「可收成」的作物，就能解鎖圖鑑。');
+        } else if (firstDry && !Care.rainy(weather)) {
+          tutorialCue = selectedTool === 'water'
+            ? plotCue(firstDry, '點缺水的作物澆水，再照顧其他幼苗。')
+            : toolCue('farm12-tool-water', '先拿澆水壺，再替缺水的作物澆水。');
+        } else if (lessonPlot.slots.some(slot => slot.crop)) {
+          tutorialCue = headerCue('farm12-sleep-button', '今天照顧好了。睡一晚，明天再看作物。');
+        }
+      } else if (tutorialStep === 6) {
+        tutorialCue = headerCue('farm12-sleep-button', '幼苗都澆好水了，點「睡覺」進入下一天。');
+      }
+
+      const jumpToTutorial = () => {
+        if (!tutorialCue) return;
+        if (tutorialCue.region === 'tools') setBagFilter('all');
+        if (tutorialCue.overview) setActivePlot(null);
+        setFocusRequest({ target: tutorialCue.target, block: 'center' });
+      };
+      const isTutorialTarget = id => tutorialCue?.target === id || undefined;
+      const tutorialHint = region => tutorialCue?.region === region && (
+        <div className="story-lesson-hint">
+          <p role="status"><strong>下一步</strong> {tutorialCue.text}</p>
+          {region !== 'shop' && region !== 'gallery' && <button type="button" onClick={jumpToTutorial}>帶我去</button>}
+        </div>
+      );
+
       const referenceLinks = <>
-        <button type="button" aria-haspopup="dialog" aria-controls="farm12-gallery-dialog" onClick={() => setShowModal('gallery')}>作物圖鑑</button>
+        <button type="button" aria-haspopup="dialog" aria-controls="farm12-gallery-dialog" onClick={openGallery}>作物圖鑑</button>
         <button type="button" aria-haspopup="dialog" aria-controls="story-seasons-dialog" onClick={() => setShowModal('seasons')}>四季手記</button>
       </>;
 
@@ -1184,7 +1270,6 @@
           `}</style>
 
           {/* 飛行作物動畫層 */}
-          {harvestReceipt && <div className="story-harvest-toast" role="status" aria-live="polite" aria-atomic="true"><Farm12UiIcon name="inbox" /><strong>這次收成</strong><span>{Object.values(harvestReceipt.crops).map(crop => `${crop.name}＋${crop.count}`).join('、')}</span><small>已收入農產包包</small></div>}
           {flyingCrops.map(fc => (
             <FlyingCropComponent key={fc.id} data={fc} onRemove={removeFlyingCrop} />
           ))}
@@ -1213,15 +1298,20 @@
                     <p>{savePreview.name}{savePreview.day ? `・第 ${savePreview.day} 天` : ''}{savePreview.at ? `・${saveTimeLabel(savePreview.at)} 已儲存` : ''}</p>
                   </div>
                 )}
-                <div className="story-name-field">
-                  <label htmlFor="story-farm-name" className="story-name-label">{savePreview ? '新農莊名稱' : '你的農莊叫什麼名字？'}</label>
-                  <input id="story-farm-name" aria-describedby="story-name-help" type="text" maxLength={8} placeholder="開心農莊" value={farmName}
-                    onChange={(event) => setFarmName(event.target.value)} />
-                  <p id="story-name-help" className="story-name-help">最多 8 個字，留白會使用「開心農莊」。</p>
+                {savePreview && <button type="button" className="story-start-secondary story-new-farm-toggle" aria-expanded={showNewFarm}
+                  aria-controls="story-new-farm-fields" onClick={() => setShowNewFarm(value => !value)}>{showNewFarm ? '收起新農莊設定' : '建立新農莊'}</button>}
+                <div id="story-new-farm-fields" hidden={!!savePreview && !showNewFarm}>
+                  <div className="story-name-field">
+                    <label htmlFor="story-farm-name" className="story-name-label">{savePreview ? '新農莊名稱' : '你的農莊叫什麼名字？'}</label>
+                    <input id="story-farm-name" aria-describedby="story-name-help" type="text" maxLength={8} placeholder="開心農莊" value={farmName}
+                      onChange={(event) => setFarmName(event.target.value)} />
+                    <p id="story-name-help" className="story-name-help">最多 8 個字，留白會使用「開心農莊」。</p>
+                  </div>
+                  <button type="button" ref={newGameButton} onClick={() => requestNewGame(true)} className={savePreview ? 'story-start-secondary' : 'story-start-primary'}>
+                    開始新的農莊生活
+                  </button>
+                  <button type="button" className="story-start-explore" onClick={() => requestNewGame(false)}>我想自己探索</button>
                 </div>
-                <button type="button" ref={newGameButton} onClick={requestNewGame} className={savePreview ? 'story-start-secondary' : 'story-start-primary'}>
-                  開始新的農莊生活
-                </button>
                 {openingMessage && <p className="story-save-warning" role="alert">{openingMessage}</p>}
 
                 <details className="story-opening-help">
@@ -1256,10 +1346,13 @@
                 <div className="text-6xl mb-4">👨‍🌾</div>
                 <h2 className="text-2xl font-black mb-4 text-emerald-800">歡迎來到四季農莊！</h2>
                 <p className="text-slate-600 font-bold text-sm mb-8 leading-relaxed">
-                  沿著小徑走，你的農田就在前面。<br/>我們一起買種子、播種、澆水，慢慢等第一批作物長大吧。
+                  先到商店買種子，再回到第 1 區播種。
                 </p>
                 <div className="flex flex-col gap-3">
-                  <button onClick={() => setTutorialStep(2)} className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-emerald-700 transition-colors shadow-md">
+                  <button onClick={() => {
+                    setFlags(previous => ({ ...previous, firstHarvestGuide: 'growing' }));
+                    setTutorialStep(2);
+                  }} className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-emerald-700 transition-colors shadow-md">
                     一起種下第一批作物
                   </button>
                   <button onClick={() => setTutorialStep(0)} className="w-full bg-slate-100 text-slate-500 py-3 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-colors">
@@ -1274,7 +1367,7 @@
             onFocusCapture={(event) => { lastDashboardFocus.current = event.target; }}>
           <header className="picturebook-header relative z-40">
             <div className="picturebook-stats" aria-label="天數與天氣">
-              <span className="picturebook-stat story-calendar"><small>{seasonName}季・天數</small><b>{day}</b></span>
+              <span className="picturebook-stat story-calendar"><small>{seasonName}季</small><b>{day} 天</b></span>
               <span className="picturebook-stat story-weather-stat">
                 <Farm12UiIcon name={weather === 'typhoon' ? 'storm' : weather === 'rainy' ? 'rain' : 'sun'} />
                 <span><small>當前天氣</small><b>{weather === 'typhoon' ? '颱風' : weather === 'rainy' ? '雨天' : '晴天'}</b></span>
@@ -1288,16 +1381,23 @@
               </button>}
             </div>
             <div className="picturebook-actions">
-              <button id="farm12-shop-button" type="button" aria-label="田邊雜貨舖商店" aria-haspopup="dialog" aria-controls="farm12-shop-dialog"
+              <button id="farm12-shop-button" data-lesson-target={isTutorialTarget('farm12-shop-button')} type="button" aria-label="田邊雜貨舖商店" aria-haspopup="dialog" aria-controls="farm12-shop-dialog"
                 className={`picturebook-shop ${tutorialStep === 2 || (tutorialStep >= 7 && !flags.tutSell) ? 'story-shop-highlight' : ''}`} onClick={openMarket}>
                 <Farm12UiIcon name="cart" /> 商店
               </button>
-              <button type="button" onClick={() => {
+              <button id="farm12-sleep-button" data-lesson-target={isTutorialTarget('farm12-sleep-button')} type="button" onClick={() => {
                 if (tutorialStep > 0 && tutorialStep !== 6) { setSleepHint(true); return; }
                 setSleepHint(false);
                 setShowModal('sleep');
               }} className={`picturebook-sleep ${tutorialStep === 6 ? 'is-ready' : ''}`}><Farm12UiIcon name="moon" /> 睡覺</button>
             </div>
+            <div className="story-header-footer">
+              <small className="story-header-save">自動儲存・{lastSaveLabel}</small>
+              {tutorialCue && tutorialCue.region !== 'header' && !modalKey && (
+                <button className="story-lesson-jump" type="button" onClick={jumpToTutorial}>{tutorialCue.region === 'gallery' ? '找到作物圖鑑' : '找下一步'}</button>
+              )}
+            </div>
+            {tutorialHint('header')}
           </header>
 
           {sleepHint && tutorialStep > 1 && tutorialStep !== 6 && (
@@ -1318,28 +1418,22 @@
           )}
           {saveError && <p role="alert" className="story-save-warning story-save-banner">{saveError}</p>}
 
-          {tutorialStep > 1 && !currentEvent && !showModal && !showShop && !showQuestModal && (
+          {tutorialStep >= 7 && !currentEvent && !showModal && !showShop && !showQuestModal && (
             <aside className="story-guide" aria-labelledby="story-guide-title">
               <div className="story-guide-emblem" aria-hidden="true"><Farm12UiIcon name="sprout" /></div>
               <div className="story-guide-content">
-                <div className="story-guide-heading"><div><span className="story-guide-eyebrow">農莊小筆記</span><h2 id="story-guide-title" tabIndex={-1}>{tutorialStep >= 7 ? '再學三件農務' : ({2:'挑選第一包種子',3:'拿好種子',4:'把種子種下',5:'給幼苗喝點水',6:'好好休息一晚'})[tutorialStep]}</h2></div><span className="story-guide-count">{tutorialStep >= 7 ? `${[flags.tutSell, flags.tutFert, flags.tutNet].filter(Boolean).length} / 3 已完成` : `${tutorialStep - 1} / 5`}</span></div>
-                <div className="story-guide-progress" aria-hidden="true">{Array.from({length:tutorialStep >= 7 ? 3 : 5},(_,i)=><span key={i} className={i < (tutorialStep >= 7 ? [flags.tutSell,flags.tutFert,flags.tutNet].filter(Boolean).length : tutorialStep - 2) ? 'is-done' : i === tutorialStep - 2 && tutorialStep < 7 ? 'is-current' : ''} />)}</div>
+                <div className="story-guide-heading"><h2 id="story-guide-title" tabIndex={-1}>再學三件農務</h2><span className="story-guide-count">{[flags.tutSell, flags.tutFert, flags.tutNet].filter(Boolean).length} / 3 已完成</span></div>
                 {!tutorialFolded && <div id="story-guide-body" className="story-guide-body" aria-live="polite">
-                  {tutorialStep === 2 && <p>點上方的「商店」，買一包地瓜葉種子。</p>}
-                  {tutorialStep === 3 && <p>種子已經放進工具袋了。點選「地瓜葉」，就可以準備播種。</p>}
-                  {tutorialStep === 4 && <p>打開「第 1 區」，再點一下空地。一包種子就能種滿這一區的 8 格農田。</p>}
-                  {tutorialStep === 5 && <p>選好工具袋裡的「單格澆水」，替每一格幼苗澆水。記得每天照顧它們；下雨時，雨水會幫忙。</p>}
-                  {tutorialStep === 6 && <p>幼苗都喝到水了，今天辛苦了。點選上方的「睡覺」，明天再來看看它們長大了多少。</p>}
-                  {tutorialStep >= 7 && <><p>把收成賣掉，再種一批地瓜葉，試試讓農務更順手的小幫手。這三件事可以自由安排順序。</p><ul className="story-guide-checklist">
+                  <p>把收成賣掉，再種一批地瓜葉，試試讓農務更順手的小幫手。這三件事可以自由安排順序。</p><ul className="story-guide-checklist">
                     {[{done:flags.tutSell,text:'到田邊雜貨舖，賣出收成。'},{done:flags.tutFert,text:'選用氮肥，替新種的地瓜葉施肥。'},{done:flags.tutNet,text:'打開農田，架設防蟲網。'}].map((item,i)=><li key={i} className={item.done ? 'is-done' : ''}><Farm12UiIcon name={item.done ? 'check' : 'check-empty'} /><span>{item.done ? '已完成：' : '待完成：'}{item.text}</span></li>)}
-                  </ul></>}
+                  </ul>
                 </div>}
               </div>
               <button type="button" className="story-guide-toggle" aria-expanded={!tutorialFolded} aria-controls={tutorialFolded ? undefined : "story-guide-body"} onClick={()=>setTutorialFolded(v=>!v)}>{tutorialFolded ? '展開說明' : '收起說明'}</button>
             </aside>
           )}
 
-          <div className="picturebook-main relative z-30">
+          <div className="picturebook-main relative z-30" data-view={activePlot === null ? 'overview' : 'detail'}>
             <section id="farm12-tools" tabIndex={-1} className="picturebook-tools relative z-40" aria-label="工具袋與種子">
 
               <div className="story-harvest">
@@ -1348,11 +1442,19 @@
                     className="story-harvest-inner"
                 >
                     <StorySprite sheet="village-atlas" columns={2} index={2} className="story-basket" />
-                    <div><strong>收成箱</strong><small>點選成熟作物，就能收成</small></div>
+                    <div>
+                      <strong>收成箱</strong>
+                      <small role="status" aria-atomic="true">
+                        {harvestReceipt
+                          ? Object.values(harvestReceipt.crops).map(crop => crop.name + ' ×' + crop.count).join('、')
+                          : '點選成熟作物，就能收成'}
+                      </small>
+                    </div>
                 </div>
               </div>
 
-              <div className={`story-toolbag ${tutorialStep === 3 || tutorialStep === 5 ? 'is-guided' : ''}`}>
+              <div className="story-toolbag">
+                {tutorialHint('tools')}
                 <div className="story-bag-heading"><h2>農具與種子</h2><div className="story-bag-tabs" role="group" aria-label="物品分類">{[['all','全部'],['tools','農具'],['seeds','種子']].map(([id,label]) => <button key={id} type="button" aria-pressed={bagFilter === id} onClick={() => setBagFilter(id)} className={bagFilter === id ? 'is-active' : ''}>{label}</button>)}</div></div>
                 <div className="story-tool-stock grid">
                   {[
@@ -1378,18 +1480,18 @@
                       })
                       .filter(Boolean)
                   ].filter(tool => tool && (bagFilter === 'all' || (bagFilter === 'seeds' ? tool.type === 'seed' : tool.type !== 'seed'))).map(tool => {
-                    if (!tool) return null;
+                    const controlId = 'farm12-tool-' + tool.id;
                     const isSelected = tool.type === 'seed'
                       ? (selectedTool === 'seed' && selectedSeed?.id === tool.cropData?.id)
                       : selectedTool === tool.id;
 
-                    const isHighlight = (tutorialStep === 3 && tool.type === 'seed' && tool.cropData.id === 'sweetpotatoleaf') ||
-                                        (tutorialStep === 5 && tool.id === 'water') ||
-                                        (tutorialStep >= 7 && !flags.tutFert && tool.id === 'fert_leaf');
+                    const isHighlight = tutorialStep >= 7 && !flags.tutFert && tool.id === 'fert_leaf' && !tutorialCue;
 
                     return (
                       <button
                         key={tool.id}
+                        id={controlId}
+                        data-lesson-target={isTutorialTarget(controlId)}
                         aria-pressed={isSelected}
                         aria-label={`${tool.label}${isSelected ? '，目前拿著' : ''}${tool.count !== undefined ? `，剩 ${tool.count} ${tool.type === 'seed' ? '包' : tool.id.startsWith('fert_') ? '份' : '次'}` : ''}`}
                         onClick={() => {
@@ -1434,12 +1536,20 @@
               {Care.rainy(weather) && <div className="story-weather-notice"><Farm12UiIcon name={weather === 'typhoon' ? 'storm' : 'rain'} /><div><strong>{weather === 'typhoon' ? '今天颱風來襲' : '今天下雨了'}</strong><p>{weather === 'typhoon' ? '雨水會自動澆田。今晚睡覺前架好防風網，隔天才結算災損。' : '新種下的作物也會自動澆水，可以專心照顧其他農務。'}</p></div><button onClick={() => setWeatherMotion(v => !v)} aria-pressed={!weatherMotion}>{weatherMotion ? '暫停動畫' : '播放動畫'}</button></div>}
               <div className="story-field-heading">
                 <h2 ref={fieldHeadingRef} tabIndex={-1} className="story-field-title">{activePlot === null ? '我的農田' : `照顧第 ${activePlot + 1} 區`}</h2>
-                {activePlot !== null && <button type="button" className="story-tools-shortcut" onClick={() => setFocusRequest({ target: 'farm12-tools' })}>工具袋</button>}
+                {activePlot !== null && <div className="story-field-links">
+                  <button type="button" className="story-tools-shortcut" onClick={() => setFocusRequest({ target: 'farm12-tools', block: 'nearest' })}>工具袋</button>
+                  <button type="button" className="story-tools-shortcut" onClick={openGallery}>圖鑑</button>
+                </div>}
               </div>
               <div className="story-held-tool" role="status" aria-live="polite" aria-atomic="true">
                 <span className="story-held-art" aria-hidden="true">{selectedTool === 'seed' ? <SeedBag crop={selectedSeed} /> : <Farm12ItemArt item={heldItem.item} />}</span>
                 <div><div className="story-held-title"><strong>目前拿著：{heldItem.name}</strong>{heldItem.stock !== null && <span className={heldItem.stock ? 'story-held-stock' : 'story-held-stock is-empty'}>剩 {heldItem.stock} {heldItem.unit}</span>}</div><p>{heldItem.stock === 0 ? '已經用完了，到田邊雜貨舖補充，或換一件工具吧。' : fieldToolHint}</p></div>
               </div>
+              {tutorialHint('field')}
+              {tutorialCue?.region === 'gallery' && <div className="story-lesson-gallery">
+                {tutorialHint('gallery')}
+                <button id="farm12-first-gallery" data-lesson-target="true" type="button" onClick={openGallery}>打開作物圖鑑</button>
+              </div>}
               {activePlot === null && careMessage && <p className="story-action-feedback" role="status">{careMessage}</p>}
               {activePlot === null ? (
                 <div className="picturebook-plots">
@@ -1462,23 +1572,29 @@
                     }
 
                     const cropNames = [...new Set(plot.slots.filter(s => s.crop).map(s => s.crop.name))];
-                    const isHighlight = tutorialStep === 4 && plot.id === 0;
+                    const controlId = 'farm12-plot-' + plot.id;
+                    const previewCrop = plot.slots.find(slot => slot.crop && slot.growth >= slot.crop.days) || plot.slots.find(slot => slot.crop);
 
                     return (
                       <button type="button"
                         key={plot.id}
+                        id={controlId}
+                        data-lesson-target={isTutorialTarget(controlId)}
                         onClick={() => { setActivePlot(plot.id); setCareMessage(''); setFocusRequest({ target: 'field' }); }}
                         data-planted={cropNames.length > 0}
                         data-care-level={plot.slots.some(slot => hazardLevel(slot) === 'urgent') ? 'urgent' : plot.slots.some(slot => hazardLevel(slot) === 'notice') ? 'notice' : 'clear'}
-                        className={`picturebook-plot is-unlocked ${isHighlight ? 'ring-4 ring-blue-500 animate-pulse' : ''}`}
+                        className="picturebook-plot is-unlocked"
                       >
                         <div className="picturebook-plot-label">
                           <strong>第 {plot.id + 1} 區</strong>
-                          {cropNames.length > 0 && <span title={cropNames.join('、')}>{cropNames.join('、')}</span>}
+                          {cropNames.length > 0 && <span title={cropNames.join('、')}>{cropNames.length > 1 ? cropNames.length + ' 種作物' : cropNames[0]}</span>}
                         </div>
                         {cropNames.length === 0 ? (
                           <span className="story-empty-plot"><Farm12UiIcon name="soil" /><strong>空置農田</strong></span>
                         ) : <>
+                        <span className="story-mobile-crop-preview" aria-hidden="true">
+                          <CropArt crop={previewCrop.crop} growth={previewCrop.growth} mode="overview" />
+                        </span>
                         <div className="picturebook-plot-soil" aria-hidden="true">
                           {plot.slots.map(slot => (
                             <span key={slot.id} className="picturebook-soil-cell" data-mature={!!slot.crop && slot.growth >= slot.crop.days} data-watered={!!slot.crop && slot.isWatered}>
@@ -1487,7 +1603,7 @@
                             </span>
                           ))}
                         </div>
-                        <PlotCareStatus plot={plot} weather={weather} />
+                        <PlotCareStatus plot={plot} weather={weather} overview />
                         </>}
                       </button>
                     );
@@ -1500,7 +1616,7 @@
                   <div className="story-detail-nav relative z-10">
                     <button onClick={() => { setActivePlot(null); setCareMessage(''); setFocusRequest({ target: 'field' }); }} className="bg-slate-100 hover:bg-slate-200 px-3 md:px-4 py-1.5 md:py-2 rounded-xl text-[10px] md:text-xs font-black transition-colors shrink-0">❮ 前往其他農地</button>
                     <div className="flex items-center gap-2 flex-wrap justify-start sm:justify-end w-full sm:w-auto">
-                      <span className="w-full sm:w-auto whitespace-nowrap font-black text-slate-600 text-xs md:text-sm mr-1 md:mr-2">第 {activePlot + 1} 區：{plots[activePlot].slots.find(s => s?.crop)?.crop?.name || '等待播種'}</span>
+                      <span className="story-detail-crop font-black text-slate-600">第 {activePlot + 1} 區：{plots[activePlot].slots.find(s => s?.crop)?.crop?.name || '等待播種'}</span>
 
                       {inventory.nets > 0 && !plots[activePlot].isNetted && (
                         <button onClick={(e) => applyNet(activePlot, e)} className={`bg-blue-600 text-white text-[9px] md:text-[10px] px-2 py-1.5 md:px-3 md:py-2 rounded-lg md:rounded-xl font-black hover:bg-blue-700 transition-all ${(tutorialStep >= 7 && !flags.tutNet) ? 'ring-4 ring-yellow-400 animate-pulse' : ''}`}><Farm12ItemArt item="net" mode="action" />架設防蟲網</button>
@@ -1514,22 +1630,26 @@
                     </div>
                   </div>
 
-                  <div className="story-care-bar">
-                    <PlotCareStatus plot={plots[activePlot]} weather={weather} detailed />
-                    {(activeCare.weeds > 0 || activeCare.bugs > 0) && (
+                  <PlotCareStatus plot={plots[activePlot]} weather={weather} />
+                  <p className={careMessage ? 'story-field-feedback story-action-feedback' : 'story-field-feedback'} role="status">{careMessage}</p>
+                  {(activeCare.weeds > 0 || activeCare.bugs > 0) && (
+                    <details className="story-field-care">
+                      <summary>全區除草與驅蟲</summary>
                       <div className="story-care-actions">
                         {activeCare.weeds > 0 && <button onClick={event => handlePlotCare(activePlot, 'weed', event)}><Farm12ItemArt item="weed" mode="inline" />全區除草 {activeCare.weeds} 格<span>剩 {inventory.scissors} 次</span></button>}
                         {activeCare.bugs > 0 && <button onClick={event => handlePlotCare(activePlot, 'chili', event)}><Farm12ItemArt item="chili" mode="inline" />全區驅蟲 {activeCare.bugs} 格<span>剩 {inventory.chili} 次</span></button>}
                       </div>
-                    )}
-                    <p role="status" className={careMessage ? 'story-action-feedback' : ''}>{careMessage || (activeCare.weeds + activeCare.bugs > 0 ? '每處理 1 格消耗 1 次；耗材不足時，先照顧需要補救的作物。' : '')}</p>
-                  </div>
+                      <p>每處理 1 格消耗 1 次。若作物標了「今天要處理」，睡覺前要清除蟲害與雜草。</p>
+                    </details>
+                  )}
                   <div className="story-detail-soil relative z-10">
                       {plots[activePlot].slots.map(slot => (
                         <div
                           key={slot.id}
+                          id={'farm12-slot-' + activePlot + '-' + slot.id}
+                          data-lesson-target={isTutorialTarget('farm12-slot-' + activePlot + '-' + slot.id)}
                           role="button" tabIndex={0} data-mature={!!slot.crop && slot.growth >= slot.crop.days} data-hazard-level={hazardLevel(slot)} data-watered={!!slot.crop && slot.isWatered}
-                          aria-label={`第 ${slot.id + 1} 格：${slot.crop ? slot.crop.name + '・' + Care.stageLabel(Care.cropStage(slot.crop, slot.growth)) : '空地'}${slot.isWatered ? '・已澆水' : '・未澆水'}${slot.hasBug ? '・有蟲害' : ''}${slot.hasWeed ? '・有雜草' : ''}${hazardLevel(slot) === 'urgent' ? '・今天要處理，最後補救機會' : ''}`}
+                          aria-label={`第 ${slot.id + 1} 格：${slot.crop ? slot.crop.name + '・' + Care.stageLabel(Care.cropStage(slot.crop, slot.growth)) : '空地'}${slot.crop && slot.growth < slot.crop.days ? (slot.isWatered || Care.rainy(weather) ? '・已澆水' : '・缺水') : ''}${slot.hasBug ? '・有蟲害' : ''}${slot.hasWeed ? '・有雜草' : ''}${hazardLevel(slot) === 'urgent' ? '・今天要處理，最後補救機會' : ''}`}
                           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }}
                           onClick={(e) => {
                              if (slot.crop && slot.growth >= slot.crop.days) {
@@ -1571,6 +1691,9 @@
                             {slot.crop && slot.growth < slot.crop.days && !slot.isWatered && !Care.rainy(weather) && (
                               <span className="story-cell-water"><Farm12UiIcon name="water" />缺水</span>
                             )}
+                            {slot.crop && slot.growth < slot.crop.days && slot.isWatered && (
+                              <span className="story-cell-water is-watered"><Farm12UiIcon name="check" />已澆水</span>
+                            )}
                             {hazardLevel(slot) !== 'clear' && (
                               <span className={`story-slot-care-label ${hazardLevel(slot) === 'urgent' ? 'is-urgent' : ''}`}>
                                 <Farm12StatusArt type={slot.hasBug ? 'pest' : 'weed'} />
@@ -1588,7 +1711,6 @@
 
           <footer className="picturebook-message relative z-30">
             <div className="story-message-line" role="status"><Farm12UiIcon name="idea" /><span>{String(message)}</span></div>
-            <small className="picturebook-save">{`自動儲存：${lastSaveLabel}`}</small>
           </footer>
           </div>}
 
@@ -1945,7 +2067,14 @@
                   <button onClick={() => setShopTab('sell')} className={`flex-1 py-2 md:py-3 rounded-xl font-black transition-colors ${shopTab === 'sell' ? 'bg-yellow-500 text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} ${(tutorialStep >= 7 && !flags.tutSell) && shopTab !== 'sell' ? 'ring-4 ring-yellow-400 animate-pulse' : ''}`}>賣出農產</button>
                 </div>
 
-                {shopMessage && <p className="story-action-feedback story-shop-feedback" role="status">{shopMessage}</p>}
+                {shopMessage && <div className="story-action-feedback story-shop-feedback">
+                  <p role="status">{shopMessage}</p>
+                  {tutorialStep === 3 && <button type="button" onClick={() => {
+                    setBagFilter('all');
+                    setShowShop(false);
+                    setFocusRequest({ target: 'farm12-tool-seed_sweetpotatoleaf', block: 'center' });
+                  }}>去工具袋選種子</button>}
+                </div>}
 
                 {shopTab === 'buy' && (
                   <div className="story-shop-shelves grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8 overflow-y-auto custom-scrollbar flex-1 pr-1 md:pr-2 pb-20 sm:pb-4">
@@ -1961,9 +2090,13 @@
                               <div><dt>生長天數</dt><dd>{crop.days} 天</dd></div>
                               <div><dt>每株售價</dt><dd>${crop.value.toLocaleString()}</dd></div>
                             </dl>
+                            {crop.id === 'sweetpotatoleaf' && tutorialHint('shop')}
                             <div className="story-seed-purchase"><strong>${crop.price.toLocaleString()}<small>／包</small></strong>
-                              <button type="button" disabled={gold < crop.price} aria-label={`${crop.name}，${gold < crop.price ? `還差 ${crop.price - gold} 元` : `花 ${crop.price} 元買 1 包種子`}`} onClick={() => {
+                              <button type="button" id={crop.id === 'sweetpotatoleaf' ? 'farm12-first-seed' : undefined}
+                                data-lesson-target={crop.id === 'sweetpotatoleaf' ? isTutorialTarget('farm12-first-seed') : undefined}
+                                disabled={gold < crop.price} aria-label={`${crop.name}，${gold < crop.price ? `還差 ${crop.price - gold} 元` : `花 ${crop.price} 元買 1 包種子`}`} onClick={() => {
                                 if (gold < crop.price) return;
+                                if (tutorialStep === 2 && crop.id === 'sweetpotatoleaf') setBagFilter('all');
                                 setGold(g => g - crop.price);
                                 setInventory(inv => ({ ...inv, seeds: { ...inv.seeds, [crop.id]: (inv.seeds[crop.id] || 0) + 1 } }));
                                 playEffect('coin');
@@ -2114,7 +2247,7 @@
                             {seasonKey === 'SPECIAL' ? '✨ ' : ''}{sName}作物
                           </h3>
 
-                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
+                          <div className="story-gallery-grid">
                             {cropList.map(crop => {
                               if (!gallery[crop.id]?.unlocked) {
                                 return <div key={crop.id} className="story-gallery-unknown">
@@ -2123,17 +2256,13 @@
                                 </div>;
                               }
                               return (
-                                <div key={crop.id} className={`p-4 md:p-5 rounded-xl md:rounded-2xl border-2 flex items-start gap-4 md:gap-5 relative ${sBorder} ${sBg}`}>
-
-                                  <div className={`text-5xl md:text-6xl shrink-0 drop-shadow-sm mt-1 ${seasonKey === 'SPECIAL' ? 'animate-pulse' : ''}`}>
+                                <details key={crop.id} className={`story-gallery-card border-2 ${sBorder} ${sBg}`}>
+                                  <summary>
                                     <CropArt crop={crop} growth={crop.days} mode="gallery" fallback={crop.icon} />
-                                  </div>
-
-                                  <div className="flex-1 min-w-0">
-                                    <div className={`font-black text-base md:text-lg ${seasonKey === 'SPECIAL' ? 'text-purple-800' : 'text-slate-700'}`}>
-                                      {crop.name}
-                                    </div>
-
+                                    <strong>{crop.name}</strong>
+                                    <span>作物資料</span>
+                                  </summary>
+                                  <div className="story-gallery-details">
                                     <dl className="story-crop-guide">
                                       <div><dt>生長天數</dt><dd>{crop.days} 天・{crop.type === 'leaf' ? '葉菜類' : crop.type === 'root' ? '根莖類' : '瓜果類'}</dd></div>
                                       <div><dt>種子來源</dt><dd>{seasonKey === 'SPECIAL' ? ({golden_peach:'春季',crystal_melon:'夏季',giant_pumpkin:'秋季',white_strawberry:'冬季'})[crop.id] + '完成委託獎勵' : sName + '商店・$' + crop.price.toLocaleString()}</dd></div>
@@ -2143,8 +2272,7 @@
                                     <p className="story-guide-tip">晴天記得澆水，雨天會自動澆好。防蟲網能擋住新來的菜蟲，防風網能抵禦颱風；田裡原有的菜蟲與雜草仍要清除。</p>
                                     <div className="story-crop-story"><strong>作物故事</strong><p>{crop.desc}</p></div>
                                   </div>
-
-                                </div>
+                                </details>
                               );
                             })}
                           </div>
@@ -2175,8 +2303,7 @@
 
           {showModal === 'sleep' && (
             <div className="story-overlay fixed inset-0 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-              <div className="story-paper bg-white p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] max-w-sm w-full text-center shadow-2xl animate-in zoom-in duration-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
-                <div className="text-5xl md:text-6xl mb-3 md:mb-4">🌙</div>
+              <div className="story-paper story-sleep-dialog bg-white p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] max-w-sm w-full text-center shadow-2xl animate-in zoom-in duration-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
                 <h2 className="text-xl md:text-2xl font-black mb-3">睡前待辦</h2>
                 <p className="text-slate-500 mb-3 font-bold text-[10px] md:text-xs leading-relaxed">
                   休息前，再看看田裡吧。缺水會讓作物暫停生長；蟲害或雜草若連續兩晚沒有清理，作物就會枯萎。
@@ -2196,12 +2323,12 @@
                   ))}
                 </div>
                 {saveError && <p role="alert" className="story-save-warning">{saveError}</p>}
-                <div className="flex gap-3 md:gap-4">
+                <div className="story-sleep-options flex gap-3 md:gap-4" data-needs-care={sleepChecklist.length > 0}>
                   <button onClick={() => setShowModal(null)} className="flex-1 bg-slate-100 text-slate-600 py-3 md:py-4 rounded-xl md:rounded-2xl font-black text-sm md:text-base hover:bg-slate-200 transition-colors">
-                    再巡一下
+                    回田裡照顧
                   </button>
                   <button onClick={processNextDay} className="flex-1 bg-slate-800 text-white py-3 md:py-4 rounded-xl md:rounded-2xl font-black text-sm md:text-base hover:bg-slate-700 transition-colors">
-                    休息，迎接明天
+                    休息到明天
                   </button>
                 </div>
 
