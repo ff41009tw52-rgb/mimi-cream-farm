@@ -408,16 +408,39 @@ const wire=(u,v,route,description,side)=>({...conn(u,v),route,description,side})
 const red='#bd4d36',black='#29494b',violet='#73589f';
 const toRight=wire('a:pos','r:thread',[cell.pos,[446,283],[446,155],right.thread],'正極接燈 2 側邊','pos');
 const toLeft=wire('l:thread','a:neg',[left.thread,[34,155],[34,283],cell.neg],'燈 1 側邊接負極','neg');
+// Common drawing geometry and electrical endpoints for all parallel activities.
+function leftPositive(x,y){
+ const b=battery('a',x-65,y);b.flip=true;[b.neg,b.pos]=[b.pos,b.neg];return b
+}
+function curve(A,B,C,D){
+ return Array.from({length:25},(_,i)=>{
+  const t=i/24,u=1-t;
+  return A.map((a,j)=>u*u*u*a+3*u*u*t*B[j]+3*u*t*t*C[j]+t*t*t*D[j])
+ })
+}
+const central=leftPositive(240,205);
+const upper={...lamp('l',240,156),book:true},lower={...lamp('r',240,386),book:true};
+const splitP=[55,181],splitN=[425,181];
+const feed=curve(central.pos,[105,205],[70,205],splitP);
+const back=curve(splitN,[410,205],[375,205],central.neg);
+const upperP=[...curve(splitP,[68,157],[98,156],[139,156]),upper.tip];
+const upperN=[upper.thread,...curve([344,130],[394,130],[414,149],splitN)];
+const lowerP=[...curve(splitP,[1,260],[34,386],[186,386]),lower.tip];
+const lowerN=[lower.thread,...curve([302,360],[429,360],[475,270],splitN)];
+const lead=(a,b,points,description,side)=>({
+ ...wire(a,b,side==='pos'?[...feed,...points.slice(1)]:[...points,...back.slice(1)],description,side),branch:points
+});
 const configs={
  one:{name:'單顆燈泡',owner:'對照組',parts:[cell,solo],prompt:'怎樣讓一顆燈泡發光？',followup:'找出燈泡底部與金屬側邊的接點。',answer:'電池兩極分別接到燈泡的兩個接點，形成通過燈絲的通路。',wires:[
  wire('a:pos','l:thread',[cell.pos,[446,283],[446,155],solo.thread],'正極接燈 1 側邊','pos'),
  wire('l:tip','a:neg',[solo.tip,[240,216],[34,216],[34,283],cell.neg],'燈 1 底部接負極','neg')]},
  series:{name:'燈泡串聯',owner:'小恩的接法',parts:[cell,left,right],prompt:'兩顆燈泡必須一起亮嗎？',followup:'沿著電線找一找，電流會經過哪幾顆燈泡？',answer:'兩顆燈泡在同一條通路上。只要一顆燈絲斷了，另一顆也會熄滅。',wires:[
  toRight,wire('r:tip','l:tip',[right.tip,[355,216],[125,216],left.tip],'燈 2 底部接燈 1 底部','join'),toLeft]},
- parallel:{name:'燈泡並聯',owner:'小晴的接法',parts:[cell,left,right],prompt:'接好第一顆，能先通電嗎？',followup:'先接好燈 2 再通電，接著逐條加上燈 1 的電線。',answer:'每一顆燈泡都能和電池形成通路。一顆燈絲斷了，另一條通路仍然接通。',wires:[
- toRight,wire('r:tip','a:neg',[right.tip,[355,216],[125,216],[125,283],cell.neg],'燈 2 底部接負極','neg'),
- wire('r:thread','l:thread',[right.thread,[446,155],[446,17],[34,17],[34,155],left.thread],'兩顆燈泡的側邊相接','pos'),
- wire('l:tip','r:tip',[left.tip,[125,216],[355,216],right.tip],'兩顆燈泡的底部相接','neg')]}
+ parallel:{name:'燈泡並聯',owner:'小晴的接法',parts:[central,upper,lower],prompt:'兩顆燈泡各自怎麼接到電池？',followup:'先接上方的燈 1 並通電，再接下方的燈 2，觀察燈 1 的亮度。',answer:'兩顆燈泡分別接到電池的兩極，形成不同的通路。這種接法叫做燈泡並聯。',wires:[
+ lead('a:pos','l:tip',upperP,'正極接燈 1 底部','pos'),
+ lead('l:thread','a:neg',upperN,'燈 1 側邊接負極','neg'),
+ lead('a:pos','r:tip',lowerP,'正極接燈 2 底部','pos'),
+ lead('r:thread','a:neg',lowerN,'燈 2 側邊接負極','neg')]}
 };
 function inspect(parts,wires){
  const {bulbPower,nodes,directShort:short}=evaluateCircuit(parts,wires);
@@ -493,7 +516,7 @@ function drawGlass(c,b,p){
   c.fillStyle=g;c.fillRect(240-r,73-r,r*2,r*2);
   const count=p>.9?13:5;
   for(let i=0;i<count;i++){
-   const a=-Math.PI*1.11+Math.PI*1.22*i/(count-1),r0=52,r1=r0+5+glow*14-(i%2)*5;
+   const a=-Math.PI*1.11+Math.PI*1.22*i/(count-1),r0=52,r1=r0+5+glow*14-(i%2)*5-(b.book&&Math.sin(a)<-.8?4:0);
    line(c,[[240+Math.cos(a)*r0,73+Math.sin(a)*r0],[240+Math.cos(a)*r1,73+Math.sin(a)*r1]],p>.9?'#e88819':'#efb854',2+1.5*glow);
   }
  }
@@ -541,7 +564,10 @@ function fitCanvas(canvas,w,h){
 function terms(parts){return Object.fromEntries(parts.flatMap(b=>TERMINALS[b.type].map(t=>[b.id+':'+t,b[t]])))}
 function lampLabel(c,b,num,small=false){
  const x=b.tip[0],y=b.tip[1]-80;
- if(b.broken){
+ if(b.broken&&b.book){
+  box(c,x-157,y-30,86,31,10,'#ae3824');
+  text(c,'燈 '+num+' 斷絲',x-114,y-14,17,'#fff');
+ }else if(b.broken){
   box(c,x-36,y-72,72,30,10,'#ae3824');
   text(c,'燈 '+num+' 斷絲',x,y-57,15,'#fff');
  }else{
@@ -555,6 +581,11 @@ function showPins(c,parts,free=false,selected=''){
  if(!teacher.labels)return;
  for(const b of parts.filter(p=>p.type==='bulb')){
   const dir=b.dir||1,[x,y]=b.tip,[u,v]=b.thread;
+  if(b.book){
+   text(c,'底部',x-38,y-15,16,'#375d51','right');
+   text(c,'側邊',u+21,v-16,16,'#375d51','left');
+   continue;
+  }
   const base=free?(x>FW-110?-1:x<110?1:dir):dir;
   if(free){
    box(c,x+(base===-1?-49:13),y+2,36,21,5,'#ffffffed');
@@ -567,42 +598,40 @@ function showPins(c,parts,free=false,selected=''){
 // The arrows follow the conventional current in complete paths only.
 function flow(c,route,t,rate){
  if(!rate)return;
- let offset=(t*.061*rate)%51;
+ let offset=(t*.061*rate)%51,travel=0;
+ const total=route.reduce((sum,v,i)=>i?sum+Math.hypot(v[0]-route[i-1][0],v[1]-route[i-1][1]):0,0);
  for(let i=1;i<route.length;i++){
   const [x,y]=route[i-1],[a,b]=route[i],d=Math.hypot(a-x,b-y);
   for(;offset<d;offset+=51){
-   if(offset<7||offset>d-7)continue;
+   if(travel+offset<8||travel+offset>total-8||!d)continue;
    c.save();c.translate(x+(a-x)*offset/d,y+(b-y)*offset/d);c.rotate(Math.atan2(b-y,a-x));
    shape(c,'M-5 -5 L5 0 L-5 5',null,'#153e3c',5.2);
    shape(c,'M-5 -5 L5 0 L-5 5',null,'#fff585',3.1);c.restore()
-  } offset-=d;
+  } offset-=d;travel+=d;
  }
 }
 function diagram(canvas,k,b,t=performance.now()){
- const c=fitCanvas(canvas,480,338);if(!c)return;
+ const c=fitCanvas(canvas,480,k==='parallel'?408:338);if(!c)return;
  const config=configs[k],parts=config.parts,limit=teacher.hidden?0:b.step,visible=config.wires.slice(0,limit),a=b.on?standard(k,b.step,b.bad):null,levels=a?.levels||[0,0];
- const complete=k==='parallel'&&limit>=4;
- for(const [i,w] of visible.entries()){
-  const route=k==='parallel'&&i===2?w.route.slice(1):complete&&i===3?w.route.slice(0,2):w.route;
-  trace(c,route,{pos:red,neg:black,join:violet}[w.side],teacher.focus&&(k==='one'||k==='series'&&i===1||k==='parallel'&&i>=2));
+ if(k==='parallel'){
+  if(limit>=1)trace(c,feed,red);
+  if(limit>=2)trace(c,back,black);
+  for(const [i,w] of visible.entries())trace(c,w.branch,w.side==='pos'?red:black,teacher.focus&&i>=2);
+  if(limit>=3)circle(c,...splitP,6,red);
+  if(limit>=4)circle(c,...splitN,6,black);
+  if(current&&a?.power&&limit){
+   flow(c,feed,t,a.power);flow(c,back,t,a.power);
+   for(const [i,w] of visible.entries())flow(c,w.branch,t,levels[i>>1]);
+  }
+ }else{
+  for(const [i,w] of visible.entries())trace(c,w.route,{pos:red,neg:black,join:violet}[w.side],teacher.focus&&(k==='one'||i===1));
+  if(current&&a?.power&&limit)for(const w of visible)flow(c,w.route,t,Math.sqrt(levels[0]));
  }
- if(k==='parallel'&&limit>=3)circle(c,446,155,7,red);
- if(complete)circle(c,125,216,7,black);
- if(current&&a?.power&&limit){
-  if(k==='parallel'){
-   const [l,r]=levels;
-   flow(c,[cell.pos,[446,283],[446,155]],t,l+r);
-   flow(c,[[446,155],right.thread],t,r);
-   flow(c,[right.tip,[355,216],[125,216]],t,r);
-   flow(c,[[125,216],[125,283],cell.neg],t,l+r);
-   if(l){flow(c,visible[2].route.slice(1),t,l);flow(c,visible[3].route.slice(0,2),t,l)}
-  }else for(const w of visible)flow(c,w.route,t,Math.sqrt(levels[0]));
- }
- drawCell(c,cell,0,1);
  for(let i=1;i<parts.length;i++){
   const lamp={...parts[i],broken:!!(b.bad&(1<<(i-1)))};
   drawGlass(c,lamp,levels[i-1]);lampLabel(c,lamp,i);
  }
+ drawCell(c,parts[0],0,1);
  showPins(c,parts);
  if(teacher.focus&&limit){
   const ring=p=>circle(c,...p,11,'#ffdb660a','#e3841a',2.8);
@@ -624,7 +653,8 @@ const FW=640,FH=408;
 const emptyBoard=()=>({parts:[{id:'a',x:320,y:312},{id:'l',x:179,y:102,dir:-1},{id:'r',x:461,y:102}],wires:[]});
 let free=emptyBoard(),past=[],future=[],fOn=false,pending='',chosen=-1,gesture=null,routeCache={};
 function freeParts(){
- return free.parts.map(o=>o.id==='a'?battery(o.id,o.x-65,o.y):lamp(o.id,o.x,o.y+76,o.dir||1));
+ return free.parts.map(o=>o.id==='a'?(o.flip?leftPositive(o.x,o.y):battery(o.id,o.x-65,o.y)):
+ {...lamp(o.id,o.x,o.y+76,o.dir||1),book:stacked()});
 }
 function snapshot(){return JSON.stringify(free)}
 function deselect(){chosen=-1;pending='';gesture=null}
@@ -635,23 +665,32 @@ function save(before){
 function edit(callback){const before=snapshot();callback();save(before)}
 function restore(stack,other){if(!stack.length)return;other.push(snapshot());free=JSON.parse(stack.pop());deselect();fOn=false;renderFree()}
 // Separate leads make removal of a parallel lamp leave the other branch intact.
-const independentLeads=[conn('a:pos','r:thread'),conn('r:tip','a:neg'),conn('a:pos','l:thread'),conn('l:tip','a:neg')];
+const oldLeads=[conn('a:pos','r:thread'),conn('r:tip','a:neg'),conn('a:pos','l:thread'),conn('l:tip','a:neg')];
+function bookParts(){
+ return [{id:'a',x:320,y:205,flip:true},{id:'l',x:320,y:80,dir:1},{id:'r',x:320,y:310,dir:1}]
+}
+function stacked(){
+ const [b,t,d]=free.parts;
+ return free.book&&t.y+113<b.y&&(!d||d.y>b.y+88)
+}
 function loadSample(k){
  fOn=false;free=emptyBoard();if(k==='one'){free.parts.pop();free.parts[1].x=320;free.parts[1].dir=1}
- if(k!=='empty')free.wires=(k==='parallel'?independentLeads:configs[k].wires).map(w=>conn(...pair(w)));
+ if(k==='parallel')free={book:true,parts:bookParts(),wires:[]};
+ if(k!=='empty')free.wires=configs[k].wires.map(w=>conn(...pair(w)));
 }
 function bounds(o){
- return o.id!=='a'?[o.x-45,o.y-77,o.x+45,o.y+78]:[o.x-73,o.y-26,o.x+73,o.y+26]
+ return o.id!=='a'?[o.x-45,o.y-(free.book?56:77),o.x+45,o.y+78]:[o.x-73,o.y-26,o.x+73,o.y+26]
 }
 function canMove(o){
- const [l,t,r,b]=bounds(o);if(l<54||t<12||r>FW-54||b>FH-42)return false;
+ const [l,t,r,b]=bounds(o),gap=free.book?10:36;
+ if(l<54||t<(free.book?20:12)||r>FW-54||b>FH-(free.book?19:42))return false;
  for(const m of free.parts)if(m.id!==o.id){
- const [x,y,u,v]=bounds(m);if(!(u+56<l||r+56<x||v+36<t||b+36<y))return false;
+ const [x,y,u,v]=bounds(m);if(!(u+56<l||r+56<x||v+gap<t||b+gap<y))return false;
  }return true;
 }
 function toggleSecond(){
  if(free.parts.length===3){edit(()=>{free.parts.pop();free.wires=free.wires.filter(w=>!pair(w).some(v=>v.startsWith('r:')))});say('已移除燈 2 和接在燈 2 的電線。');return}
- const o={id:'r',x:461,y:102};
+ const o=free.book?bookParts()[2]:{id:'r',x:461,y:102};
  if(canMove(o))return edit(()=>free.parts.push(o));
  for(let y=284;y>=90;y-=10)for(let x=120;x<530;x+=10){o.x=x;o.y=y;if(canMove(o))return edit(()=>free.parts.push(o))}
  say('請先將燈泡和電池移開，留出空間。');
@@ -669,15 +708,36 @@ function freeColor(w,i){
 }
 // Route familiar arrangements like the class diagrams. Each line still has two real endpoints.
 function classRoutes(){
+ if(stacked()){
+  const target=configs.parallel.wires;
+  if(!free.wires.every(w=>target.some(v=>edge(v)===edge(w))))return;
+  const [bat,top,bot]=freeParts(),cy=bat.y;
+  const left=Math.max(47,Math.min(...free.parts.map(o=>o.x))-185);
+  const right=Math.min(593,Math.max(...free.parts.map(o=>o.x))+185);
+  const a=[left,cy-24],z=[right,cy-24];
+  const pos=curve(bat.pos,[left+65,cy],[left+15,cy],a);
+  const neg=curve(z,[right-15,cy],[right-65,cy],bat.neg);
+  const yt=top.tip[1],yb=bot?.tip[1]||386;
+  const paths=[
+   [...pos,...curve(a,[left+13,yt+1],[left+43,yt],[Math.min(left+84,top.tip[0]-24),yt]).slice(1),top.tip],
+   [top.thread,...curve([Math.max(right-81,top.thread[0]+10),yt-26],[right-31,yt-26],[right-11,cy-56],z),...neg.slice(1)],
+   bot&&[...pos,...curve(a,[Math.max(8,left-54),cy+55],[left-21,yb],[Math.min(left+131,bot.tip[0]-20),yb]).slice(1),bot.tip],
+   bot&&[bot.thread,...curve([Math.max(right-123,bot.thread[0]+10),yb-26],[right+4,yb-26],[Math.min(632,right+50),cy+65],z),...neg.slice(1)]
+  ];
+  const fixed=free.wires.map(w=>{
+   const i=target.findIndex(v=>edge(v)===edge(w));
+   return pair(w)[0]===pair(target[i])[0]?paths[i]:paths[i].slice().reverse()
+  });
+  fixed.junctions=[a,z];return fixed
+ }
  const [bat,left,right]=freeParts();
  if(!right||bat.x!==255||bat.y!==312||left.dir!==-1||left.tip.join()!=='179,178'||right.tip.join()!=='461,178')return;
- const forms={series:configs.series.wires,branches:independentLeads,parallel:configs.parallel.wires};
+ const forms={series:configs.series.wires,branches:oldLeads};
  const match=Object.keys(forms).find(k=>free.wires.every(w=>forms[k].some(v=>edge(v)===edge(w))));
  if(!match)return;
  const routes={
  branches:[[bat.pos,[548,312],[548,152],right.thread],[right.tip,[461,225],[213,225],[213,312],bat.neg],[bat.pos,[548,312],[592,312],[592,16],[89,16],[89,152],left.thread],[left.tip,[179,312],[213,312],bat.neg]],
  series:[[bat.pos,[551,312],[551,152],right.thread],[right.tip,[461,225],[179,225],left.tip],[left.thread,[89,152],[89,312],bat.neg]],
- parallel:[[bat.pos,[551,312],[551,152],right.thread],[right.tip,[461,225],[179,225],[179,312],bat.neg],[right.thread,[551,152],[551,16],[89,16],[89,152],left.thread],[left.tip,[179,225],[461,225],right.tip]]
  };
  return free.wires.map(w=>{
  const k=forms[match].findIndex(v=>edge(v)===edge(w)),path=routes[match][k];
@@ -697,7 +757,11 @@ function routeAll(){
  }
  function exit(p){
   const [x,y]=pins[p],obj=free.parts.find(o=>o.id===p.split(':')[0]),bot=p.endsWith(':tip'),dir=x>obj.x?1:-1;
-  const X=Math.round((x+(bot?0:p.endsWith(':thread')?dir*38:dir*26))/10),Y=Math.round((y+(bot?25:0))/10);
+  if(free.book&&bot){
+   const X=Math.max(1,Math.round((x-66)/10)),Y=Math.round(y/10);
+   return {n:ix(X,Y),p:[x,y],elbow:[10*X,y]}
+  }
+  const X=Math.round((x+(bot?0:p.endsWith(':thread')?dir*38:dir*26))/10),Y=Math.min(rows-2,Math.round((y+(bot?25:0))/10));
   return {n:ix(X,Y),p:[x,y],elbow:bot?[x,Y*10]:[X*10,y]};
  }
  const routes=free.wires.map(w=>{
@@ -739,7 +803,7 @@ function routeAll(){
 function drawFree(){
  const c=fitCanvas($('#fc'),FW,FH);if(!c)return;
  const parts=freeParts(),analysis=inspect(parts,free.wires),pins=terms(parts);
- const routes=routeAll();
+ const routes=routeAll(),book=routes.junctions;
  if(!teacher.hidden){
   const joins=new Map(),hasLink=free.wires.some(w=>pair(w).every(p=>!p.startsWith('a:')));
   const hasSecond=free.wires.some(w=>pair(w).some(p=>p.startsWith('r:')));
@@ -747,16 +811,18 @@ function drawFree(){
   const ends=pair(free.wires[i]);
   const feature=hasLink?ends.every(p=>!p.startsWith('a:')):!hasSecond||ends.some(p=>p.startsWith('r:'));
   trace(c,points,freeColor(free.wires[i],i),chosen===i||teacher.focus&&chosen===-1&&feature,true);
-   if(points.length>2)for(const [j,port] of pair(free.wires[i]).entries()){
+   if(!book&&points.length>2)for(const [j,port] of pair(free.wires[i]).entries()){
     const p=j===0?points[1]:points.at(-2),id=port+'@'+p.join(',');
     const data=joins.get(id)||{count:0,pos:p,color:freeColor(free.wires[i],i)};data.count++;joins.set(id,data);
    }
   });
-  if(classRoutes()&&free.wires.some(w=>edge(w)===edge(configs.parallel.wires[1]))&&free.wires.some(w=>edge(w)===edge(configs.parallel.wires[3])))circle(c,179,225,6,wireBlack);
+  if(book)for(const [terminal,split,col] of [['a:pos',book[0],wireRed],['a:neg',book[1],wireBlack]]){
+   if(free.wires.filter((w,i)=>pair(w).includes(terminal)&&!(gesture?.type==='rewire'&&chosen===i&&gesture.moved)).length===2)circle(c,...split,6,col)
+  }
   for(const {count,pos,color} of joins.values())if(count>=2&&(!classRoutes()||pos[0]!==461))circle(c,...pos,7,color);
  }
- drawCell(c,parts[0],0,1);
  parts.slice(1).forEach((b,i)=>{drawGlass(c,b,fOn?analysis.levels[i]:0);lampLabel(c,b,i+1,true)});
+ drawCell(c,parts[0],0,1);
  showPins(c,parts,true,pending);
  if(gesture?.moved&&(gesture.type==='connect'||gesture.type==='rewire')){
   const start=pins[gesture.source],at=pinAt(gesture.point);c.save();c.setLineDash([8,6]);line(c,[start,at?pins[at]:gesture.point],green,4);c.restore();if(at)connector(c,pins[at],true,true)
@@ -844,6 +910,7 @@ function initFree(){
  $('#deleteWire').onclick=()=>{if(chosen>=0)edit(()=>free.wires.splice(chosen,1))};
  $('#cancelSel').onclick=()=>{deselect();renderFree()};$('#fPower').onclick=toggleTest;
 }
+
 
 // Generic projection controls. Each activity supplies its own drawing region and key.
 function icon(el,id){
