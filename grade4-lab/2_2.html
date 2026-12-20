@@ -1,1064 +1,1172 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2-2 燈泡的串聯和並聯 — 互動實驗室</title>
-  <!-- 載入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入字體 (Noto Sans TC 與 Inter) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Noto Sans TC', 'Inter', sans-serif;
-      background-color: #f0f9ff;
+<!doctype html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee"><title>燈泡的串聯和並聯｜橘咪咪與白奶油的科學農場</title>
+<style>:root{--paper:#fff;--green:#19634f;--dark:#173d35;--text:#203d36;--faint:#586f67;--mist:#e7f1e9;--line:#d7dfd7;--orange:#a94b17;--warm:#fff0dd;--red:#ab3e29;--gap:clamp(10px,1vw,20px);--font:clamp(16px,1.25vw,25px);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;color:var(--text);font-size:var(--font);line-height:1.45;background:#f8f6ee}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,input{font:inherit}button{display:inline-flex;justify-content:center;align-items:center;gap:.4em;cursor:pointer;font-weight:750;border-radius:12px;padding:.53em .88em;color:var(--text);border:1px solid #cbd7ce;background:white;min-height:44px;white-space:nowrap;line-height:1.25;touch-action:manipulation;transition:background-color .13s}button:active:not(:disabled){transform:translateY(1px)}button:disabled{cursor:default;opacity:.42}button[aria-pressed=true],button.chosen{color:var(--green);background:var(--mist);border-color:#84b69e}button.primary,nav button[aria-current=page]{background:var(--green);border-color:var(--green);color:#fff}button.stop{color:var(--orange);background:var(--warm);border-color:#e4b98a}
+button:focus-visible,input:focus-visible{outline:3px solid #197fb8;outline-offset:3px}
+button.plain,nav button,footer button{background:transparent;border-color:transparent}button.red{color:var(--red);border-color:#e6b9ac}button.slim{padding:.36em .6em;min-height:36px;font-size:.9rem}button canvas{display:block;pointer-events:none;width:1.22em;height:1.22em;flex:none}
+@media(hover:hover){button:hover:not(:disabled){box-shadow:0 0 0 2px #51947b55;border-color:#70a78e}button.primary:hover{background:#15533f}}
+[hidden]{display:none!important}
+#lab{width:100%;height:100vh;height:100dvh;min-height:620px;max-width:2600px;display:flex;flex-direction:column;margin:auto;padding:0 clamp(14px,1.85vw,44px);gap:var(--gap)}
+header,nav,.row,.ask,.headline,.between,footer,.brand,.under,.cardtop{display:flex;align-items:center;gap:.55rem}
+header,.headline,.between,.under,.cardtop{justify-content:space-between}
+header{padding-top:clamp(9px,1.4vh,19px);gap:12px}.brand{gap:.7rem}#cats{width:4.5rem;height:auto}.brand small{font-size:.78rem;font-weight:750;color:#815332;letter-spacing:.075em}.brand h1{font-size:1.65rem;line-height:1.22;font-weight:900;letter-spacing:.03em}
+nav{border-bottom:1px solid #d9dece;gap:.3rem;padding-bottom:calc(var(--gap) * .72)}nav button{font-size:1.05rem;flex:1;max-width:13.2rem;padding:.55em .7em}
+nav button[aria-current=page]{box-shadow:0 2px 3px #0b492c1f}
+main{display:flex;flex:1;min-height:0}.view{width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--gap);flex:1}
+.headline{gap:.5rem}.ask{gap:.74rem}.ask span,.over{color:#984617;font-size:.94rem;white-space:nowrap;font-weight:800}.ask span{display:inline-flex;background:#ffe8ca;border-radius:8px;padding:.27em .65em}
+h2{font-size:1.34rem;line-height:1.4;letter-spacing:.008em}h2,button,strong,b{font-weight:800}
+#powerAll,#play{min-width:7.7em}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-height:0;gap:var(--gap)}
+.board,.sheet,#question{background:white;border:1px solid var(--line);box-shadow:0 3px 10px #384c3510;border-radius:18px}
+.board{display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+.cardtop{padding:1.02rem 1.05rem .32rem;gap:.35rem}
+.cardtop h2{font-size:1.36rem;display:flex;align-items:center;gap:.43em}.letter{font-size:.75em;line-height:1.7;width:1.7em;border-radius:9px;text-align:center;color:#905526;background:#fcebd5;display:inline-block}
+.chip{font-weight:750;display:inline-flex;align-items:center;gap:.42em;color:#5a6b65;font-size:.92rem;white-space:nowrap}.chip:before{content:"";width:.55em;height:.55em;border-radius:100%;background:#acb9b1}.chip.lit{color:#985317}.chip.lit:before{background:#f3ac28;box-shadow:0 0 0 .24em #fff1cf}
+.paper{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden}.paper canvas{position:absolute;display:block;inset:0;width:100%;height:100%;user-select:none;touch-action:pan-y}
+.under{padding:.7rem 1.05rem;border-top:1px solid #e5ebe5;min-height:3.4rem;gap:.6rem;font-size:1rem;line-height:1.4}
+.under b{font-size:1.07rem}.under span{color:#4c625a;font-size:1rem}.under button{min-width:5.9em}.readout{font-size:1.06rem;font-weight:800}.readout.quiet{color:var(--faint);font-size:.94rem;font-weight:650}.readout.good{color:var(--green)}.readout.bright{color:var(--orange)}
+footer{padding:0 0 var(--gap);gap:.63rem;flex-wrap:wrap}footer .row{gap:.12rem}footer button{padding:.4em .63em}footer .ink{border-left:1px solid #cfd8cb;padding-left:.65rem}#footnote{margin-left:auto;font-size:.85rem;color:#51665b;max-width:37%;line-height:1.3}
+.group{display:flex;gap:.2rem;background:#eaece3;border-radius:14px;padding:4px}.group button{border:1px solid transparent;background:transparent;padding:.46em 1.2em;min-height:39px}.group button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #30473522;color:#135b43;border-color:#c4d5c5}
+.split{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,620px);gap:var(--gap)}
+aside{display:flex;flex-direction:column;gap:var(--gap);overflow:auto;min-height:0}.sheet{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.52rem}.sheet p{font-size:1.03rem;color:#485e55;line-height:1.5}.sheet h2{font-size:1.27rem}.sheet p.revealed{color:var(--green);font-weight:750}.sheet strong{font-size:1.1rem}.steps,.manage{flex:1}.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:auto}.two button{padding:.4em .3em}
+.step{display:flex;align-items:center;gap:.5rem;padding:.19em 0;line-height:1.4;font-size:.98rem;color:#64776e}.step i{background:#eef1ed;border-radius:50%;font-size:.92em;font-style:normal;flex:none;width:1.65em;line-height:1.65;text-align:center}.step.done,.step.next{font-weight:700;color:var(--green)}.step.done i{background:#deefe1}.step.next{color:#96501d}.step.next i{background:#ffead0}
+#sInfo{text-align:right}#fc{touch-action:none;cursor:crosshair}#fState{font-weight:700;justify-content:flex-start;min-height:3.6rem}.warning{color:var(--red);background:#fff2ea}.success{color:var(--green);background:#eef7ef}.pinpad{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:.38rem .45rem;font-size:.94rem}.pinpad button{min-height:37px;padding:.38em .4em}.pinpad [data-term$=pos]{color:#ae3e21}.pinpad button.chosen{background:#ffecd0;border-color:#bc742b;color:#854515}.manage{min-height:9rem}.manage .two[hidden]{display:none}.manage #wList{flex:1;display:flex;flex-flow:column;align-items:stretch;gap:.28rem;overflow:auto;min-height:0}#wList button{min-height:2.1em;padding:.28em .62em;justify-content:flex-start;border-color:#e3e9e2;font-size:.9rem}
+#wList .line{width:1.35em;border-radius:9px;height:4px;flex:none}
+#quiz{max-width:80rem;margin:auto;min-height:0;height:100%}#question{flex:1;display:flex;flex-direction:column;padding:1.35rem 2rem;justify-content:center;gap:1.08rem;min-height:0;overflow:auto}#question h2{font-size:clamp(24px,2.1vw,50px);line-height:1.45}#answers{display:grid;gap:.56rem}#answers button{font-size:1.28rem;justify-content:flex-start;white-space:normal;text-align:left;padding:.56em .82em;gap:.8em;line-height:1.36}#answers button b{font-weight:900;color:var(--faint)}#answers .chosen{border-color:#d49b54;background:#fff2db;color:#75421b}#answers .correct{background:#e4f2df;border-color:#4b9364;color:var(--green)}#answers .wrong{background:#ffefe8;border-color:#d09a80;color:var(--red)}
+#explain{min-height:3.15em;display:flex;align-items:center;font-size:1.08rem;color:var(--faint);font-weight:650}#explain.show{color:#1b654c}#qdots button{padding:0;border-radius:50%;width:2.48em;height:2.48em;min-height:36px}
+#overlay{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:6;touch-action:none}#overlay.enabled{pointer-events:auto;cursor:crosshair}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:14%;background:#193e35;color:white;max-width:90vw;font-weight:700;z-index:7;border-radius:12px;padding:.7rem 1rem;pointer-events:none;box-shadow:0 4px 16px #2222}
+dialog{background:#fffef9;color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 25px 80px #152f3140;max-width:min(94vw,42rem);width:100%;padding:1.45rem;max-height:92dvh;overflow:auto}dialog::backdrop{background:#102f2a69}dialog p{font-size:1.01rem;line-height:1.6;margin:.88rem 0}dialog b{color:var(--green)}#dialogActs{justify-content:flex-end;margin-top:1rem}#closeDlg{padding:.5em}
+@media(min-width:901px) and (max-aspect-ratio:14/10){.cardtop,.under{padding:.7rem}.cardtop h2{font-size:1.19rem}.under button{min-width:4.5em}.readout{font-size:.96rem}#footnote{max-width:27%}}
+@media(max-height:800px) and (min-width:901px), (min-aspect-ratio:19/10) and (min-width:901px){
+:root{--gap:9px;--font:clamp(15px,2.16vh,24px)}
+header{padding-top:8px}button{padding:.4em .75em;min-height:41px}nav button{padding:.42em .65em}#cats{width:4.2rem}.brand h1{font-size:1.54rem}.sheet{padding:.64rem .86rem;gap:.38rem}.sheet h2{font-size:1.16rem}.sheet p{font-size:.99rem;line-height:1.4}.step{padding:.11em 0}.two button{min-height:38px}.cardtop{padding:.75rem .9rem .2rem}.under{padding:.5rem .83rem}.group button{min-height:35px}.pinpad{gap:.32rem}.pinpad button{min-height:34px}.manage{min-height:8.4rem}.sheet strong{font-size:1.02rem}#question{gap:.62rem;padding:1rem 1.45rem}#question h2{font-size:1.65rem}#answers button{font-size:1.28rem;padding:.44em .8em}.headline h2{font-size:1.29rem}
+}
+@media(max-width:1130px){#footnote{max-width:25%;font-size:.77rem}.headact{gap:.15rem}.cardtop h2{font-size:1.18rem}.chip{font-size:.85rem}.split{grid-template-columns:1fr 318px}.cardtop,.under{padding-left:.7rem;padding-right:.7rem}.under button{min-width:4.85em}.readout{font-size:.97rem}.readout.quiet{font-size:.89rem}.ask h2{font-size:1.17rem}}
+@media(max-width:950px){#footnote{display:none}.headact button{padding:.45em .6em}.group button{padding:.44em .74em}.split{grid-template-columns:minmax(0,1fr) 300px}.headact button canvas{display:none}}
+@media(max-width:900px){:root{--font:16px}#lab{height:auto;min-height:100dvh;padding:0 12px}#lab header{flex-wrap:wrap}.brand h1{font-size:1.42rem}.brand small{font-size:.73rem}.brand canvas#cats{width:3.6rem}.headact button{min-height:38px;font-size:.88rem}nav{overflow-x:auto;padding:3px 1px 9px}nav button{padding:.56em .65em;font-size:.95rem}nav button canvas{display:none}.view{flex:1}.three{grid-template-columns:repeat(3,minmax(0,1fr));min-height:auto}.paper{flex:none;height:auto;aspect-ratio:1.36}.split{grid-template-columns:1fr}.split .paper{max-height:62vh;aspect-ratio:1.48}.split aside{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.manage #wList{max-height:13rem}.three .under{flex-wrap:wrap}.cardtop{flex-wrap:wrap}.cardtop h2{font-size:1.13em}.three .under button{width:100%}.three .chip{font-size:.82em}.group button{font-size:.91rem}#qdots{gap:.22rem}#question{padding:1rem}#answers button{font-size:1.1rem}#tools{flex-wrap:wrap;justify-content:center}#tools button{font-size:.9em}#tools .ink{padding:0;border:none}#footnote{display:block;margin:0 auto;text-align:center;max-width:none}#qLab{font-size:.89rem}#fState{font-size:.9rem}.split .under{flex-wrap:wrap}}
+@media(max-width:650px){#lab{padding:0 10px}.three,.split aside{grid-template-columns:1fr}.three .under button{width:auto}.paper,.split .paper{aspect-ratio:1.32}.brand h1{font-size:1.35rem}.headact{width:100%;justify-content:space-between}header{gap:6px}nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}nav button{white-space:normal;font-size:.95rem;padding:5px max(2px,calc((100% - 2.8em)/2));line-height:1.3;border-radius:8px}.ask{gap:.4rem}.ask h2{font-size:1.08rem}.ask span{padding:.24em .45em;font-size:.87em}.headline{gap:.47rem}.headline>.row{margin-left:auto}.split .paper{width:100%;aspect-ratio:1.23}.row{flex-wrap:wrap;gap:.33rem}.headline button{min-height:40px;font-size:.9rem}.group{width:100%}.group button{flex:auto;padding:.43em .3em}#qLab{display:none}#quiz>.between button,#qdots button{padding:.45em;font-size:.9rem}#qdots button{width:2.2em;height:2.2em;min-height:30px}#question h2{font-size:1.24rem}#question{padding:.8rem;gap:.7rem}#answers button{font-size:1rem}#explain{font-size:1rem}.manage #wList{min-height:4rem}footer{gap:.14rem}footer button{padding:.38rem .43rem}.sheet{padding:.8rem}.paper canvas{touch-action:pan-y}.cardtop{padding:.78rem .9rem}.cardtop h2{font-size:1.24rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:651px) and (max-width:900px){
+ #lab{min-height:0}.three .paper{aspect-ratio:1.15}.three{flex:0 0 auto}
+ .three .cardtop{padding-top:.8rem}.sheet.manage{max-height:23rem}
+}
+@media(min-width:901px) and (max-height:665px){
+ #bench{gap:6px}#bench .sheet{gap:5px;padding:6px 9px}#bench .pinpad button{min-height:31px}#wList button{min-height:29px}
+}
+@media(min-width:901px){
+ #question h2{font-size:1.75rem}
+ #answers button{font-size:1.42rem}
+ #explain{font-size:1.17rem}
+}
+
+@media(max-width:650px){
+ #qLab{display:inline-flex}#qLab canvas{display:none}#quiz>.between{flex-wrap:wrap;justify-content:space-between}
+ #quiz>.between>.row{display:contents}#quiz>.between #qLab{order:4;width:100%}
+}
+#faultCards{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);min-height:0}
+#faultCards h2{font-size:1.45rem}
+#faultCards .chip{font-size:1.14rem}
+#faultCards button.repair{background:#e7f4e9;color:#1a664c;border-color:#86bea5}
+#fault .headline h2{font-size:1.23rem}
+#compare .paper canvas,#fault .paper canvas,#single .paper canvas{cursor:pointer}
+#compare .under .bad,.recheck{color:var(--red)}
+#rTable{flex:1;display:grid;grid-template-rows:auto 1fr 1fr;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:auto}
+#record .cols{display:grid;grid-template-columns:1.2fr 2.7fr 2.7fr 1.24fr;align-items:center;text-align:center;padding:.88rem .55rem;gap:.7rem}
+#record .cols:first-child{font-size:1.13rem;color:var(--green);background:#e6f0e8}
+.rRow{border-top:1px solid var(--line)}
+.rName{display:grid;gap:.25em}.rName b{font-size:1.23rem}.rName span{font-size:.94rem;color:var(--faint)}
+.rGroup{display:flex;justify-content:center;gap:.35em}.rGroup strong{display:none}
+.rGroup button{font-size:1.11rem;padding:.83em .84em}
+.rGroup button[aria-pressed=true]{background:#ffecd5;color:#874415;border-color:#cb8245}
+.rGroup+.rGroup button[aria-pressed=true]{background:#19634f;color:white;border-color:#19634f}
+.same,#rFeedback{font-size:1.15rem}.rbottom{padding:.45rem .2rem}
+#rFeedback:not(.recheck){color:var(--green)}
+#record .rbottom .row{flex-shrink:0}
+#tools:has(.ink[hidden]) #footnote{margin:auto}
+#cTools button{padding:.39em .52em}
+@media(max-width:1270px){
+ .rGroup button{padding:.75em .52em}
+ #fault .headline h2{font-size:1.13rem}#fault .headline button{padding:.49em .55em}
+ #faultCards .under{gap:.25rem} #faultCards .under .row{gap:.3rem}
+ #faultCards .under button{min-width:0;padding:.45em .6em}
+ #footnote{max-width:22%}
+}
+@media(max-width:1130px){
+ #tools .row button{padding:.39em .41em}
+ #footnote{display:none}
+ #fault .headline button{font-size:.94rem}
+ .rGroup button{padding:.8em .47em;font-size:1rem}
+ #record .cols{gap:.4em}
+ #record .cols:first-child,.same,#rFeedback{font-size:1rem}
+ #fault .headline h2{font-size:1.07rem}
+ #faultCards .readout{font-size:.94rem}
+}
+@media(max-width:950px){
+ #fault .headline button canvas{display:none}
+ #faultCards .under button{padding:.5em .46em}
+}
+@media(max-width:900px){
+ #faultCards{flex:0 0 auto}
+ #faultCards .cardtop h2{font-size:1.1rem}#faultCards .chip{font-size:.97rem}
+ #faultCards .under,.rbottom{flex-wrap:wrap}
+ #record .cols:first-child{display:none}
+ #record .cols.rRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:.9em}
+ #rTable{grid-template-rows:1fr 1fr;flex:0 0 auto}
+ .rName{display:flex;align-items:center;gap:1em}.same{grid-row:1;grid-column:2;text-align:right}
+ .rGroup{flex-wrap:wrap;justify-content:start}
+ .rGroup strong{display:block;text-align:left;width:100%;margin:.35em 0}.rGroup button{flex:1;padding:.64em .4em}
+ #tools #footnote{display:block;max-width:100%}
+ .rName b{font-size:1.1rem}
+ #faultCards .under .row{margin-left:auto}
+ #fault .headline>.row{margin-left:auto}
+ #record .rbottom .row{margin-left:auto}
+}
+@media(max-width:650px){
+ #faultCards{grid-template-columns:1fr;gap:8px}
+ #faultCards .board{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(115px,1fr);grid-template-rows:auto auto}
+ #faultCards .paper{grid-column:1;grid-row:1/3;height:100%;width:100%;min-height:145px;aspect-ratio:auto}
+ #faultCards .cardtop,#faultCards .under{padding:.5rem .45rem .25rem 0;align-items:start;justify-content:start}
+ #faultCards .cardtop h2{font-size:1rem}#faultCards .chip{font-size:.9rem}
+ #faultCards .under{border:none;padding:.22rem .4rem .5rem 0}
+ #faultCards .under .row{margin:0;width:100%}
+ #faultCards .under button{font-size:.89rem;min-height:36px;width:100%;padding:.28rem .2rem}
+ #fault .headline button{font-size:.83rem;padding:.4rem .45rem}
+ #fault .headline>.row{width:100%;justify-content:space-between}
+ #fault .headline h2{font-size:1rem}
+ #faultCards .readout{font-size:.83rem}
+ nav{grid-template-columns:repeat(3,1fr)}nav button{padding:.45em .3em;min-height:38px;font-size:.94rem}
+ .rGroup{grid-column:1/3;align-items:center;gap:.26em}
+ .rGroup button{font-size:.9rem;min-height:40px;flex:1 0 auto;padding:.45em .28em}
+ .rGroup strong{width:auto;font-size:.9rem;margin-right:.3rem}
+ .rName{gap:.38em;white-space:nowrap}
+ .rName b{font-size:1rem}.rName span{font-size:.82rem}
+ #record .cols.rRow{padding:.74rem .6rem;gap:.68rem}
+ #record .rbottom button{font-size:.95em}
+ #tools button{font-size:.85rem}#tools #footnote{font-size:.8rem}
+ #tools .row{justify-content:center}
+ #qdots{gap:.28rem}
+}
+@media(max-width:370px){
+ #fault .headline button{font-size:.78rem;padding:.32rem}
+ .rGroup strong{width:100%}
+ #tools .row button{font-size:.8rem;padding:.3rem}
+}
+@media(max-width:900px){.headline{flex-wrap:wrap}.headline>.row{margin-left:auto}#faultCards .readout{line-height:1.4}#fault .row button{min-width:0}}
+@media(max-width:650px){
+ #fault .headline>.row{display:flex;gap:.23em;flex-wrap:nowrap}
+ #fault .headline>.row button{padding:.4em .35em}
+ #fault .headline>.row button:first-child{flex:1}
+ #faultCards .under button{font-size:.85rem}
+ #rTable .rGroup button{font-size:.87rem}
+ #record .headline>button{margin-left:auto}
+ #faultCards .readout{min-height:1.4em;text-wrap:balance}
+}
+@media(max-width:350px){#fault .headline>.row button{font-size:.73rem}}
+</style>
+</head><body>
+<div id="lab">
+<header><div class="brand"><canvas id="cats" width="190" height="128" aria-hidden="true"></canvas><div><small>橘咪咪與白奶油的科學農場</small><h1>燈泡的串聯和並聯</h1></div></div>
+<div class="row headact"><button id="help" class="plain" data-icon="help">教學說明</button><button id="reset" class="plain" data-icon="reset">重新開始</button><button id="full" data-icon="full">全螢幕</button></div></header>
+<nav aria-label="教學活動" id="nav">
+<button data-tab="single" data-icon="lamp">單組示範</button>
+<button data-tab="compare" data-icon="compare">三組比較</button>
+<button data-tab="fault" data-icon="fault">故障實驗</button>
+<button data-tab="free" data-icon="wire">自由接線</button>
+<button data-tab="record" data-icon="record">實驗紀錄</button>
+<button data-tab="quiz" data-icon="talk">課堂提問</button>
+</nav>
+<main>
+<section id="compare" class="view">
+ <div class="headline"><div class="ask"><span id="asklabel">先預測</span><h2 id="asktext">哪一組最亮？哪兩組的亮度差不多？</h2></div>
+ <div class="row"><button id="cRepair" hidden>全部修復</button><button id="powerAll" class="primary" data-icon="power">全部通電</button><button id="cAnswer" data-icon="eye">揭曉重點</button></div></div>
+ <div class="three" id="cards"></div>
+</section>
+<section id="single" class="view" hidden>
+ <div class="headline"><div id="cases" class="group" aria-label="燈泡接法"><button data-case="one">單顆燈泡</button><button data-case="series">燈泡串聯</button><button data-case="parallel">燈泡並聯</button></div>
+ <div class="row"><button id="sAnswer" data-icon="eye">揭曉重點</button><button id="sPower" class="primary" data-icon="power">通電</button></div></div>
+ <div class="split"><article class="board"><div class="paper"><canvas id="sc" role="img"></canvas></div><div class="under"><b id="sState" role="status"></b><span id="sInfo"></span></div></article>
+ <aside><div class="sheet"><div class="over">引導提問</div><h2 id="sPrompt"></h2><p id="sText"></p></div>
+ <div class="sheet steps"><div class="between"><strong>逐步接線</strong><b id="sCount"></b></div><div id="stepList"></div><div class="two"><button id="back" data-icon="undo">上一步</button><button id="step" class="primary">下一條線</button><button id="restartS">重新接線</button><button id="wireAll">完成接線</button></div></div></aside></div>
+</section>
+<section id="fault" class="view" hidden>
+<div class="headline"><div class="ask"><span id="flabel">先預測</span><h2 id="fPrompt">如果燈 1 的燈絲斷了，燈 2 還會亮嗎？</h2></div>
+<div class="row"><button id="failBoth" class="primary" data-icon="fault">兩組的燈 1 都故障</button><button id="repair" data-icon="reset">全部修復</button><button id="fAnswer" data-icon="eye">揭曉重點</button></div></div>
+<div id="faultCards"></div>
+</section>
+<section id="record" class="view" hidden>
+<div class="headline"><div class="ask"><span>全班紀錄</span><h2>和單顆燈泡相比，每一顆的亮度有什麼變化？</h2></div>
+<button id="eraseRecord" data-icon="reset">重設表格</button></div>
+<div id="rTable"><div class="cols"><b>燈泡接法</b><b>我的預測</b><b>實驗結果</b><b>預測與結果</b></div></div>
+<div class="between row rbottom"><strong id="rFeedback" role="status"></strong><div class="row"><button id="rLab" data-icon="compare">回三組比較</button><button class="primary" id="rCheck" data-icon="eye">核對結果</button></div></div>
+</section>
+<section id="free" class="view" hidden>
+ <div class="headline"><div class="group" id="presets" aria-label="載入接線範例"><button data-load="empty">空白接線</button><button data-load="one">單顆</button><button data-load="series">串聯</button><button data-load="parallel">並聯</button></div>
+ <div class="row"><button id="undo" data-icon="undo">復原</button><button id="redo" data-icon="redo">重做</button><button id="fPower" class="primary" data-icon="power">通電測試</button></div></div>
+ <div class="split"><article class="board"><div class="paper"><canvas id="fc" role="img" aria-label="點選兩個接點，或從一個接點拖曳到另一個接點"></canvas></div><div id="fState" class="under" role="status"></div></article>
+ <aside id="bench"><div class="sheet"><div class="between"><strong>實驗器材</strong><button class="slim" id="countLamp">移除燈 2</button></div>
+ <div id="pins" class="pinpad"></div></div>
+ <div class="sheet manage"><div class="between"><strong id="wCount">電線</strong><button id="delAll" class="slim">清空電線</button></div>
+ <div id="wList"></div><div id="wActions" class="two" hidden><button id="cancelSel">取消選取</button><button id="deleteWire" class="red">移除這條線</button></div></div>
+ </aside></div>
+</section>
+<section id="quiz" class="view" hidden>
+ <div class="headline"><div class="ask"><span>想一想</span><h2 id="qNum"></h2></div><div class="row" id="qdots" aria-label="選題"></div></div>
+ <article id="question"><h2 id="qPrompt"></h2><div id="answers"></div><div id="explain" role="status"></div></article>
+ <div class="between"><button id="qPrev">上一題</button><div class="row"><button id="qLab" data-icon="lamp">回實驗驗證</button><button id="qReveal" class="primary" data-icon="eye">揭曉答案</button></div><button id="qNext">下一題</button></div>
+</section>
+</main>
+<footer id="tools"><div class="row" id="cTools"><button id="labels" data-icon="pin">接點</button><button id="flow" data-icon="flow">電流方向</button><button id="focus" data-icon="bolt">強調接法</button><button id="hide" data-icon="hide">藏線</button></div>
+ <div class="row ink"><button id="laser" data-icon="spot">聚光燈</button><button id="draw" data-icon="pen">畫筆</button><button id="unink" data-icon="undo">退一筆</button><button id="clear" data-icon="erase">清除</button></div>
+ <span id="footnote">一顆電池，燈泡規格相同。</span></footer>
+</div>
+<dialog id="dialog"><div class="between"><h2 id="dTitle"></h2><button id="closeDlg" aria-label="關閉" data-icon="close"></button></div><div id="content"></div><div class="row" id="dialogActs"></div></dialog>
+<canvas id="overlay" aria-hidden="true"></canvas>
+<div id="msg" role="status" hidden></div>
+<script>
+(function(){
+'use strict';
+const TERMINALS = {
+  battery: ['pos', 'neg'],
+  bulb: ['tip', 'thread']
+};
+
+const keyOf = ({ compId, pointType }) => compId + ':' + pointType;
+const EPSILON = 1e-8;
+
+function solve(matrix, constants) {
+  const size = matrix.length;
+  for (let column = 0; column < size; column += 1) {
+    let pivot = column;
+    for (let row = column + 1; row < size; row += 1) {
+      if (Math.abs(matrix[row][column]) > Math.abs(matrix[pivot][column])) pivot = row;
     }
-
-    /* 電流流動動畫 */
-    @keyframes flowNormal {
-      from { stroke-dashoffset: 40; }
-      to { stroke-dashoffset: 0; }
+    [matrix[column], matrix[pivot]] = [matrix[pivot], matrix[column]];
+    [constants[column], constants[pivot]] = [constants[pivot], constants[column]];
+    const divisor = matrix[column][column];
+    for (let j = column; j < size; j += 1) matrix[column][j] /= divisor;
+    constants[column] /= divisor;
+    for (let row = 0; row < size; row += 1) {
+      if (row === column) continue;
+      const factor = matrix[row][column];
+      for (let j = column; j < size; j += 1) matrix[row][j] -= factor * matrix[column][j];
+      constants[row] -= factor * constants[column];
     }
-    @keyframes flowSlow {
-      from { stroke-dashoffset: 40; }
-      to { stroke-dashoffset: 0; }
+  }
+  return constants;
+}
+
+function evaluateCircuit(components, wires) {
+  const parents = new Map();
+  const terminal = (component, pointType) => keyOf({ compId: component.id, pointType });
+  for (const component of components) {
+    for (const pointType of TERMINALS[component.type]) {
+      const key = terminal(component, pointType);
+      parents.set(key, key);
     }
-    @keyframes flowFast {
-      from { stroke-dashoffset: 40; }
-      to { stroke-dashoffset: 0; }
-    }
+  }
 
-    .current-flow-normal {
-      stroke-dasharray: 6 14;
-      animation: flowNormal 1s linear infinite;
-    }
-    .current-flow-slow {
-      stroke-dasharray: 6 14;
-      animation: flowSlow 1.8s linear infinite;
-    }
-    .current-flow-fast {
-      stroke-dasharray: 6 14;
-      animation: flowFast 0.55s linear infinite;
-    }
+  function net(key) {
+    const parent = parents.get(key);
+    if (parent === key) return key;
+    const root = net(parent);
+    parents.set(key, root);
+    return root;
+  }
 
-    /* 燈泡互動效果 */
-    .bulb-interactive {
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .bulb-interactive:hover {
-      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.5));
-    }
+  for (const wire of wires) {
+    const start = keyOf(wire.start);
+    const end = keyOf(wire.end);
+    if (parents.has(start) && parents.has(end)) parents.set(net(start), net(end));
+  }
 
-    /* 柔和平滑過渡 */
-    .glow-transition {
-      transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-  </style>
-</head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+  // Wires join terminals at the same voltage. Each ideal battery adds one
+  // relative unit from its negative net to its positive net.
+  const sources = new Map();
+  for (const key of parents.keys()) sources.set(net(key), []);
+  for (const battery of components.filter(({ type }) => type === 'battery')) {
+    const positive = net(terminal(battery, 'pos'));
+    const negative = net(terminal(battery, 'neg'));
+    sources.get(negative).push({ to: positive, change: 1 });
+    sources.get(positive).push({ to: negative, change: -1 });
+  }
 
-  <!-- 頂部導覽列 -->
-  <header class="bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="bg-white text-teal-600 font-black px-3 py-1 rounded-full text-lg shadow-sm">2-2</span>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-wide">燈泡的串聯和並聯</h1>
-          <p class="text-teal-50 text-xs sm:text-sm">自然科學互動實驗室：觀察燈泡連接方式對亮度的影響</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 self-end sm:self-auto">
-        <button id="btn-guide" class="bg-white/20 hover:bg-white/30 text-white text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 backdrop-blur-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          操作說明
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- 訊息提示列 (取代 alert) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- 主要內容區 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-    <!-- 左側：互動實驗操作台 (7欄) -->
-    <section class="lg:col-span-7 flex flex-col gap-5">
-
-      <!-- 實驗模式選擇器 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
-            步驟一：選擇電路連接方式
-          </h2>
-          <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1 顆電池</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button onclick="setMode('single')" id="tab-single"
-            class="mode-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">基準對照組</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">1 燈泡</span>
-            </div>
-            <span class="text-xs text-slate-500">觀察原本的標準亮度</span>
-          </button>
-
-          <button onclick="setMode('series')" id="tab-series"
-            class="mode-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">燈泡串聯</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">小恩的接法</span>
-            </div>
-            <span class="text-xs text-slate-500">兩燈泡接在同一通路</span>
-          </button>
-
-          <button onclick="setMode('parallel')" id="tab-parallel"
-            class="mode-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">燈泡並聯</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">小晴的接法</span>
-            </div>
-            <span class="text-xs text-slate-500">兩燈泡形成不同通路</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 電路模擬畫布卡片 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden flex flex-col">
-        <!-- 工具列 -->
-        <div class="bg-slate-50 border-b border-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <!-- 電源開關按鈕 -->
-            <button id="btn-power" onclick="togglePower()"
-              class="px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm">
-              <span id="power-dot" class="w-2.5 h-2.5 rounded-full"></span>
-              <span id="power-text">電源：開啟</span>
-            </button>
-
-            <!-- 電流動畫開關 -->
-            <button id="btn-current" onclick="toggleCurrent()"
-              class="px-3.5 py-2 rounded-xl font-medium text-sm border transition flex items-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
-              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-              <span id="current-text">顯示電流：開</span>
-            </button>
-          </div>
-
-          <!-- 修復所有燈泡按鈕 -->
-          <button id="btn-repair" onclick="repairAllBulbs()"
-            class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-            修復壞掉的燈泡
-          </button>
-        </div>
-
-        <!-- SVG 互動電路區 -->
-        <div class="relative bg-gradient-to-b from-slate-800 to-slate-900 p-3 sm:p-5 flex items-center justify-center">
-          <!-- 左上角互動提示標籤 -->
-          <div class="absolute top-3 left-3 bg-white/10 backdrop-blur-md text-slate-200 text-xs px-3 py-1.5 rounded-full border border-white/10 flex items-center gap-1.5 pointer-events-none">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            提示：直接點擊「燈泡」可模擬燈泡壞掉！
-          </div>
-
-          <svg id="circuit-svg" viewBox="0 0 640 370" class="w-full h-auto max-h-[390px] select-none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <!-- 燈泡標準強光暈 -->
-              <radialGradient id="glow-bright" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
-                <stop offset="35%" stop-color="#facc15" stop-opacity="0.65"/>
-                <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-              </radialGradient>
-              <!-- 燈泡微弱光暈 (串聯用) -->
-              <radialGradient id="glow-dim" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65"/>
-                <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.32"/>
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-              </radialGradient>
-              <!-- 電池金屬漸層 -->
-              <linearGradient id="battery-blue" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="50%" stop-color="#0284c7"/>
-                <stop offset="100%" stop-color="#0369a1"/>
-              </linearGradient>
-              <linearGradient id="battery-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#fde047"/>
-                <stop offset="50%" stop-color="#eab308"/>
-                <stop offset="100%" stop-color="#ca8a04"/>
-              </linearGradient>
-              <linearGradient id="brass-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#b45309"/>
-                <stop offset="45%" stop-color="#fcd34d"/>
-                <stop offset="100%" stop-color="#92400e"/>
-              </linearGradient>
-            </defs>
-
-            <!-- 背景實驗墊格線 -->
-            <g stroke="#334155" stroke-width="0.6" opacity="0.45">
-              <path d="M0 40 H640 M0 80 H640 M0 120 H640 M0 160 H640 M0 200 H640 M0 240 H640 M0 280 H640 M0 320 H640" />
-              <path d="M40 0 V370 M80 0 V370 M120 0 V370 M160 0 V370 M200 0 V370 M240 0 V370 M280 0 V370 M320 0 V370 M360 0 V370 M400 0 V370 M440 0 V370 M480 0 V370 M520 0 V370 M560 0 V370 M600 0 V370" />
-            </g>
-
-            <!-- 動態電路容器 (由 JS 繪製導線、電流動畫、電池與燈泡) -->
-            <g id="wires-layer"></g>
-            <g id="current-layer"></g>
-            <g id="battery-layer"></g>
-            <g id="bulbs-layer"></g>
-          </svg>
-        </div>
-
-        <!-- 即時儀表板與狀態說明 -->
-        <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-xs text-slate-500 mb-1">燈泡亮度觀察</div>
-            <div id="status-brightness" class="text-base font-bold text-amber-600">標準亮度 (100%)</div>
-            <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
-              <div id="bar-brightness" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
-            </div>
-          </div>
-
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-xs text-slate-500 mb-1">電流通路狀態</div>
-            <div id="status-path" class="text-base font-bold text-sky-600">1 條完整通路</div>
-            <div id="status-path-desc" class="text-xs text-slate-500 mt-1">電流順利通過燈泡</div>
-          </div>
-
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-xs text-slate-500 mb-1">電池電力持續時間</div>
-            <div id="status-battery" class="text-base font-bold text-teal-600">標準時間</div>
-            <div id="status-battery-desc" class="text-xs text-slate-500 mt-1">單一燈泡耗電速度</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 觀念小百科 (隨模式切換) -->
-      <div id="concept-box" class="bg-teal-50 border border-teal-200 rounded-2xl p-4 flex items-start gap-3">
-        <div class="bg-teal-500 text-white p-2 rounded-xl shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-        </div>
-        <div>
-          <h3 id="concept-title" class="font-bold text-teal-900 text-sm mb-1">基準對照組（1 個電池 + 1 個燈泡）</h3>
-          <p id="concept-desc" class="text-teal-800 text-sm leading-relaxed">
-            先連接一個電池和一個燈泡，形成通路。請仔細記住現在的燈泡亮度，再切換成「燈泡串聯」或「燈泡並聯」來比較亮度的變化！
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 右側：實驗紀錄表與延伸挑戰 (5欄) -->
-    <section class="lg:col-span-5 flex flex-col gap-5">
-
-      <!-- 實驗紀錄表 (對應課本步驟 2) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-            步驟二：兩個燈泡的連接方式實驗紀錄表
-          </h2>
-          <button onclick="resetRecord()" class="text-xs text-slate-400 hover:text-slate-600 underline">重設表格</button>
-        </div>
-
-        <p class="text-xs text-slate-500 mb-4">
-          請先點選「我的預測」，實際在左側操作觀察後，再記錄「實驗結果」（與 1 個燈泡的亮度比較）。
-        </p>
-
-        <!-- 紀錄表格 -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="bg-teal-50 text-teal-900">
-                <th class="border border-teal-200 p-2 text-center font-bold w-1/4" rowspan="2">燈泡<br>連接方式</th>
-                <th class="border border-teal-200 p-1.5 text-center font-bold" colspan="2">燈泡亮度的變化</th>
-                <th class="border border-teal-200 p-2 text-center font-bold w-1/5" rowspan="2">預測與結果<br>是否相同</th>
-              </tr>
-              <tr class="bg-teal-50/70 text-teal-800 text-xs">
-                <th class="border border-teal-200 p-1.5 text-center">我的預測</th>
-                <th class="border border-teal-200 p-1.5 text-center">實驗結果</th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- 燈泡串聯列 -->
-              <tr>
-                <td class="border border-slate-200 p-2.5 text-center font-bold text-sky-700 bg-sky-50/40">
-                  燈泡串聯
-                  <div class="text-[11px] font-normal text-slate-500 mt-0.5">小恩的接法</div>
-                </td>
-                <td class="border border-slate-200 p-2">
-                  <div class="flex flex-col gap-1.5">
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
-                      <input type="radio" name="pred-series" value="brighter" onchange="updateComparison('series')" class="accent-teal-600 w-4 h-4"> 更亮
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
-                      <input type="radio" name="pred-series" value="same" onchange="updateComparison('series')" class="accent-teal-600 w-4 h-4"> 不變
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
-                      <input type="radio" name="pred-series" value="dimmer" onchange="updateComparison('series')" class="accent-teal-600 w-4 h-4"> 更暗
-                    </label>
-                  </div>
-                </td>
-                <td class="border border-slate-200 p-2">
-                  <div class="flex flex-col gap-1.5">
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-sky-600">
-                      <input type="radio" name="res-series" value="brighter" onchange="updateComparison('series')" class="accent-sky-600 w-4 h-4"> 更亮
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-sky-600">
-                      <input type="radio" name="res-series" value="same" onchange="updateComparison('series')" class="accent-sky-600 w-4 h-4"> 不變
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-sky-600">
-                      <input type="radio" name="res-series" value="dimmer" onchange="updateComparison('series')" class="accent-sky-600 w-4 h-4"> 更暗
-                    </label>
-                  </div>
-                </td>
-                <td id="cmp-series" class="border border-slate-200 p-2 text-center text-xs text-slate-400 font-bold">
-                  待填寫
-                </td>
-              </tr>
-
-              <!-- 燈泡並聯列 -->
-              <tr>
-                <td class="border border-slate-200 p-2.5 text-center font-bold text-amber-700 bg-amber-50/40">
-                  燈泡並聯
-                  <div class="text-[11px] font-normal text-slate-500 mt-0.5">小晴的接法</div>
-                </td>
-                <td class="border border-slate-200 p-2">
-                  <div class="flex flex-col gap-1.5">
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
-                      <input type="radio" name="pred-parallel" value="brighter" onchange="updateComparison('parallel')" class="accent-teal-600 w-4 h-4"> 更亮
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
-                      <input type="radio" name="pred-parallel" value="same" onchange="updateComparison('parallel')" class="accent-teal-600 w-4 h-4"> 不變
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-teal-600">
-                      <input type="radio" name="pred-parallel" value="dimmer" onchange="updateComparison('parallel')" class="accent-teal-600 w-4 h-4"> 更暗
-                    </label>
-                  </div>
-                </td>
-                <td class="border border-slate-200 p-2">
-                  <div class="flex flex-col gap-1.5">
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-amber-600">
-                      <input type="radio" name="res-parallel" value="brighter" onchange="updateComparison('parallel')" class="accent-amber-600 w-4 h-4"> 更亮
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-amber-600">
-                      <input type="radio" name="res-parallel" value="same" onchange="updateComparison('parallel')" class="accent-amber-600 w-4 h-4"> 不變
-                    </label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-amber-600">
-                      <input type="radio" name="res-parallel" value="dimmer" onchange="updateComparison('parallel')" class="accent-amber-600 w-4 h-4"> 更暗
-                    </label>
-                  </div>
-                </td>
-                <td id="cmp-parallel" class="border border-slate-200 p-2 text-center text-xs text-slate-400 font-bold">
-                  待填寫
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- 檢查按鈕與結果回饋 -->
-        <div class="mt-4 flex flex-col gap-3">
-          <button onclick="checkRecord()"
-            class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white font-bold rounded-xl shadow-sm transition active:scale-[0.99]">
-            核對實驗結果與結論
-          </button>
-
-          <!-- 實驗結論顯示區 (核對正確後展開) -->
-          <div id="conclusion-card" class="hidden rounded-xl p-3.5 text-sm border"></div>
-        </div>
-      </div>
-
-      <!-- 延伸探究：其中一個燈泡壞掉了？ (對應課本右下角提問) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 sm:p-5">
-        <h2 class="text-base font-bold text-slate-700 flex items-center gap-2 mb-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          延伸探究：如果其中一個燈泡壞掉了？
-        </h2>
-        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
-          試著在左側電路圖中，分別在「串聯」與「並聯」模式下<strong>點擊其中一個燈泡</strong>讓它壞掉，觀察另一個燈泡的變化，再回答下方問題：
-        </p>
-
-        <div class="space-y-3">
-          <!-- 問題 1 -->
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-            <div class="text-sm font-bold text-slate-700 mb-2">1. 燈泡「串聯」時，其中一個燈泡壞掉，另一個燈泡會？</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="answerQuiz(1, 'off', this)" class="quiz-btn-1 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-sky-50 transition">也不會亮（熄滅）</button>
-              <button onclick="answerQuiz(1, 'on', this)" class="quiz-btn-1 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-sky-50 transition">依然會繼續亮</button>
-            </div>
-            <div id="quiz-fb-1" class="hidden mt-2 text-xs font-medium rounded-lg p-2"></div>
-          </div>
-
-          <!-- 問題 2 -->
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-            <div class="text-sm font-bold text-slate-700 mb-2">2. 燈泡「並聯」時，其中一個燈泡壞掉，另一個燈泡會？</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="answerQuiz(2, 'off', this)" class="quiz-btn-2 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-amber-50 transition">也不會亮（熄滅）</button>
-              <button onclick="answerQuiz(2, 'on', this)" class="quiz-btn-2 py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:bg-amber-50 transition">依然會繼續亮</button>
-            </div>
-            <div id="quiz-fb-2" class="hidden mt-2 text-xs font-medium rounded-lg p-2"></div>
-          </div>
-        </div>
-      </div>
-
-    </section>
-  </main>
-
-  <!-- 操作說明彈窗 Modal -->
-  <div id="guide-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-800">實驗操作指南</h3>
-        <button onclick="closeGuide()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-      <ol class="space-y-2.5 text-sm text-slate-600 list-decimal list-inside leading-relaxed">
-        <li><strong>先看對照組：</strong>觀察 1 顆電池接 1 個燈泡的標準亮度。</li>
-        <li><strong>切換接法：</strong>依序切換「燈泡串聯（小恩）」與「燈泡並聯（小晴）」，觀察燈泡亮度與電流通路數量。</li>
-        <li><strong>模擬燈泡故障：</strong>直接點擊電路圖上的任何一個燈泡，可以模擬該燈泡燒壞或鬆脫，再點一次即可修復。</li>
-        <li><strong>完成紀錄表：</strong>在右側填寫預測與實驗結果，點擊核對按鈕即可看到完整結論！</li>
-      </ol>
-      <button onclick="closeGuide()" class="mt-5 w-full py-2.5 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl transition">
-        開始做實驗！
-      </button>
-    </div>
-  </div>
-
-  <script>
-    // ==========================================
-    // 狀態管理 (State Management)
-    // ==========================================
-    const state = {
-      mode: 'single',      // 'single' | 'series' | 'parallel'
-      powerOn: true,       // 電源開關
-      showCurrent: true,   // 顯示電流動畫
-      broken: {            // 各燈泡故障狀態
-        b1: false,
-        b2: false
-      }
-    };
-
-    // 觀念解說資料
-    const modeInfo = {
-      single: {
-        title: '基準對照組（1 個電池 + 1 個燈泡）',
-        desc: '用電線連接一個電池和一個燈泡，形成單一通路。請記住這個「標準亮度」，作為接下來串聯與並聯比較的基準。'
-      },
-      series: {
-        title: '燈泡串聯（小恩的接法）',
-        desc: '用電線將兩個燈泡連接在「同一個通路」上。因為兩個燈泡共用同一條通路的電力，所以燈泡的亮度會比原本「更暗」；只要其中一個燈泡壞掉，整條通路就會斷路！'
-      },
-      parallel: {
-        title: '燈泡並聯（小晴的接法）',
-        desc: '兩個燈泡分別和電池連接，形成「不同的通路」。每個燈泡都能獲得完整的電力，所以亮度「維持不變」；但同時供應兩條通路，電池電力大約只能持續原來的一半時間喔！'
-      }
-    };
-
-    // ==========================================
-    // 初始化與事件綁定
-    // ==========================================
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('btn-guide').addEventListener('click', openGuide);
-      document.getElementById('guide-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'guide-modal') closeGuide();
-      });
-      renderAll();
-    });
-
-    function openGuide() {
-      const modal = document.getElementById('guide-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeGuide() {
-      const modal = document.getElementById('guide-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // 顯示輕量提示訊息 (不使用 alert)
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 text-white',
-        success: 'bg-teal-600 text-white',
-        warn: 'bg-amber-500 text-white',
-        error: 'bg-rose-600 text-white'
-      };
-      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
-      toast.textContent = msg;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 2600);
-    }
-
-    // ==========================================
-    // 互動控制函式
-    // ==========================================
-    function setMode(newMode) {
-      state.mode = newMode;
-      // 切換模式時自動修復燈泡，讓學生先看正常狀態
-      state.broken.b1 = false;
-      state.broken.b2 = false;
-      renderAll();
-    }
-
-    function togglePower() {
-      state.powerOn = !state.powerOn;
-      renderAll();
-    }
-
-    function toggleCurrent() {
-      state.showCurrent = !state.showCurrent;
-      renderAll();
-    }
-
-    function toggleBulbFault(bulbId) {
-      state.broken[bulbId] = !state.broken[bulbId];
-      const name = bulbId === 'b1' ? (state.mode === 'single' ? '燈泡' : '燈泡 A') : '燈泡 B';
-      if (state.broken[bulbId]) {
-        showToast(`${name} 已模擬故障（斷路），請觀察電路變化！`, 'warn');
-      } else {
-        showToast(`${name} 已修復完畢！`, 'success');
-      }
-      renderAll();
-    }
-
-    function repairAllBulbs() {
-      state.broken.b1 = false;
-      state.broken.b2 = false;
-      showToast('已修復所有燈泡！', 'success');
-      renderAll();
-    }
-
-    // ==========================================
-    // 物理邏輯計算 (Physics Evaluation)
-    // ==========================================
-    function evaluateCircuit() {
-      // 回傳各燈泡亮度 (0:熄滅, 0.45:微暗, 1:標準亮) 與各導線電流速度
-      if (!state.powerOn) {
-        return {
-          b1Brightness: 0,
-          b2Brightness: 0,
-          mainFlow: 'none',
-          branch1Flow: 'none',
-          branch2Flow: 'none',
-          activePaths: 0
-        };
-      }
-
-      if (state.mode === 'single') {
-        const ok = !state.broken.b1;
-        return {
-          b1Brightness: ok ? 1 : 0,
-          b2Brightness: 0,
-          mainFlow: ok ? 'normal' : 'none',
-          branch1Flow: ok ? 'normal' : 'none',
-          branch2Flow: 'none',
-          activePaths: ok ? 1 : 0
-        };
-      }
-
-      if (state.mode === 'series') {
-        // 串聯：任一燈泡故障則整條斷路
-        const ok = !state.broken.b1 && !state.broken.b2;
-        return {
-          b1Brightness: ok ? 0.45 : 0,
-          b2Brightness: ok ? 0.45 : 0,
-          mainFlow: ok ? 'slow' : 'none',
-          branch1Flow: ok ? 'slow' : 'none',
-          branch2Flow: ok ? 'slow' : 'none',
-          activePaths: ok ? 1 : 0
-        };
-      }
-
-      if (state.mode === 'parallel') {
-        // 並聯：各自獨立通路
-        const ok1 = !state.broken.b1;
-        const ok2 = !state.broken.b2;
-        const count = (ok1 ? 1 : 0) + (ok2 ? 1 : 0);
-        return {
-          b1Brightness: ok1 ? 1 : 0,
-          b2Brightness: ok2 ? 1 : 0,
-          mainFlow: count === 2 ? 'fast' : (count === 1 ? 'normal' : 'none'),
-          branch1Flow: ok1 ? 'normal' : 'none',
-          branch2Flow: ok2 ? 'normal' : 'none',
-          activePaths: count
-        };
-      }
-    }
-
-    // ==========================================
-    // 畫面渲染 (UI & SVG Rendering)
-    // ==========================================
-    function renderAll() {
-      const physics = evaluateCircuit();
-      updateControlsUI();
-      updateStatusDashboard(physics);
-      renderSVG(physics);
-    }
-
-    function updateControlsUI() {
-      // 模式按鈕樣式
-      ['single', 'series', 'parallel'].forEach(m => {
-        const btn = document.getElementById(`tab-${m}`);
-        if (state.mode === m) {
-          btn.classList.add('border-teal-500', 'bg-teal-50/60', 'shadow-sm');
-          btn.classList.remove('border-slate-200', 'bg-white', 'hover:border-slate-300');
-        } else {
-          btn.classList.remove('border-teal-500', 'bg-teal-50/60', 'shadow-sm');
-          btn.classList.add('border-slate-200', 'bg-white', 'hover:border-slate-300');
-        }
-      });
-
-      // 電源按鈕樣式
-      const btnPower = document.getElementById('btn-power');
-      const powerDot = document.getElementById('power-dot');
-      const powerText = document.getElementById('power-text');
-      if (state.powerOn) {
-        btnPower.className = 'px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm bg-emerald-500 hover:bg-emerald-600 text-white';
-        powerDot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-pulse';
-        powerText.textContent = '電源：開啟';
-      } else {
-        btnPower.className = 'px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm bg-slate-200 hover:bg-slate-300 text-slate-700';
-        powerDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-        powerText.textContent = '電源：關閉';
-      }
-
-      // 電流按鈕文字
-      const btnCurrent = document.getElementById('btn-current');
-      document.getElementById('current-text').textContent = state.showCurrent ? '顯示電流：開' : '顯示電流：關';
-      if (state.showCurrent) {
-        btnCurrent.classList.add('border-amber-300', 'bg-amber-50', 'text-amber-800');
-        btnCurrent.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
-      } else {
-        btnCurrent.classList.remove('border-amber-300', 'bg-amber-50', 'text-amber-800');
-        btnCurrent.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
-      }
-
-      // 修復按鈕顯示與否
-      const hasBroken = state.broken.b1 || (state.mode !== 'single' && state.broken.b2);
-      const btnRepair = document.getElementById('btn-repair');
-      if (hasBroken) {
-        btnRepair.classList.remove('hidden');
-      } else {
-        btnRepair.classList.add('hidden');
-      }
-
-      // 觀念解說
-      document.getElementById('concept-title').textContent = modeInfo[state.mode].title;
-      document.getElementById('concept-desc').textContent = modeInfo[state.mode].desc;
-    }
-
-    function updateStatusDashboard(p) {
-      const elBright = document.getElementById('status-brightness');
-      const barBright = document.getElementById('bar-brightness');
-      const elPath = document.getElementById('status-path');
-      const elPathDesc = document.getElementById('status-path-desc');
-      const elBatt = document.getElementById('status-battery');
-      const elBattDesc = document.getElementById('status-battery-desc');
-
-      if (!state.powerOn) {
-        elBright.textContent = '熄滅 (0%)';
-        elBright.className = 'text-base font-bold text-slate-400';
-        barBright.style.width = '0%';
-        elPath.textContent = '電源已關閉';
-        elPath.className = 'text-base font-bold text-slate-500';
-        elPathDesc.textContent = '請開啟電源觀察電路';
-        elBatt.textContent = '未耗電';
-        elBatt.className = 'text-base font-bold text-slate-500';
-        elBattDesc.textContent = '電池處於待機狀態';
-        return;
-      }
-
-      if (state.mode === 'single') {
-        if (p.b1Brightness > 0) {
-          elBright.textContent = '標準亮度 (100%)';
-          elBright.className = 'text-base font-bold text-amber-500';
-          barBright.style.width = '100%';
-          elPath.textContent = '1 條完整通路';
-          elPath.className = 'text-base font-bold text-sky-600';
-          elPathDesc.textContent = '電流順利通過燈泡';
-          elBatt.textContent = '標準時間 (100%)';
-          elBatt.className = 'text-base font-bold text-teal-600';
-          elBattDesc.textContent = '單一燈泡正常耗電';
-        } else {
-          elBright.textContent = '熄滅 (斷路)';
-          elBright.className = 'text-base font-bold text-rose-500';
-          barBright.style.width = '0%';
-          elPath.textContent = '通路中斷';
-          elPath.className = 'text-base font-bold text-rose-500';
-          elPathDesc.textContent = '燈泡故障導致無法通電';
-          elBatt.textContent = '未耗電';
-          elBatt.className = 'text-base font-bold text-slate-500';
-          elBattDesc.textContent = '無電流通過';
-        }
-      } else if (state.mode === 'series') {
-        if (p.b1Brightness > 0) {
-          elBright.textContent = '較暗 (亮度減弱)';
-          elBright.className = 'text-base font-bold text-amber-600';
-          barBright.style.width = '45%';
-          elPath.textContent = '1 條共用通路';
-          elPath.className = 'text-base font-bold text-sky-600';
-          elPathDesc.textContent = '電流依序流過兩個燈泡';
-          elBatt.textContent = '較長（耗電較慢）';
-          elBatt.className = 'text-base font-bold text-teal-600';
-          elBattDesc.textContent = '總電流較小，較省電';
-        } else {
-          elBright.textContent = '全部熄滅 (斷路)';
-          elBright.className = 'text-base font-bold text-rose-500';
-          barBright.style.width = '0%';
-          elPath.textContent = '整條通路中斷！';
-          elPath.className = 'text-base font-bold text-rose-500';
-          elPathDesc.textContent = '串聯時一顆壞掉，全部都不亮';
-          elBatt.textContent = '未耗電';
-          elBatt.className = 'text-base font-bold text-slate-500';
-          elBattDesc.textContent = '電路斷開無電流';
-        }
-      } else if (state.mode === 'parallel') {
-        if (p.activePaths === 2) {
-          elBright.textContent = '維持原亮度 (100%)';
-          elBright.className = 'text-base font-bold text-amber-500';
-          barBright.style.width = '100%';
-          elPath.textContent = '2 條獨立通路';
-          elPath.className = 'text-base font-bold text-sky-600';
-          elPathDesc.textContent = '兩燈泡各自接回電池';
-          elBatt.textContent = '約一半時間 (50%)';
-          elBatt.className = 'text-base font-bold text-orange-600';
-          elBattDesc.textContent = '同時供應兩通路，耗電加倍';
-        } else if (p.activePaths === 1) {
-          elBright.textContent = '正常燈泡仍維持 100%';
-          elBright.className = 'text-base font-bold text-amber-500';
-          barBright.style.width = '100%';
-          elPath.textContent = '剩餘 1 條通路運作';
-          elPath.className = 'text-base font-bold text-emerald-600';
-          elPathDesc.textContent = '並聯互不影響，另一顆照常發亮！';
-          elBatt.textContent = '標準時間 (100%)';
-          elBatt.className = 'text-base font-bold text-teal-600';
-          elBattDesc.textContent = '目前僅供應一顆燈泡';
-        } else {
-          elBright.textContent = '全部熄滅 (斷路)';
-          elBright.className = 'text-base font-bold text-rose-500';
-          barBright.style.width = '0%';
-          elPath.textContent = '兩條通路皆中斷';
-          elPath.className = 'text-base font-bold text-rose-500';
-          elPathDesc.textContent = '兩顆燈泡皆已故障';
-          elBatt.textContent = '未耗電';
-          elBatt.className = 'text-base font-bold text-slate-500';
-          elBattDesc.textContent = '無電流通過';
+  const netVoltage = new Map();
+  const groups = [];
+  for (const key of sources.keys()) {
+    if (netVoltage.has(key)) continue;
+    const group = { shorted: false, neighbours: new Set(), bulbs: new Set() };
+    groups.push(group);
+    netVoltage.set(key, { group, offset: 0 });
+    const queue = [key];
+    for (const from of queue) {
+      for (const { to, change } of sources.get(from)) {
+        const expected = netVoltage.get(from).offset + change;
+        const existing = netVoltage.get(to);
+        if (!existing) {
+          netVoltage.set(to, { group, offset: expected });
+          queue.push(to);
+        } else if (Math.abs(existing.offset - expected) > EPSILON) {
+          group.shorted = true;
         }
       }
     }
+  }
 
-    // ==========================================
-    // SVG 電路元件繪製
-    // ==========================================
-    function renderSVG(p) {
-      const wiresLayer = document.getElementById('wires-layer');
-      const currentLayer = document.getElementById('current-layer');
-      const batteryLayer = document.getElementById('battery-layer');
-      const bulbsLayer = document.getElementById('bulbs-layer');
+  const bulbPower = new Map();
+  for (const bulb of components.filter(({ type,broken }) => type === 'bulb' && !broken)) {
+    bulbPower.set(bulb.id, 0);
+    const a = netVoltage.get(net(terminal(bulb, 'tip')));
+    const b = netVoltage.get(net(terminal(bulb, 'thread')));
+    const branch = { id: bulb.id, a, b };
+    a.group.bulbs.add(branch);
+    b.group.bulbs.add(branch);
+    a.group.neighbours.add(b.group);
+    b.group.neighbours.add(a.group);
+  }
 
-      wiresLayer.innerHTML = '';
-      currentLayer.innerHTML = '';
-      batteryLayer.innerHTML = '';
-      bulbsLayer.innerHTML = '';
-
-      // 輔助函式：建立導線路徑
-      const addWire = (d, color) => {
-        wiresLayer.innerHTML += `<path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />`;
-      };
-
-      // 輔助函式：建立電流流動動畫路徑
-      const addFlow = (d, speed) => {
-        if (!state.showCurrent || speed === 'none') return;
-        const cls = speed === 'fast' ? 'current-flow-fast' : (speed === 'slow' ? 'current-flow-slow' : 'current-flow-normal');
-        currentLayer.innerHTML += `<path d="${d}" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round" class="${cls}" />`;
-      };
-
-      // 繪製底部水平電池 (統一擺放位置，類似課本實驗圖：左正極+，右負極-)
-      // 電池中心在 (320, 295)，寬 140，高 46 -> 左端點 245 (+)，右端點 395 (-)
-      batteryLayer.innerHTML = createBatterySVG(320, 295);
-
-      if (state.mode === 'single') {
-        // 1 顆燈泡置中於 (320, 125)
-        // 紅線 (正極 -> 燈泡左接點 298,160)
-        const redPath = 'M 245 295 L 155 295 Q 130 295 130 270 L 130 185 Q 130 160 155 160 L 298 160';
-        // 黑線 (燈泡右接點 342,160 -> 負極)
-        const blackPath = 'M 342 160 L 485 160 Q 510 160 510 185 L 510 270 Q 510 295 485 295 L 395 295';
-
-        addWire(redPath, '#ef4444');
-        addWire(blackPath, '#94a3b8');
-
-        addFlow(redPath, p.mainFlow);
-        addFlow(blackPath, p.mainFlow);
-
-        bulbsLayer.innerHTML = createBulbSVG(320, 125, 'b1', '燈泡', p.b1Brightness, state.broken.b1);
+  const visited = new Set();
+  for (const ground of groups) {
+    if (visited.has(ground)) continue;
+    const region = [ground];
+    const branches = new Set();
+    visited.add(ground);
+    for (const group of region) {
+      for (const branch of group.bulbs) branches.add(branch);
+      for (const neighbour of group.neighbours) {
+        if (visited.has(neighbour)) continue;
+        visited.add(neighbour);
+        region.push(neighbour);
       }
-      else if (state.mode === 'series') {
-        // 串聯：兩顆燈泡並排於上方 (220, 125) 與 (420, 125)
-        const redPath = 'M 245 295 L 125 295 Q 100 295 100 270 L 100 185 Q 100 160 125 160 L 198 160';
-        const midPath = 'M 242 160 L 398 160';
-        const blackPath = 'M 442 160 L 515 160 Q 540 160 540 185 L 540 270 Q 540 295 515 295 L 395 295';
+    }
+    if (region.some((group) => group.shorted)) continue;
 
-        addWire(redPath, '#ef4444');
-        addWire(midPath, '#cbd5e1');
-        addWire(blackPath, '#94a3b8');
-
-        addFlow(redPath, p.mainFlow);
-        addFlow(midPath, p.mainFlow);
-        addFlow(blackPath, p.mainFlow);
-
-        bulbsLayer.innerHTML =
-          createBulbSVG(220, 125, 'b1', '燈泡 A', p.b1Brightness, state.broken.b1) +
-          createBulbSVG(420, 125, 'b2', '燈泡 B', p.b2Brightness, state.broken.b2);
+    // All bulbs have the same resistance. Sum currents at each group and use
+    // one reference voltage per connected circuit, including isolated circuits.
+    const unknowns = region.slice(1);
+    const index = new Map(unknowns.map((group, i) => [group, i]));
+    const matrix = unknowns.map(() => Array(unknowns.length).fill(0));
+    const constants = Array(unknowns.length).fill(0);
+    for (const { a, b } of branches) {
+      if (a.group === b.group) continue;
+      const left = index.get(a.group);
+      const right = index.get(b.group);
+      const difference = a.offset - b.offset;
+      if (left !== undefined) {
+        matrix[left][left] += 1;
+        constants[left] -= difference;
       }
-      else if (state.mode === 'parallel') {
-        // 並聯：上下兩個獨立分支，燈泡 A 在上方 (320, 75)，燈泡 B 在中間 (320, 185)
-        // 主幹紅線：電池正極 (245, 295) -> 分流點 (135, 220)
-        const mainRed = 'M 245 295 L 155 295 Q 135 295 135 275 L 135 220';
-        // 分支 B 紅線：(135, 220) -> 燈泡 B 左接點 (298, 220)
-        const b2Red = 'M 135 220 L 298 220';
-        // 分支 A 紅線：(135, 220) -> 往上到 (135, 110) -> 燈泡 A 左接點 (298, 110)
-        const b1Red = 'M 135 220 L 135 130 Q 135 110 155 110 L 298 110';
-
-        // 分支 A 黑線：燈泡 A 右接點 (342, 110) -> 匯流點 (505, 220)
-        const b1Black = 'M 342 110 L 485 110 Q 505 110 505 130 L 505 220';
-        // 分支 B 黑線：燈泡 B 右接點 (342, 220) -> 匯流點 (505, 220)
-        const b2Black = 'M 342 220 L 505 220';
-        // 主幹黑線：匯流點 (505, 220) -> 電池負極 (395, 295)
-        const mainBlack = 'M 505 220 L 505 275 Q 505 295 485 295 L 395 295';
-
-        addWire(mainRed, '#ef4444');
-        addWire(b1Red, '#ef4444');
-        addWire(b2Red, '#ef4444');
-        addWire(b1Black, '#94a3b8');
-        addWire(b2Black, '#94a3b8');
-        addWire(mainBlack, '#94a3b8');
-
-        // 節點圓點 (強調分流與匯流點)
-        wiresLayer.innerHTML += `
-          <circle cx="135" cy="220" r="6" fill="#ef4444" stroke="#1e293b" stroke-width="2" />
-          <circle cx="505" cy="220" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
-        `;
-
-        addFlow(mainRed, p.mainFlow);
-        addFlow(b1Red, p.branch1Flow);
-        addFlow(b2Red, p.branch2Flow);
-        addFlow(b1Black, p.branch1Flow);
-        addFlow(b2Black, p.branch2Flow);
-        addFlow(mainBlack, p.mainFlow);
-
-        bulbsLayer.innerHTML =
-          createBulbSVG(320, 75, 'b1', '燈泡 A', p.b1Brightness, state.broken.b1) +
-          createBulbSVG(320, 185, 'b2', '燈泡 B', p.b2Brightness, state.broken.b2);
+      if (right !== undefined) {
+        matrix[right][right] += 1;
+        constants[right] += difference;
+      }
+      if (left !== undefined && right !== undefined) {
+        matrix[left][right] -= 1;
+        matrix[right][left] -= 1;
       }
     }
 
-    // 繪製電池 SVG
-    function createBatterySVG(cx, cy) {
-      return `
-        <g transform="translate(${cx}, ${cy})">
-          <!-- 電池座外框 -->
-          <rect x="-78" y="-28" width="156" height="56" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2.5" />
-          <!-- 左側正極接片 -->
-          <rect x="-82" y="-10" width="8" height="20" rx="2" fill="#cbd5e1" />
-          <!-- 右側負極接片 -->
-          <rect x="74" y="-10" width="8" height="20" rx="2" fill="#cbd5e1" />
-          <!-- 電池正極凸頭 -->
-          <rect x="-74" y="-9" width="7" height="18" rx="2" fill="#e2e8f0" />
-          <!-- 電池黃色前端 (+) -->
-          <rect x="-67" y="-21" width="38" height="42" rx="4" fill="url(#battery-yellow)" />
-          <!-- 電池藍色主體 (-) -->
-          <rect x="-32" y="-21" width="102" height="42" rx="4" fill="url(#battery-blue)" />
-          <!-- 正負極符號 -->
-          <text x="-48" y="7" fill="#1e293b" font-size="22" font-weight="900" text-anchor="middle">+</text>
-          <text x="52" y="7" fill="#ffffff" font-size="24" font-weight="900" text-anchor="middle">−</text>
-          <!-- 電池標籤 -->
-          <text x="12" y="5" fill="#e0f2fe" font-size="11" font-weight="700" text-anchor="middle" opacity="0.9">1.5V 電池</text>
-        </g>
-      `;
+    const baseVoltage = solve(matrix, constants);
+    const voltage = ({ group, offset }) => (baseVoltage[index.get(group)] ?? 0) + offset;
+    for (const { id, a, b } of branches) {
+      const difference = voltage(a) - voltage(b);
+      bulbPower.set(id, Math.abs(difference) > EPSILON ? difference ** 2 : 0);
     }
+  }
 
-    // 繪製可點擊互動燈泡 SVG
-    function createBulbSVG(cx, cy, id, label, brightness, isBroken) {
-      const glowRadius = brightness >= 0.9 ? 76 : (brightness > 0 ? 48 : 0);
-      const glowFill = brightness >= 0.9 ? 'url(#glow-bright)' : 'url(#glow-dim)';
-      const glassFill = brightness >= 0.9 ? '#fef9c3' : (brightness > 0 ? '#fde68a' : '#e2e8f0');
-      const glassOpacity = brightness >= 0.9 ? '0.92' : (brightness > 0 ? '0.68' : '0.28');
-      const filamentColor = brightness >= 0.9 ? '#ffffff' : (brightness > 0 ? '#fbbf24' : '#64748b');
+  return {
+    bulbPower,
+    litBulbIds: new Set([...bulbPower].filter(([, power]) => power > 0).map(([id]) => id)),
+    nodes: new Map([...parents.keys()].map(k=>[k,net(k)])),
+    directShort: groups.some((group) => group.shorted)
+  };
+}
 
-      return `
-        <g transform="translate(${cx}, ${cy})" class="bulb-interactive" onclick="toggleBulbFault('${id}')">
-          <!-- 擴大點擊熱區 (方便手機/平板點擊) -->
-          <circle cx="0" cy="0" r="46" fill="transparent" />
 
-          <!-- 外層光暈 -->
-          ${brightness > 0 ? `<circle cx="0" cy="-10" r="${glowRadius}" fill="${glowFill}" class="glow-transition" pointer-events="none" />` : ''}
 
-          <!-- 燈座與接點 (左右兩個接點在 y=+35, x=±22) -->
-          <rect x="-24" y="29" width="48" height="12" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5" />
-          <circle cx="-22" cy="35" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1.5" />
-          <circle cx="22" cy="35" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1.5" />
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pt=(x,y)=>[x,y], endpoint=(compId,pointType)=>({compId,pointType});
+const battery=(id,x,y)=>({id,type:'battery',x,y,neg:[x-7,y],pos:[x+137,y]});
 
-          <!-- 黃銅螺旋燈頭 -->
-          <rect x="-12" y="13" width="24" height="17" rx="3" fill="url(#brass-grad)" />
-          <line x1="-12" y1="18" x2="12" y2="18" stroke="#78350f" stroke-width="1.5" />
-          <line x1="-12" y1="23" x2="12" y2="23" stroke="#78350f" stroke-width="1.5" />
+const round=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
+function text(ctx,s,x,y,size=14,color='#45584d',align='center',weight=750){ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=weight+' '+size+'px "Microsoft JhengHei","PingFang TC",system-ui,sans-serif';ctx.fillText(s,x,y);}
+function path(ctx,points){ctx.beginPath();for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);}
+function roundedWire(ctx,points,color,width=5){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';path(ctx,points);ctx.stroke();}
+function terminalDot(ctx,p,c='#3c5755',radius=4){ctx.beginPath();ctx.arc(p[0],p[1],radius,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#fffefa';ctx.lineWidth=1.1;ctx.stroke();}
 
-          <!-- 玻璃燈罩 -->
-          <circle cx="0" cy="-10" r="24" fill="${glassFill}" fill-opacity="${glassOpacity}" stroke="${isBroken ? '#f43f5e' : '#cbd5e1'}" stroke-width="${isBroken ? '2.5' : '2'}" />
 
-          <!-- 燈絲 -->
-          ${isBroken ? `
-            <!-- 斷裂的燈絲 -->
-            <path d="M -7 13 L -5 -5 L -1 -10" fill="none" stroke="#94a3b8" stroke-width="2" />
-            <path d="M 7 13 L 5 -5 L 2 -8" fill="none" stroke="#94a3b8" stroke-width="2" />
-            <!-- 故障裂痕與紅叉標示 -->
-            <path d="M -10 -22 L 0 -14 L -4 -6 L 8 -2" fill="none" stroke="#fb7185" stroke-width="1.8" opacity="0.85" />
-            <g transform="translate(18, -28)">
-              <circle cx="0" cy="0" r="10" fill="#e11d48" />
-              <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
-            </g>
-          ` : `
-            <!-- 完整發光燈絲 -->
-            <path d="M -7 13 L -5 -6 Q 0 -16 5 -6 L 7 13" fill="none" stroke="${filamentColor}" stroke-width="${brightness > 0 ? '2.5' : '1.8'}" stroke-linecap="round" />
-          `}
+// One ideal cell, identical bulbs. A broken filament is an open branch, not a wire.
+const keys=['one','series','parallel'],ids=['l','r'];
+const pinname={'l:tip':'燈 1 底部','l:thread':'燈 1 側邊','r:tip':'燈 2 底部','r:thread':'燈 2 側邊','a:pos':'正極','a:neg':'負極'};
+const conn=(p,q)=>({start:endpoint(...p.split(':')),end:endpoint(...q.split(':'))});
+const pair=w=>[keyOf(w.start),keyOf(w.end)],edge=w=>pair(w).sort().join('|');
+const lamp=(id,x,y,dir=1)=>({id,type:'bulb',tip:[x,y],thread:[x+27*dir,y-26],dir});
+const cell=battery('a',175,283),solo=lamp('l',240,181),left=lamp('l',125,181,-1),right=lamp('r',355,181);
+const wire=(u,v,route,description,side)=>({...conn(u,v),route,description,side});
+const red='#bd4d36',black='#29494b',violet='#73589f';
+const toRight=wire('a:pos','r:thread',[cell.pos,[446,283],[446,155],right.thread],'正極接燈 2 側邊','pos');
+const toLeft=wire('l:thread','a:neg',[left.thread,[34,155],[34,283],cell.neg],'燈 1 側邊接負極','neg');
+const configs={
+ one:{name:'單顆燈泡',owner:'對照組',parts:[cell,solo],prompt:'怎樣讓一顆燈泡發光？',followup:'找出燈泡底部與金屬側邊的接點。',answer:'電池兩極分別接到燈泡的兩個接點，形成通過燈絲的通路。',wires:[
+ wire('a:pos','l:thread',[cell.pos,[446,283],[446,155],solo.thread],'正極接燈 1 側邊','pos'),
+ wire('l:tip','a:neg',[solo.tip,[240,216],[34,216],[34,283],cell.neg],'燈 1 底部接負極','neg')]},
+ series:{name:'燈泡串聯',owner:'小恩的接法',parts:[cell,left,right],prompt:'兩顆燈泡必須一起亮嗎？',followup:'沿著電線找一找，電流會經過哪幾顆燈泡？',answer:'兩顆燈泡在同一條通路上。只要一顆燈絲斷了，另一顆也會熄滅。',wires:[
+ toRight,wire('r:tip','l:tip',[right.tip,[355,216],[125,216],left.tip],'燈 2 底部接燈 1 底部','join'),toLeft]},
+ parallel:{name:'燈泡並聯',owner:'小晴的接法',parts:[cell,left,right],prompt:'接好第一顆，能先通電嗎？',followup:'先接好燈 2 再通電，接著逐條加上燈 1 的電線。',answer:'每一顆燈泡都能和電池形成通路。一顆燈絲斷了，另一條通路仍然接通。',wires:[
+ toRight,wire('r:tip','a:neg',[right.tip,[355,216],[125,216],[125,283],cell.neg],'燈 2 底部接負極','neg'),
+ wire('r:thread','l:thread',[right.thread,[446,155],[446,17],[34,17],[34,155],left.thread],'兩顆燈泡的側邊相接','pos'),
+ wire('l:tip','r:tip',[left.tip,[125,216],[355,216],right.tip],'兩顆燈泡的底部相接','neg')]}
+};
+function inspect(parts,wires){
+ const {bulbPower,nodes,directShort:short}=evaluateCircuit(parts,wires);
+ const levels=ids.map(id=>short?0:bulbPower.get(id)||0),[x,y]=levels,power=x+y;
+ const same=id=>nodes.get(id+':tip')===nodes.get(id+':thread');
+ const result=(kind,msg)=>({kind,msg,levels,power,short,paths:!power?0:power>1?2:1});
+ if(short)return result('short','電池短路，已阻止通電。請移除直接連通正、負極的電線。');
+ if(x&&y)return power>1?result('parallel','燈泡並聯。兩顆各有一條通路，每顆和單顆差不多亮。'):result('series','燈泡串聯。兩顆共用一條通路，每顆都比單顆暗。');
+ if(power){
+  if(parts.length===2)return result('one','單顆燈泡形成通路，燈泡發光。');
+  const other=x?'r':'l';
+  return result('one','只有燈 '+(x?1:2)+' 亮。燈 '+(x?2:1)+(same(other)?' 的兩個接點被導線連通了。':' 還沒形成通路。'));
+ }
+ if(parts.some(p=>p.type==='bulb'&&same(p.id)))return result('bypass','燈泡的兩個接點被導線連通了。檢查看看，電流能通過燈絲嗎？');
+ return result('open','尚未形成通路。請檢查燈泡底部、金屬側邊和電池兩極。');
+}
+function standard(k,step=configs[k].wires.length,bad=0){
+ const cfg=configs[k],parts=cfg.parts.map((p,i)=>i&&bad&(1<<(i-1))?{...p,broken:true}:p);
+ return inspect(parts,cfg.wires.slice(0,step))
+}
+const questions=[
+ {q:'想比較小恩和小晴的接法，哪一項要保持相同？',options:['兩顆燈泡的接法','電池的狀態和燈泡的規格','燈泡發出的亮度'],a:1,why:'兩組都用一顆相同狀態的電池和兩顆同規格燈泡，只改變接法。'},
+ {q:'同一顆電池改接兩顆相同的燈泡，串聯時每一顆會怎樣？',options:['比原來亮','和原來差不多亮','比原來暗'],a:2,why:'兩顆串聯時共用同一條通路，流過每顆燈泡的電流比只接一顆時小。'},
+ {q:'兩顆相同燈泡並聯，哪個說法最符合這次觀察？',options:['每顆和單顆差不多亮','每顆亮度都加倍','只有靠近電池的那顆亮'],a:0,why:'兩顆燈泡各自接在同一顆電池的兩端，要比較的是每一顆的亮度。'},
+ {q:'小恩把兩顆燈泡串聯。燈 1 的燈絲斷了，燈 2 會怎樣？',options:['會更亮','也會熄滅','維持原來亮度'],a:1,why:'唯一的通路中斷，所以燈 2 也熄滅了。這不表示燈 2 壞掉了。',fault:true},
+ {q:'小晴把兩顆燈泡並聯。燈 1 的燈絲斷了，燈 2 會怎樣？',options:['也會熄滅','一定會亮一倍','仍然會亮'],a:2,why:'燈 2 和電池仍有完整的通路，所以能繼續亮。',fault:true},
+ {q:'兩盞燈原本都在發光。取下一盞後，另一盞還亮著。最可能是哪種接法？',options:['並聯','串聯','兩盞燈都沒有接到電池'],a:0,why:'取下一顆相當於讓那一條支路斷開。另一盞能繼續亮，表示它還有完整的通路。',fault:true}
+];
 
-          <!-- 玻璃反光 -->
-          <path d="M -14 -19 A 16 16 0 0 1 -5 -26" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+// Device-independent drawing. Diagram coordinates are retained through zoom and fullscreen.
+const green='#17654f', wireRed='#c64b36', wireBlack='#274349', accent='#eb8c2c';
+function line(ctx,points,c,w){roundedWire(ctx,points,c,w)}
+function box(c,x,y,w,h,r,fill,border,lw=1){round(c,x,y,w,h,r);c.fillStyle=fill;c.fill();if(border){c.lineWidth=lw;c.strokeStyle=border;c.stroke()}}
+function circle(c,x,y,r,fill,border,lw=1){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=lw;c.stroke()}}
+function grad(c,x1,y1,x2,y2,stops){const g=c.createLinearGradient(x1,y1,x2,y2);for(const s of stops)g.addColorStop(...s);return g}
+function shape(c,d,fill,stroke,w=1){const a=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(a)}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(a)}}
+function catLogo(){
+ const c=$('#cats').getContext('2d');c.scale(2,2);c.lineJoin='round';c.lineCap='round';
+ function cat(x,y,color,white){
+  c.save();c.translate(x,y);const outline='#67492f';
+  shape(c,'M5 14 Q3 -4 8 1 L19 8 Q25 6 31 8 L42 1 Q47 -4 45 16 C55 30 47 44 25 44 C3 44 -5 29 5 14Z',color,outline,2.1);
+  shape(c,'M9 13 L9 6 L15 10 M35 10 L41 6 L41 13','#e98e6d');
+  if(!white){shape(c,'M17 9 L20 16 L21 9 M23 8 L25 17 L28 8 M30 9 L31 16 L34 9','#c87031');}
+  else shape(c,'M15 12 Q25 8 35 12 Q38 19 29 21 L25 26 L21 21 Q12 19 15 12','#ffe4bb');
+  circle(c,16,24,2.2,white?'#33617b':'#443128');circle(c,34,24,2.2,white?'#33617b':'#443128');
+  circle(c,10,29,2.9,'#eea384');circle(c,40,29,2.9,'#eea384');
+  shape(c,'M22 27 L28 27 L25 30Z','#8d5043');shape(c,'M20 31 Q22 34 25 30 Q27 34 30 31',null,outline,1.45);
+  c.restore();
+ }
+ cat(2,7,'#ffc368',false);cat(43,14,'#fffdf2',true);
+}
+function drawCell(c,b,idx,total){
+ const x=b.x,y=b.y,flip=b.flip;
+ c.save();c.translate(x+65,y);if(flip)c.scale(-1,1);c.translate(-65,0);
+ const metal=grad(c,0,-15,0,17,[[0,'#829499'],[.23,'#eaf3f3'],[.38,'#c6cdd1'],[1,'#718085']]);
+ box(c,-7,-17,11,34,3,metal,'#617475');box(c,128,-11,10,22,2,metal,'#667679');
+ const body=grad(c,0,-25,0,25,[[0,'#265258'],[.13,'#3a7576'],[.28,'#32686d'],[.68,'#17444c'],[.96,'#12333c'],[1,'#355159']]);
+ box(c,0,-25,130,50,6,body,'#183e42',1.3);c.save();c.clip();
+ c.fillStyle=grad(c,0,-25,0,25,[[0,'#e19a4a'],[.18,'#ffd890'],[.48,'#f4ae58'],[.86,'#d28032'],[1,'#b36223']]);c.fillRect(95,-25,36,50);
+ c.fillStyle='#ffe1ab';c.fillRect(94,-25,1.7,50);c.fillStyle='#ffffff40';c.fillRect(3,-21,124,1.5);
+ for(let i=0;i<4;i++){c.fillStyle='#cdf6e748';c.fillRect(30+i*3,-13,1.2,26)}
+ c.restore();line(c,[[10,0],[24,0]],'#fff',3.2);line(c,[[105,0],[120,0]],'#542e15',3.1);line(c,[[112.5,-7.6],[112.5,7.6]],'#542e15',3.1);
+ c.restore();
+ text(c,total===1?'電池':'電池 '+(idx+1),x+(flip?62:68),y-1,16,'#fff','center',800);
+}
+function drawGlass(c,b,p){
+ c.save();c.translate(b.tip[0]-240,b.tip[1]-153);
+ const glow=p>=.9?.94:p>0?.22:0,on=glow>0;
+ if(b.dir===-1){c.translate(480,0);c.scale(-1,1)}
+ if(on){
+  const r=76+glow*47,g=c.createRadialGradient(240,74,12,240,74,r);
+  g.addColorStop(0,'rgba(255,200,24,'+(.18+.65*glow)+')');g.addColorStop(.51,'rgba(255,201,44,'+(.015+.36*glow**2)+')');g.addColorStop(1,'#ffdd3000');
+  c.fillStyle=g;c.fillRect(240-r,73-r,r*2,r*2);
+  const count=p>.9?13:5;
+  for(let i=0;i<count;i++){
+   const a=-Math.PI*1.11+Math.PI*1.22*i/(count-1),r0=52,r1=r0+5+glow*14-(i%2)*5;
+   line(c,[[240+Math.cos(a)*r0,73+Math.sin(a)*r0],[240+Math.cos(a)*r1,73+Math.sin(a)*r1]],p>.9?'#e88819':'#efb854',2+1.5*glow);
+  }
+ }
+ const fill=on?grad(c,240,34,240,117,[[0,'#fffde8'],[.37,'hsl(49,100%,'+(97-glow*20)+'%)'],[1,'hsl(38,100%,'+(94-glow*36)+'%)']]):grad(c,198,50,278,106,[[0,'#e2eeed'],[.34,'#fbfdfd'],[.78,'#eaf3f2'],[1,'#cdddda']]);
+ shape(c,'M217 116 C217 105 197 95 197 69 C197 13 283 13 283 69 C283 95 263 105 263 116 Z',fill,on?'#ca8b31':'#769b9c',2.1);
+ shape(c,'M206 64 Q208 43 232 37',null,'white',4.6);
+ shape(c,'M228 116 L228 81 L223 75 M252 116 L252 81 L257 75',null,'#647471',2.2);
+ const ft=[[223,75],[227,68],[232,77],[237,68],[242,77],[247,68],[252,77],[257,75]];
+ if(on){c.shadowColor='#ffab12';c.shadowBlur=6+10*glow}
+ if(b.broken){
+ line(c,ft.slice(0,3),'#ae4027',3.2);line(c,ft.slice(-3),'#ae4027',3.2);
+ line(c,[[238,51],[233,59],[244,56],[242,64]],'#bd3d24',3);
+ }else line(c,ft,on?'#ad5215':'#344744',3.6);if(on)line(c,ft,'#fffdec',1.3+glow*.6);c.shadowBlur=0;
+ const m=grad(c,214,0,265,0,[[0,'#617775'],[.18,'#e8ece9'],[.34,'#a5b2b2'],[.73,'#e0e6e4'],[1,'#556b6c']]);
+ box(c,215,114,51,28,4,m,'#526b6a',1.4);
+ for(let i=0;i<3;i++){line(c,[[216,121+7*i],[265,117+7*i]],'#5a7070',2);line(c,[[217,119+7*i],[263,115+7*i]],'#f8fffb',1)}
+ shape(c,'M219 143 L230 150 L250 150 L261 143Z','#344948');box(c,231,149,18,5,2,m,'#5e7370');
+ c.restore();
+}
+function connector(c,pos,selected,free){
+ const [x,y]=pos;
+ if(selected)circle(c,x,y,17,'#ffe5a2','#ed951a',2.5);
+ circle(c,x,y,free?9:5.8,free?'#fffcf1':'#fff',free?'#266d59':'#355854',free?2.5:1.6);
+ circle(c,x,y,free?4:3.1,selected?'#d25f20':'#2c5652');
+}
+function bend(c,pts,r=10){
+ c.beginPath();c.moveTo(...pts[0]);
+ for(let i=1;i<pts.length-1;i++){let p=pts[i],a=pts[i-1],b=pts[i+1];const d=Math.min(r,Math.hypot(p[0]-a[0],p[1]-a[1])/2,Math.hypot(b[0]-p[0],b[1]-p[1])/2);c.arcTo(...p,...b,d)}
+ c.lineTo(...pts.at(-1));
+}
+function trace(c,pts,color,emph=false,free=false){
+ c.lineJoin=c.lineCap='round';bend(c,pts);
+ if(free){c.lineWidth=10;c.strokeStyle='#fff';c.stroke()}
+ if(emph){c.lineWidth=16;c.strokeStyle='#ffcc58a8';c.stroke()}
+ c.lineWidth=free?5.6:6;c.strokeStyle=color;c.stroke();c.lineWidth=1.3;c.strokeStyle='#ffffff37';c.stroke();
+}
+function fitCanvas(canvas,w,h){
+ const cssW=canvas.clientWidth,cssH=canvas.clientHeight;if(!cssW||!cssH)return null;
+ const dpr=Math.min(2.5,Math.max(1.35,devicePixelRatio||1)),width=Math.round(cssW*dpr),height=Math.round(cssH*dpr);
+ if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height}
+ const c=canvas.getContext('2d'),s=Math.min(cssW/w,cssH/h),ox=(cssW-w*s)/2,oy=(cssH-h*s)/2;
+ canvas.mapping={s,ox,oy};c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,width,height);c.setTransform(s*dpr,0,0,s*dpr,ox*dpr,oy*dpr);
+ c.lineJoin=c.lineCap='round';return c;
+}
+function terms(parts){return Object.fromEntries(parts.flatMap(b=>TERMINALS[b.type].map(t=>[b.id+':'+t,b[t]])))}
+function lampLabel(c,b,num,small=false){
+ const x=b.tip[0],y=b.tip[1]-80;
+ if(b.broken){
+  box(c,x-36,y-72,72,30,10,'#ae3824');
+  text(c,'燈 '+num+' 斷絲',x,y-57,15,'#fff');
+ }else{
+  const s=x+(b.dir===-1?-63:63);
+  circle(c,s,y-39,16,small?'#ebf1ed':'#e6f0ec','#bad4c8',1.4);
+  text(c,String(num),s,y-39,20,'#285e50');
+ }
+}
+function showPins(c,parts,free=false,selected=''){
+ if(free||teacher.labels)for(const [k,p] of Object.entries(terms(parts)))connector(c,p,k===selected,free);
+ if(!teacher.labels)return;
+ for(const b of parts.filter(p=>p.type==='bulb')){
+  const dir=b.dir||1,[x,y]=b.tip,[u,v]=b.thread;
+  const base=free?(x>FW-110?-1:x<110?1:dir):dir;
+  if(free){
+   box(c,x+(base===-1?-49:13),y+2,36,21,5,'#ffffffed');
+   box(c,u+(dir===-1?-45:9),v-26,36,21,5,'#ffffffed');
+  }
+  text(c,'底部',x+base*15,y+12,16,'#375d51',base===1?'left':'right');
+  if(!free||u<FW-55)text(c,'側邊',u+dir*11,v-16,15,'#375d51',dir===1?'left':'right');
+ }
+}
+// The arrows follow the conventional current in complete paths only.
+function flow(c,route,t,rate){
+ if(!rate)return;
+ let offset=(t*.061*rate)%51;
+ for(let i=1;i<route.length;i++){
+  const [x,y]=route[i-1],[a,b]=route[i],d=Math.hypot(a-x,b-y);
+  for(;offset<d;offset+=51){
+   if(offset<7||offset>d-7)continue;
+   c.save();c.translate(x+(a-x)*offset/d,y+(b-y)*offset/d);c.rotate(Math.atan2(b-y,a-x));
+   shape(c,'M-5 -5 L5 0 L-5 5',null,'#153e3c',5.2);
+   shape(c,'M-5 -5 L5 0 L-5 5',null,'#fff585',3.1);c.restore()
+  } offset-=d;
+ }
+}
+function diagram(canvas,k,b,t=performance.now()){
+ const c=fitCanvas(canvas,480,338);if(!c)return;
+ const config=configs[k],parts=config.parts,limit=teacher.hidden?0:b.step,visible=config.wires.slice(0,limit),a=b.on?standard(k,b.step,b.bad):null,levels=a?.levels||[0,0];
+ const complete=k==='parallel'&&limit>=4;
+ for(const [i,w] of visible.entries()){
+  const route=k==='parallel'&&i===2?w.route.slice(1):complete&&i===3?w.route.slice(0,2):w.route;
+  trace(c,route,{pos:red,neg:black,join:violet}[w.side],teacher.focus&&(k==='one'||k==='series'&&i===1||k==='parallel'&&i>=2));
+ }
+ if(k==='parallel'&&limit>=3)circle(c,446,155,7,red);
+ if(complete)circle(c,125,216,7,black);
+ if(current&&a?.power&&limit){
+  if(k==='parallel'){
+   const [l,r]=levels;
+   flow(c,[cell.pos,[446,283],[446,155]],t,l+r);
+   flow(c,[[446,155],right.thread],t,r);
+   flow(c,[right.tip,[355,216],[125,216]],t,r);
+   flow(c,[[125,216],[125,283],cell.neg],t,l+r);
+   if(l){flow(c,visible[2].route.slice(1),t,l);flow(c,visible[3].route.slice(0,2),t,l)}
+  }else for(const w of visible)flow(c,w.route,t,Math.sqrt(levels[0]));
+ }
+ drawCell(c,cell,0,1);
+ for(let i=1;i<parts.length;i++){
+  const lamp={...parts[i],broken:!!(b.bad&(1<<(i-1)))};
+  drawGlass(c,lamp,levels[i-1]);lampLabel(c,lamp,i);
+ }
+ showPins(c,parts);
+ if(teacher.focus&&limit){
+  const ring=p=>circle(c,...p,11,'#ffdb660a','#e3841a',2.8);
+  for(const [i,w] of visible.entries())if(k==='one'||k==='series'&&i===1||k==='parallel'&&i>=2){ring(w.route[0]);ring(w.route.at(-1))}
+ }
+ const description=config.name+'，'+(teacher.hidden?'接線已隱藏':'顯示 '+b.step+' 條電線')+'，'+parts.slice(1).map((p,i)=>'燈 '+(i+1)+(b.bad&(1<<i)?' 斷絲':levels[i]?' 發光':' 未發光')).join('，');
+ if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
+}
+function makeTouch(canvas,key,change){
+ canvas.onclick=e=>{
+  if(!canvas.mapping||teacher.active)return;
+  const box=canvas.getBoundingClientRect(),{s,ox,oy}=canvas.mapping,x=(e.clientX-box.left-ox)/s,y=(e.clientY-box.top-oy)/s;
+  configs[key()].parts.slice(1).forEach((b,i)=>{if(Math.abs(x-b.tip[0])<=62&&y>=b.tip[1]-155&&y<=b.tip[1]+6)change(i)})
+ };
+}
 
-          <!-- 燈泡名稱與狀態標籤 -->
-          <text x="0" y="55" fill="${isBroken ? '#fda4af' : '#e2e8f0'}" font-size="12" font-weight="700" text-anchor="middle">
-            ${label}${isBroken ? ' (已故障)' : ''}
-          </text>
-        </g>
-      `;
-    }
+// Physical contacts stay attached when a component moves.
+const FW=640,FH=408;
+const emptyBoard=()=>({parts:[{id:'a',x:320,y:312},{id:'l',x:179,y:102,dir:-1},{id:'r',x:461,y:102}],wires:[]});
+let free=emptyBoard(),past=[],future=[],fOn=false,pending='',chosen=-1,gesture=null,routeCache={};
+function freeParts(){
+ return free.parts.map(o=>o.id==='a'?battery(o.id,o.x-65,o.y):lamp(o.id,o.x,o.y+76,o.dir||1));
+}
+function snapshot(){return JSON.stringify(free)}
+function deselect(){chosen=-1;pending='';gesture=null}
+function save(before){
+ if(before!==snapshot()){past.push(before);if(past.length>90)past.shift();future=[];fOn=false}
+ deselect();renderFree()
+}
+function edit(callback){const before=snapshot();callback();save(before)}
+function restore(stack,other){if(!stack.length)return;other.push(snapshot());free=JSON.parse(stack.pop());deselect();fOn=false;renderFree()}
+// Separate leads make removal of a parallel lamp leave the other branch intact.
+const independentLeads=[conn('a:pos','r:thread'),conn('r:tip','a:neg'),conn('a:pos','l:thread'),conn('l:tip','a:neg')];
+function loadSample(k){
+ fOn=false;free=emptyBoard();if(k==='one'){free.parts.pop();free.parts[1].x=320;free.parts[1].dir=1}
+ if(k!=='empty')free.wires=(k==='parallel'?independentLeads:configs[k].wires).map(w=>conn(...pair(w)));
+}
+function bounds(o){
+ return o.id!=='a'?[o.x-45,o.y-77,o.x+45,o.y+78]:[o.x-73,o.y-26,o.x+73,o.y+26]
+}
+function canMove(o){
+ const [l,t,r,b]=bounds(o);if(l<54||t<12||r>FW-54||b>FH-42)return false;
+ for(const m of free.parts)if(m.id!==o.id){
+ const [x,y,u,v]=bounds(m);if(!(u+56<l||r+56<x||v+36<t||b+36<y))return false;
+ }return true;
+}
+function toggleSecond(){
+ if(free.parts.length===3){edit(()=>{free.parts.pop();free.wires=free.wires.filter(w=>!pair(w).some(v=>v.startsWith('r:')))});say('已移除燈 2 和接在燈 2 的電線。');return}
+ const o={id:'r',x:461,y:102};
+ if(canMove(o))return edit(()=>free.parts.push(o));
+ for(let y=284;y>=90;y-=10)for(let x=120;x<530;x+=10){o.x=x;o.y=y;if(canMove(o))return edit(()=>free.parts.push(o))}
+ say('請先將燈泡和電池移開，留出空間。');
+}
+function freeColor(w,i){
+ const {nodes,directShort}=evaluateCircuit(freeParts(),free.wires);
+ if(!directShort){
+  const root=nodes.get(pair(w)[0]);
+  if(root===nodes.get('a:pos'))return wireRed;
+  if(root===nodes.get('a:neg'))return wireBlack;
+ }
+ let [a,b]=pair(w);
+ if(a.includes('pos')&&b.includes('neg')||a.includes('neg')&&b.includes('pos'))return '#92612b';
+ if(a.endsWith('pos')||b.endsWith('pos'))return wireRed;if(a.endsWith('neg')||b.endsWith('neg'))return wireBlack;return '#7763a3';
+}
+// Route familiar arrangements like the class diagrams. Each line still has two real endpoints.
+function classRoutes(){
+ const [bat,left,right]=freeParts();
+ if(!right||bat.x!==255||bat.y!==312||left.dir!==-1||left.tip.join()!=='179,178'||right.tip.join()!=='461,178')return;
+ const forms={series:configs.series.wires,branches:independentLeads,parallel:configs.parallel.wires};
+ const match=Object.keys(forms).find(k=>free.wires.every(w=>forms[k].some(v=>edge(v)===edge(w))));
+ if(!match)return;
+ const routes={
+ branches:[[bat.pos,[548,312],[548,152],right.thread],[right.tip,[461,225],[213,225],[213,312],bat.neg],[bat.pos,[548,312],[592,312],[592,16],[89,16],[89,152],left.thread],[left.tip,[179,312],[213,312],bat.neg]],
+ series:[[bat.pos,[551,312],[551,152],right.thread],[right.tip,[461,225],[179,225],left.tip],[left.thread,[89,152],[89,312],bat.neg]],
+ parallel:[[bat.pos,[551,312],[551,152],right.thread],[right.tip,[461,225],[179,225],[179,312],bat.neg],[right.thread,[551,152],[551,16],[89,16],[89,152],left.thread],[left.tip,[179,225],[461,225],right.tip]]
+ };
+ return free.wires.map(w=>{
+ const k=forms[match].findIndex(v=>edge(v)===edge(w)),path=routes[match][k];
+ return pair(w)[0]===pair(forms[match][k])[0]?path:path.slice().reverse()
+ })
+}
+// Orthogonal routes with reserved corridors. Crossings get a white break. Only
+// explicit terminal pairs are electrically joined.
+function routeAll(){
+ const key=snapshot();if(routeCache.key===key)return routeCache.routes;
+ const fixed=classRoutes();
+ if(fixed){routeCache={key,routes:fixed};return fixed}
+ const pins=terms(freeParts()),cols=65,rows=41,blocked=new Set(),used=new Set(),ix=(x,y)=>y*cols+x;
+ for(const o of free.parts){
+  const [l,t,r,b]=bounds(o);
+  for(let x=1;x<cols-1;x++)for(let y=1;y<rows-1;y++)if(x*10>=l-8&&x*10<=r+8&&y*10>=t-8&&y*10<=b+8)blocked.add(ix(x,y));
+ }
+ function exit(p){
+  const [x,y]=pins[p],obj=free.parts.find(o=>o.id===p.split(':')[0]),bot=p.endsWith(':tip'),dir=x>obj.x?1:-1;
+  const X=Math.round((x+(bot?0:p.endsWith(':thread')?dir*38:dir*26))/10),Y=Math.round((y+(bot?25:0))/10);
+  return {n:ix(X,Y),p:[x,y],elbow:bot?[x,Y*10]:[X*10,y]};
+ }
+ const routes=free.wires.map(w=>{
+  const [a,b]=pair(w).map(exit),init=a.n*5+4;
+  const queue=[{state:init,cost:0}],dist=new Map([[init,0]]),prev=new Map(),delta=[-1,1,-cols,cols];let end=-1;
+  // Small bin heap for Dijkstra with a turn penalty.
+  const push=item=>{let i=queue.length;queue.push(item);while(i){let up=(i-1)>>1;if(queue[up].cost<=item.cost)break;queue[i]=queue[up];i=up}queue[i]=item};
+  const pop=()=>{const first=queue[0],last=queue.pop();if(queue.length){let i=0;while(i*2+1<queue.length){let j=i*2+1;if(queue[j+1]&&queue[j+1].cost<queue[j].cost)j++;if(queue[j].cost>=last.cost)break;queue[i]=queue[j];i=j}queue[i]=last}return first};
+  while(queue.length){
+   const {state,cost}=pop();if(dist.get(state)!==cost)continue;
+   const n=Math.floor(state/5),dir=state%5;if(n===b.n){end=state;break}
+   for(let d=0;d<4;d++){const v=n+delta[d],nx=v%cols,ny=Math.floor(v/cols);
+    if(nx<1||nx>=cols-1||ny<1||ny>=rows-1||blocked.has(v)&&v!==b.n)continue;
+    const t=v*5+d,price=cost+1+(dir!==d&&dir!==4?4:0)+(used.has(v)?7:0);
+    if((dist.get(t)??Infinity)<=price)continue;
+    dist.set(t,price);prev.set(t,state);push({state:t,cost:price});
+   }
+  }
+  let points=[];for(let k=end;k!==undefined&&k>=0;k=prev.get(k)){const n=Math.floor(k/5);points.unshift([10*(n%cols),10*Math.floor(n/cols)]);used.add(n)}
+  points=[a.p,a.elbow,...points,b.elbow,b.p];
+  const flat=[];
+  for(const p of points){let prev=flat.at(-1),pp=flat.at(-2);if(prev&&prev[0]===p[0]&&prev[1]===p[1])continue;
+   if(pp&&((pp[0]===prev[0]&&prev[0]===p[0])||(pp[1]===prev[1]&&prev[1]===p[1])))flat.pop();flat.push(p)}
+  // Remove grid-sized kinks where a drawn terminal meets the routing grid.
+  if(flat.length>=4 && a.p[1]===b.p[1] && flat.every(v=>Math.abs(v[1]-a.p[1])<=5) &&
+     Math.abs(a.p[0]-b.p[0])<155 && w.start.compId!==w.end.compId &&
+     (a.elbow[0]-a.p[0])*(b.p[0]-a.p[0])>0 && (b.elbow[0]-b.p[0])*(a.p[0]-b.p[0])>0)return [a.p,b.p];
+  for(let x=0;x<2;x++){
+   if(flat.length>=4){
+    let [p0,p1,p2,p3]=flat;
+    if(p0[1]===p1[1]&&p1[0]===p2[0]&&Math.abs(p1[1]-p2[1])<=5&&p2[1]===p3[1]&&flat.length>4&&
+      (p3[0]-p2[0])*(p1[0]-p0[0])>0)flat.splice(1,3,[p3[0],p0[1]]);
+   }
+   flat.reverse();
+  }
+  return flat;
+ });routeCache={key,routes};return routes;
+}
+function drawFree(){
+ const c=fitCanvas($('#fc'),FW,FH);if(!c)return;
+ const parts=freeParts(),analysis=inspect(parts,free.wires),pins=terms(parts);
+ const routes=routeAll();
+ if(!teacher.hidden){
+  const joins=new Map(),hasLink=free.wires.some(w=>pair(w).every(p=>!p.startsWith('a:')));
+  const hasSecond=free.wires.some(w=>pair(w).some(p=>p.startsWith('r:')));
+  routes.forEach((points,i)=>{if(gesture?.type==='rewire' &&chosen===i&&gesture.moved)return;
+  const ends=pair(free.wires[i]);
+  const feature=hasLink?ends.every(p=>!p.startsWith('a:')):!hasSecond||ends.some(p=>p.startsWith('r:'));
+  trace(c,points,freeColor(free.wires[i],i),chosen===i||teacher.focus&&chosen===-1&&feature,true);
+   if(points.length>2)for(const [j,port] of pair(free.wires[i]).entries()){
+    const p=j===0?points[1]:points.at(-2),id=port+'@'+p.join(',');
+    const data=joins.get(id)||{count:0,pos:p,color:freeColor(free.wires[i],i)};data.count++;joins.set(id,data);
+   }
+  });
+  if(classRoutes()&&free.wires.some(w=>edge(w)===edge(configs.parallel.wires[1]))&&free.wires.some(w=>edge(w)===edge(configs.parallel.wires[3])))circle(c,179,225,6,wireBlack);
+  for(const {count,pos,color} of joins.values())if(count>=2&&(!classRoutes()||pos[0]!==461))circle(c,...pos,7,color);
+ }
+ drawCell(c,parts[0],0,1);
+ parts.slice(1).forEach((b,i)=>{drawGlass(c,b,fOn?analysis.levels[i]:0);lampLabel(c,b,i+1,true)});
+ showPins(c,parts,true,pending);
+ if(gesture?.moved&&(gesture.type==='connect'||gesture.type==='rewire')){
+  const start=pins[gesture.source],at=pinAt(gesture.point);c.save();c.setLineDash([8,6]);line(c,[start,at?pins[at]:gesture.point],green,4);c.restore();if(at)connector(c,pins[at],true,true)
+ }
+ if(chosen!==-1&&!teacher.hidden)for(const p of pair(free.wires[chosen]))connector(c,pins[p],true,true);
+}
+function pinAt(xy){const d=Math.max(15,Math.min(24,22/($('#fc').mapping?.s||1)));return Object.entries(terms(freeParts())).map(([p,pos])=>[p,Math.hypot(xy[0]-pos[0],xy[1]-pos[1])]).filter(x=>x[1]<=d).sort((a,b)=>a[1]-b[1])[0]?.[0]}
+function wireAt([x,y]){
+ let best=-1,dist=Math.max(9,10/($('#fc').mapping?.s||1));
+ routeAll().forEach((pts,i)=>{for(let j=1;j<pts.length;j++){
+ const [u,v]=pts[j-1],[a,b]=pts[j],k=Math.max(0,Math.min(1,((x-u)*(a-u)+(y-v)*(b-v))/((a-u)**2+(b-v)**2||1)));
+ const d=Math.hypot(x-u-k*(a-u),y-v-k*(b-v));if(d<=dist){dist=d;best=i}
+ }});return best;
+}
+function attach(p,q,id=-1){
+ if(!q||p===q){say('請選兩個不同接點。');return}
+ const w=conn(p,q);
+ if(free.wires.some((v,i)=>i!==id&&edge(v)===edge(w))){say('這兩個接點已經接好了。');return}
+ edit(()=>id<0?free.wires.push(w):free.wires.splice(id,1,w));
+}
+function selectPin(p){
+ if(teacher.hidden){teacher.hidden=false;syncTools()}
+ chosen=-1;if(!pending||pending===p)pending=pending?'':p;else return attach(pending,p);
+ renderFree();
+}
+function toggleTest(){
+ const state=inspect(freeParts(),free.wires);
+ fOn=!fOn&&!state.short;deselect();renderFree();
+}
+function renderFree(){
+ const a=inspect(freeParts(),free.wires);if(a.short)fOn=false;
+ const two=free.parts.length===3;
+ $('#countLamp').textContent=two?'移除燈 2':'加入燈 2';
+ $('#undo').disabled=!past.length;$('#redo').disabled=!future.length;
+ $('#wCount').textContent='電線（'+free.wires.length+'）';$('#delAll').disabled=!free.wires.length;$('#wActions').hidden=chosen<0;
+ const s=$('#fState');s.className='under'+(a.short?' warning':fOn&&a.power?' success':'');
+ s.textContent=a.short?a.msg:pending?'已選「'+pinname[pending]+'」，再點另一個接點。':chosen>=0?'拖曳金色端點可改接，也可以移除這條線。':fOn?a.msg:free.wires.length?'接線完成後，按「通電測試」觀察結果。':'點兩個接點或拖曳接線。移動器材時，請拖曳器材中央。';
+ const pad=$('#pins');pad.replaceChildren();for(const b of freeParts()){
+  let label=document.createElement('b');label.textContent=b.id==='a'?'電池':'燈 '+(b.id==='l'?1:2);pad.append(label);
+  const cols=TERMINALS[b.type].map(t=>b.id+':'+t).sort((u,v)=>terms([b])[u][0]-terms([b])[v][0]);
+  for(const p of cols){const btn=document.createElement('button');btn.dataset.term=p;btn.textContent=p.endsWith(':tip')?'底部':p.endsWith(':thread')?'側邊':p.endsWith('pos')?'＋ 正極':'− 負極';btn.setAttribute('aria-label',label.textContent+btn.textContent);btn.classList.toggle('chosen',pending===p);btn.onclick=()=>selectPin(p);pad.append(btn)}
+ }
+ const list=$('#wList'),scroll=list.scrollTop;list.replaceChildren();
+ if(!free.wires.length){let info=document.createElement('p');info.textContent='可直接點上方按鈕接線。線條交叉處不相接。';list.append(info)}
+ free.wires.forEach((w,i)=>{const btn=document.createElement('button');btn.dataset.index=i;btn.setAttribute('aria-pressed',chosen===i);const swatch=document.createElement('span');swatch.className='line';swatch.style.background=freeColor(w,i);btn.append(swatch,document.createTextNode(pair(w).map(x=>pinname[x]).join(' ↔ ')));btn.onclick=()=>{chosen=chosen===i?-1:i;pending='';renderFree()};list.append(btn)});
+ list.scrollTop=scroll;
+ powerBtn($('#fPower'),fOn,'通電測試','停止測試');$('#fPower').disabled=a.short;
+ drawFree()
+}
+function initFree(){
+ const el=$('#fc'),pos=e=>{let r=el.getBoundingClientRect(),{ox,oy,s}=el.mapping;return [(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]};
+ el.onpointerdown=e=>{
+ if(gesture||e.button!==0||!el.mapping)return;e.preventDefault();
+ if(teacher.hidden){say('先按「顯示電線」再操作。');return}
+ const p=pos(e),port=pinAt(p);let g={id:e.pointerId,first:p,point:p,moved:false,old:snapshot()};el.setPointerCapture(g.id);
+ if(port){
+  if(chosen>=0&&pair(free.wires[chosen]).includes(port)){g.type='rewire';g.source=pair(free.wires[chosen]).find(x=>x!==port)}
+  else {g.type='connect';g.source=port}
+ }else{
+  const obj=free.parts.find(o=>{let [x,y,u,v]=bounds(o);return p[0]>=x&&p[0]<=u&&p[1]>=y&&p[1]<=v});
+  if(obj){g.type='move';g.obj=obj;g.x=obj.x;g.y=obj.y}
+  else{let idx=wireAt(p);chosen=idx===chosen?-1:idx;pending='';renderFree();return}
+ }gesture=g;
+ };
+ el.onpointermove=e=>{
+ const g=gesture;if(!g||g.id!==e.pointerId)return;const p=pos(e);g.point=p;
+ if(Math.hypot(p[0]-g.first[0],p[1]-g.first[1])>5)g.moved=true;
+ if(!g.moved)return;
+ if(g.type==='move'){
+  const o={...g.obj,x:Math.round(g.x+p[0]-g.first[0]),y:Math.round(g.y+p[1]-g.first[1])};
+  if(canMove(o))Object.assign(g.obj,o);
+ }drawFree();
+ };
+ el.onpointerup=e=>{
+ const g=gesture;if(!g||g.id!==e.pointerId)return;const p=pos(e);gesture=null;
+ if(g.type==='move'){if(g.moved){if(g.old!==snapshot()){past.push(g.old);future=[]}deselect()}renderFree();return}
+ if(!g.moved){const port=pinAt(g.first);if(port)selectPin(port);return}
+ const q=pinAt(p);if(q)attach(g.source,q,g.type==='rewire'?chosen:-1);else say('請把線端放在圓形接點上。');
+ renderFree();
+ };
+ el.onpointercancel=el.onlostpointercapture=e=>{if(gesture?.id===e.pointerId){free=JSON.parse(gesture.old);gesture=null;renderFree()}};
+ $$('[data-load]').forEach(b=>b.onclick=()=>{teacher.hidden=false;syncTools();edit(()=>loadSample(b.dataset.load));clearInk()});
+ $('#countLamp').onclick=toggleSecond;$('#delAll').onclick=()=>edit(()=>free.wires=[]);
+ $('#undo').onclick=()=>restore(past,future);$('#redo').onclick=()=>restore(future,past);
+ $('#deleteWire').onclick=()=>{if(chosen>=0)edit(()=>free.wires.splice(chosen,1))};
+ $('#cancelSel').onclick=()=>{deselect();renderFree()};$('#fPower').onclick=toggleTest;
+}
 
-    // ==========================================
-    // 實驗紀錄表邏輯
-    // ==========================================
-    function getRadioValue(name) {
-      const checked = document.querySelector(`input[name="${name}"]:checked`);
-      return checked ? checked.value : null;
-    }
+// Generic projection controls. Each activity supplies its own drawing region and key.
+function icon(el,id){
+ const d={
+ fault:'M10 3a7 7 0 0 0-3 12l2 2h6l1-2 M14 3a7 7 0 0 1 5 9 M9 21h6 M3 3l18 18',
+ record:'M8 5H4V22H20V5H16 M8 3H16V7H8Z M8 12h8 M8 17h6',
+ flow:'M2 7h18l-4-4M20 7l-4 4M22 17H4l4-4M4 17l4 4',
+ help:'M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20 M9 9a3 3 0 1 1 4 3q-1 0-1 2 M12 17h.1',
+ reset:'M3 5v6h6 M3 11a9 9 0 1 1 2 7',
+ full:'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',
+ exit:'M9 3v6H3 M15 3v6h6 M21 15h-6v6 M9 21v-6H3',
+ lamp:'M9 17c0-3-4-3-4-9a7 7 0 0 1 14 0c0 6-4 6-4 9z M9 20h6 M11 23h2 M10 9l2 2 2-2 M12 11v5',
+ compare:'M2 4H22V20H2Z M8.5 4V20 M15.5 4V20',
+ clock:'M12 22A10 10 0 1 1 12 2A10 10 0 0 1 12 22M12 6v6l4 2',
+ wire:'M5 8a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M19 22a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M8 5h9q4 0 4 3.5t-4 3.5H7q-4 0-4 3.5T7 19h9',
+ talk:'M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-6 4z M7 8h10 M7 13h6',
+ power:'M12 2V12 M6 5a9 9 0 1 0 12 0',
+ eye:'M2 12Q12 -4 22 12Q12 28 2 12Z M12 15a3 3 0 1 1 0-6a3 3 0 1 1 0 6',
+ hide:'M3 3l18 18M8 6q8-3 14 6l-3 4 M15 18Q8 21 2 12l3-4',
+ pin:'M12 21a9 9 0 1 1 0-18a9 9 0 1 1 0 18M12 15a3 3 0 1 1 0-6a3 3 0 1 1 0 6',
+ bolt:'M13 2L4 14h7l-1 8 10-13h-8Z',
+ spot:'M11 19a8 8 0 1 1 0-16a8 8 0 1 1 0 16 M17 17l5 5 M7 11a4 4 0 0 1 4-4',
+ pen:'M3 21l1-5L17 3q1-1 3 1t1 3L8 20z M14 6l4 4',
+ undo:'M8 4L2 10L8 16M3 10h11q8 0 8 9',
+ redo:'M16 4l6 6-6 6M21 10H10q-8 0-8 9',
+ erase:'M3 12l9-9q1-1 2 0l7 7q1 1 0 2l-9 9H9l-6-6q-1-2 0-3 M7 8l9 9M12 21h10',
+ play:'M6 3L21 12L6 21Z',pause:'M7 4v16M17 4v16',skip:'M4 5L15 12L4 19Z M19 5V19',
+ swap:'M2 7h18l-5-5M22 17H4l5 5',close:'M5 5l14 14M19 5L5 19'
+ }[id];if(!d)return;
+ const a=document.createElement('canvas');a.width=a.height=72;a.setAttribute('aria-hidden','true');const c=a.getContext('2d');c.scale(3,3);c.lineWidth=1.95;c.strokeStyle=getComputedStyle(el).color;c.lineJoin=c.lineCap='round';c.stroke(new Path2D(d));el.prepend(a)
+}
+function reIcon(el){el.querySelector('canvas')?.remove();icon(el,el.dataset.icon)}
+function buttonText(id,label,art){const b=typeof id==='string'?$(id):id;b.textContent=label;if(art)b.dataset.icon=art;reIcon(b)}
+function pressed(el,state){el.setAttribute('aria-pressed',String(state));if(el.dataset.icon)reIcon(el)}
+function powerBtn(el,on,start='通電',stop='關閉'){
+ el.classList.toggle('primary',!on);el.classList.toggle('stop',on);el.setAttribute('aria-pressed',String(on));buttonText(el,on?stop:start,'power');
+}
+let msgId;
+function say(msg){clearTimeout(msgId);$('#msg').hidden=false;$('#msg').textContent=msg;msgId=setTimeout(()=>$('#msg').hidden=true,2600)}
+function modal(title,html,ok,run){
+ const d=$('#dialog');$('#dTitle').textContent=title;$('#content').innerHTML=html;
+ const actions=$('#dialogActs');actions.replaceChildren();
+ if(ok){const cancel=document.createElement('button');cancel.textContent='取消';cancel.onclick=()=>d.close();actions.append(cancel)}
+ const btn=document.createElement('button');btn.className='primary';btn.textContent=ok||'回到實驗';btn.onclick=()=>{d.close();run?.()};actions.append(btn);
+ d.showModal()
+}
+class PresentationTools {
+ constructor(canvas){
+  this.canvas=canvas;this.regions=[];this.ink=new Map();this.active='';this.key='';this.stroke=null;this.spot=[.5,.5];this.id=null;
+  this.labels=true;this.focus=false;this.hidden=false;
+  const point=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  canvas.onpointerdown=e=>{if(this.id!==null||e.button!==0)return;canvas.setPointerCapture(e.pointerId);this.id=e.pointerId;
+    if(this.active==='draw'){this.stroke=[point(e)];this.lines().push(this.stroke)}else this.spot=point(e);this.paint()};
+  canvas.onpointermove=e=>{if(this.active==='laser')this.spot=point(e);
+   else if(this.id===e.pointerId&&this.stroke)this.stroke.push(point(e));else return;this.paint()};
+  const end=e=>{if(this.id===e.pointerId){this.id=null;this.stroke=null;this.paint()}};
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=end;
+ }
+ lines(){if(!this.ink.has(this.key))this.ink.set(this.key,[]);return this.ink.get(this.key)}
+ select(k,regions){this.key=k;this.regions=regions;this.id=null;this.stroke=null;this.fit()}
+ fit(){
+  const rects=this.regions.map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+  if(!rects.length)return;
+  const c=this.canvas,x=Math.min(...rects.map(r=>r.left)),y=Math.min(...rects.map(r=>r.top));
+  const w=Math.max(...rects.map(r=>r.right))-x,h=Math.max(...rects.map(r=>r.bottom))-y;
+  Object.assign(c.style,{position:'absolute',inset:'auto',left:x+scrollX+'px',top:y+scrollY+'px',width:w+'px',height:h+'px'});
+  // Keep the intervening switches clickable when cards stack on a phone.
+  const clip=rects.map(r=>'M '+(r.left-x)+' '+(r.top-y)+' h '+r.width+' v '+r.height+' h -'+r.width+' z').join(' ');
+  c.style.clipPath=rects.length>1&&rects.at(-1).top>rects[0].bottom?'path("'+clip+'")':'none';
+  const dpr=Math.min(devicePixelRatio||1,2);c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);this.paint()
+ }
+ paint(){
+  const a=this.canvas,c=a.getContext('2d'),w=a.width,h=a.height;
+  a.classList.toggle('enabled',!!this.active);c.clearRect(0,0,w,h);
+  for(const stroke of this.lines()){
+   const pts=stroke.map(([x,y])=>[x*w,y*h]);let s=Math.max(4,w/310);
+   if(pts.length>1){line(c,pts,'#ffffffb9',s+2);line(c,pts,'#d84c20',s)}else circle(c,...pts[0],s/2,'#d84c20')
+  }
+  if(this.active==='laser'){
+   const [x,y]=this.spot,r=Math.max(64,Math.min(w*.21,h*.28)),g=c.createRadialGradient(x*w,y*h,.82*r,x*w,y*h,r);
+   g.addColorStop(0,'#10212500');g.addColorStop(1,'#1021259f');c.fillStyle=g;c.fillRect(0,0,w,h);
+  }
+  if(this.onInkChange)this.onInkChange(this.lines().length);
+ }
+ toggle(id){this.active=this.active===id?'':id;this.id=null;this.stroke=null;this.spot=[.5,.5];this.paint()}
+ clear(){this.ink.delete(this.key);this.paint()}
+}
+const teacher=new PresentationTools($('#overlay'));
+teacher.onInkChange=count=>{$('#unink').disabled=$('#clear').disabled=!count};
+function clearInk(){teacher.clear()}
+function syncTools(){
+ for(const name of ['labels','focus','hide','draw','laser']){
+  const b=$('#'+name);pressed(b,name==='hide'?teacher.hidden:name==='focus'||name==='labels'?teacher[name]:teacher.active===name);
+ }
+ buttonText('#hide',teacher.hidden?'顯示電線':'藏線',teacher.hidden?'eye':'hide');
+ $('#cTools').hidden=['quiz','record'].includes(mode);
+ $('#flow').hidden=mode==='free';pressed($('#flow'),current);
+ $('#footnote').textContent={
+ compare:'每組一顆電池，燈泡規格相同。點燈泡可模擬故障。',
+ single:'每組一顆電池。點燈泡可切換故障與修復。',
+ fault:'點選任一燈泡，讓燈絲斷開或修復。',
+ free:'只在模擬器內試接，切勿讓實體電池短路。',
+ record:'先預測，做完實驗再填入觀察結果。',
+ quiz:'先請全班表決，再選答案或回到實驗驗證。'}[mode];
+ $('#tools .ink').hidden=mode==='record';
+}
+function fitTools(){
+ const targets={single:'#single .paper',compare:'#cards .paper',free:'#free .paper',fault:'#faultCards .paper',quiz:'#question'};
+ teacher.canvas.hidden=mode==='record';
+ if(mode!=='record')teacher.select(mode+(mode==='single'?singleKey:mode==='quiz'?qIndex:''),$$(targets[mode]));
+}
+function initTools(){
+ $('#flow').onclick=()=>{current=!current;if(current)teacher.hidden=false;syncTools();redraw()};
+ $('#labels').onclick=()=>{teacher.labels=!teacher.labels;syncTools();redraw()};
+ $('#focus').onclick=()=>{teacher.focus=!teacher.focus;if(teacher.focus)teacher.hidden=false;syncTools();redraw()};
+ $('#hide').onclick=()=>{teacher.hidden=!teacher.hidden;if(teacher.hidden){current=false;teacher.focus=false}deselect();syncTools();redraw()};
+ for(const id of ['draw','laser'])$('#'+id).onclick=()=>{teacher.toggle(id);syncTools()};
+ $('#unink').onclick=()=>{teacher.lines().pop();teacher.paint()};$('#clear').onclick=clearInk;
+ $('#closeDlg').onclick=()=>$('#dialog').close();
+ $('#full').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error()}
+  catch{say('可用瀏覽器的全螢幕功能，或在電腦按 F11。')}
+ };
+ document.addEventListener('fullscreenchange',()=>{buttonText('#full',document.fullscreenElement?'退出全螢幕':'全螢幕',document.fullscreenElement?'exit':'full');resize()});
+ $('#reset').onclick=()=>modal('重新開始這堂課？','<p>清除這次的接線、故障、畫筆、選答和紀錄，回到三組比較。</p>','重新開始',resetAll);
+ $('#help').onclick=()=>modal('教學說明','<p><b>先預測，再通電</b><br>在「實驗紀錄」填寫預測，再用「三組比較」逐組或同時通電。比較每一顆燈泡的亮度，不把兩顆的光加起來。</p><p><b>逐步接線</b><br>單組示範可邊接線邊通電。小恩把燈泡串聯，小晴把燈泡並聯。箭頭表示傳統電流由電池正極經外部電路流向負極，速度僅供示意。「藏線」只遮住電線。</p><p><b>故障實驗</b><br>模擬燈絲斷開。按「兩組的燈 1 都故障」，比較剩下的燈 2。也可點圖上的燈泡，或用下方按鈕分別切換。各活動分開操作，不互相改動。</p><p><b>自由接線</b><br>拖動器材中央移位，拖曳或依序點兩個接點來接線。選取電線後能改接端點或移除。線條交叉不代表相接。短路只在畫面中檢查，請勿以實物嘗試。</p><p><b>模型與限制</b><br>每組用一顆理想電池，燈泡電阻固定且相同。亮度與耗電快慢只做相對比較。真實電池有內阻，燈絲也會因溫度改變電阻。並聯時每顆可能比原來稍暗。</p><p><b>投影操作</b><br>焦點在分頁時，空白鍵可操作主要按鈕。左右鍵可切換步驟或題目，Esc 離開畫筆或聚光燈。重整會清空本次紀錄。</p><p><button id="offline">下載離線版</button>　儲存後可直接用瀏覽器開啟。</p>');
+}
 
-    function updateComparison(type) {
-      const pred = getRadioValue(`pred-${type}`);
-      const res = getRadioValue(`res-${type}`);
-      const cell = document.getElementById(`cmp-${type}`);
+const originalHTML='<!doctype html>\n'+document.documentElement.outerHTML;
+const initial=(filled=false,on=false)=>Object.fromEntries(keys.map(k=>[k,{step:filled?configs[k].wires.length:0,on,answer:false,bad:0}]));
+let single=initial(),cmp=initial(true),fault=initial(true,true),singleKey='one',mode='compare',answers=false,fAnswer=false,current=false,qIndex=0,choices=[],reveals=[],record={},checked=false;
+const names=['甲','乙','丙'],dual=['series','parallel'];
+function status(b,k){
+ const a=standard(k,b.step,b.bad);
+ const n=a.levels.filter(Boolean).length,live=b.on&&!!n;
+ return {a,n,live,title:!b.on?'未通電':!n?'未發光':k==='one'?'已發光':n===2?'兩顆都亮':'燈 '+(a.levels[0]?1:2)+' 亮'};
+}
+function toggleLamp(k,i){
+ const b=({fault,compare:cmp,single})[mode][k];b.bad^=1<<i;
+ if(mode==='compare')answers=false;
+ if(mode==='fault')fAnswer=false;
+ redraw();
+}
+function buildPanels(){
+ for(const [i,k] of keys.entries()){
+ for(const f of k==='one'?[false]:[false,true]){
+ const top='<div class="cardtop"><h2><span class="letter">'+names[i]+'</span>'+configs[k].name+'</h2><span class="chip" role="status"></span></div>';
+ const art='<div class="paper"><canvas role="img"></canvas></div>';
+ const node=document.createElement('article');node.id=(f?'fault-':'c-')+k;node.className='board';
+ node.innerHTML=top+art+'<div class="under"><div class="readout"></div>'+(f?'<div class="row"><button data-lamp="0"></button><button data-lamp="1"></button></div>':'<button class="sw"></button>')+'</div>';
+ if(!f)node.querySelector('.sw').onclick=()=>{cmp[k].on=!cmp[k].on;answers=false;renderCompare()};
+ else node.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>toggleLamp(k,j));
+ makeTouch(node.querySelector('canvas'),()=>k,j=>toggleLamp(k,j));
+ $(f?'#faultCards':'#cards').append(node);
+ }
+ }
+ makeTouch($('#sc'),()=>singleKey,i=>toggleLamp(singleKey,i));
+}
+function setChip(card,t){
+ const el=card.querySelector('.chip');el.textContent=t.title;el.classList.toggle('lit',!!t.live)
+}
+function drawCompare(t){for(const k of keys)diagram($('#c-'+k+' canvas[role="img"]'),k,cmp[k],t)}
+function drawFault(t){for(const k of dual)diagram($('#fault-'+k+' canvas[role="img"]'),k,fault[k],t)}
+function drawSingle(t){diagram($('#sc'),singleKey,single[singleKey],t)}
+function renderCompare(){
+ const all=keys.every(k=>cmp[k].on),damaged=keys.some(k=>cmp[k].bad);
+ keys.forEach((k,i)=>{
+  const card=$('#c-'+k),b=cmp[k],btn=card.querySelector('.sw'),label=card.querySelector('.readout'),s=status(b,k);
+  powerBtn(btn,b.on);btn.setAttribute('aria-label',configs[k].name+(b.on?'關閉':'通電'));setChip(card,s);
+  label.textContent=b.bad?(b.bad===3?'兩顆都斷絲':'燈 '+b.bad+' 斷絲'):answers?['比較基準','每顆都比較暗','每顆和甲差不多亮'][i]:teacher.hidden?'電線已隱藏':teacher.focus?['形成完整通路','兩顆共用一條通路','兩顆各有一條通路'][i]:b.on?s.a.paths+' 條通路':configs[k].owner;
+  label.className='readout '+(b.bad?'bad':answers?k==='series'?'bright':'good':'quiet');
+ });
+ $('#asklabel').textContent=damaged?'找故障':answers?'觀察結果':keys.some(k=>cmp[k].on)?'比一比':'先預測';
+ $('#asktext').textContent=damaged?'哪顆燈絲斷了？另一顆還亮嗎？':answers?'乙的每顆較暗，丙的每顆和甲差不多亮。':'和甲比，乙、丙的每顆燈泡會更亮還是更暗？';
+ $('#cRepair').hidden=!damaged;$('#cAnswer').hidden=damaged;
+ powerBtn($('#powerAll'),all,'全部通電','全部關閉');buttonText('#cAnswer',answers?'隱藏重點':'揭曉重點',answers?'hide':'eye');pressed($('#cAnswer'),answers);
+ drawCompare();
+}
+function setComparePower(value){if(!value)answers=false;keys.forEach(k=>cmp[k].on=value);renderCompare()}
+function renderFault(){
+ const both=dual.every(k=>fault[k].bad===1),any=dual.some(k=>fault[k].bad);
+ for(const k of dual){
+  const b=fault[k],s=status(b,k),card=$('#fault-'+k);
+  setChip(card,{...s,title:s.n===0?'兩顆都不亮':s.title});
+  const label=card.querySelector('.readout');
+  label.textContent=(s.a.paths?s.a.paths+' 條通路':'0 條通路')+(b.bad===3?' · 兩顆斷絲':b.bad&&k==='series'?' · 燈 '+(3-b.bad)+' 完好':'');
+  label.className='readout '+(s.n?'good':'bright');
+  card.querySelectorAll('button').forEach((btn,i)=>{
+   const bad=!!(b.bad&(1<<i));btn.textContent=bad?'修復燈 '+(i+1):'讓燈 '+(i+1)+' 故障';
+   btn.setAttribute('aria-label',configs[k].name+'，'+btn.textContent);btn.className=bad?'repair':'';
+  });
+ }
+ $('#flabel').textContent=fAnswer?'想一想':any?'觀察':'先預測';
+ $('#fPrompt').textContent=fAnswer?'串聯共用一條通路，並聯各有一條通路。':both?'哪一組的燈 2 還亮著？為什麼？':any?'哪條通路還接通？試著把它指出來。':'燈 1 的燈絲斷了，燈 2 還會亮嗎？';
+ $('#failBoth').disabled=both;$('#repair').disabled=!any;
+ buttonText('#fAnswer',fAnswer?'隱藏重點':'揭曉重點',fAnswer?'hide':'eye');pressed($('#fAnswer'),fAnswer);
+ drawFault();
+}
+function setFault(bad){
+ for(const k of dual)fault[k].bad=bad;fAnswer=false;renderFault()
+}
+function renderSingle(){
+ const k=singleKey,b=single[k],c=configs[k],len=c.wires.length,s=status(b,k);
+ $$('[data-case]').forEach(btn=>pressed(btn,btn.dataset.case===k));
+ $('#sCount').textContent=b.step+' / '+len;$('#sPrompt').textContent=c.prompt;
+ $('#sText').textContent=b.answer?c.answer:c.followup;$('#sText').classList.toggle('revealed',b.answer);
+ $('#sState').textContent=b.on?s.title+(s.live?' · '+s.a.paths+' 條通路':''):b.step===len?'接線完成':'尚未通電';
+ const load=s.a.power;
+ $('#sInfo').textContent=teacher.hidden?'電線已隱藏，接法不變。':!b.on?'預測後，按「通電」驗證。':!s.live?b.bad?'檢查燈絲和通路。':'還缺哪一條電線？':load===1?'亮度、耗電和單顆相同':load<1?'每顆較暗，電池較耐用':'每顆和單顆差不多亮，電池耗電較快';
+ $('#stepList').replaceChildren(...c.wires.map((w,i)=>{const row=document.createElement('div');row.className='step '+(i<b.step?'done':i===b.step?'next':'');const num=document.createElement('i');num.textContent=i<b.step?'✓':i+1;row.append(num,document.createTextNode(w.description));return row}));
+ $('#step').disabled=$('#wireAll').disabled=b.step===len;$('#back').disabled=!b.step;
+ powerBtn($('#sPower'),b.on);buttonText('#sAnswer',b.answer?'隱藏重點':'揭曉重點',b.answer?'hide':'eye');pressed($('#sAnswer'),b.answer);
+ drawSingle();
+}
+function stepBy(n){const b=single[singleKey];b.step=Math.max(0,Math.min(configs[singleKey].wires.length,b.step+n));teacher.hidden=false;syncTools();renderSingle()}
+function buildRecord(){
+ for(const [i,k] of dual.entries()){
+  const row=document.createElement('div');row.className='rRow cols';row.id='rec-'+k;
+  row.innerHTML='<div class="rName"><b>'+configs[k].name+'</b><span>'+configs[k].owner+'</span></div>';
+  for(const kind of ['pred','res']){
+   const group=document.createElement('div');group.className='rGroup';const name=kind==='pred'?'我的預測':'實驗結果';
+   group.setAttribute('role','group');group.setAttribute('aria-label',configs[k].name+name);
+   group.innerHTML='<strong>'+name+'</strong>';
+   ['更亮','差不多亮','更暗'].forEach((v,j)=>{
+    const b=document.createElement('button');b.textContent=v;b.dataset.key=k+kind;b.dataset.value=j;
+    b.onclick=()=>{record[k+kind]=record[k+kind]===j?undefined:j;checked=false;renderRecord()};group.append(b)
+   });
+   row.append(group);
+  }
+  const same=document.createElement('strong');same.className='same';row.append(same);
+  $('#rTable').append(row)
+ }
+}
+function renderRecord(){
+ for(const b of $$('#rTable button'))pressed(b,record[b.dataset.key]===+b.dataset.value);
+ const missing=[],redo=[];
+ dual.forEach((k,i)=>{
+  const pred=record[k+'pred'],res=record[k+'res'],same=$('#rec-'+k+' .same');
+  const blank=pred===undefined||res===undefined,wrong=res!==[2,1][i];
+  if(blank)missing.push(configs[k].name);else if(wrong)redo.push(configs[k].name);
+  same.textContent=blank?'待填寫':pred===res?'預測相同':'預測不同';
+  same.className='same'+(checked&&!blank&&wrong?' recheck':'');
+ });
+ const label=$('#rFeedback');
+ label.textContent=!checked?'先填預測，再回三組比較做實驗。':missing.length?'請補上'+missing.join('、')+'的預測和結果。':redo.length?'請再觀察'+redo.join('、')+'中每顆燈泡的亮度。':'觀察正確！串聯每顆較暗，並聯每顆和單顆差不多亮。';
+ label.className=checked&&(missing.length||redo.length)?'recheck':'';
+}
+function renderQuiz(){
+ const q=questions[qIndex],shown=reveals[qIndex],pick=choices[qIndex];
+ $('#qNum').textContent='第 '+(qIndex+1)+' 題，共 '+questions.length+' 題';
+ $('#qPrompt').textContent=q.q;
+ $('#qdots').replaceChildren(...questions.map((_,i)=>{let b=document.createElement('button');b.textContent=i+1;pressed(b,i===qIndex);b.onclick=()=>goQuiz(i);return b}));
+ $('#answers').replaceChildren(...q.options.map((s,i)=>{
+  const b=document.createElement('button'),l=document.createElement('b');l.textContent='ABC'[i];
+  b.append(l,document.createTextNode(s+(shown&&i===q.a?'　✓ 正確':'')));b.setAttribute('aria-pressed',String(pick===i));
+  b.className=shown?i===q.a?'correct':i===pick?'wrong':'':i===pick?'chosen':'';
+  if(shown)b.setAttribute('aria-disabled','true');b.onclick=()=>{if(!shown){choices[qIndex]=pick===i?undefined:i;renderQuiz();$('#answers').children[i].focus({preventScroll:true})}};return b;
+ }));
+ $('#explain').textContent=shown?'答案 '+('ABC'[q.a])+'　'+q.why:pick===undefined?'先說說理由，再揭曉答案。':'全班預測選 '+('ABC'[pick])+'。可以回到實驗驗證。';
+ $('#explain').classList.toggle('show',!!shown);
+ buttonText('#qReveal',shown?'隱藏答案':'揭曉答案',shown?'hide':'eye');$('#qPrev').disabled=qIndex===0;$('#qNext').disabled=qIndex===questions.length-1;
+}
+function goQuiz(i){if(i>=0&&i<questions.length){qIndex=i;teacher.active='';renderQuiz();syncTools();fitTools()}}
+const painters={compare:drawCompare,single:drawSingle,fault:drawFault};
+let frame=0,last=0;
+function animate(t){
+ frame=0;if(!current||teacher.hidden||!painters[mode]||document.hidden||$('#dialog').open)return;
+ if(t-last>=42){painters[mode](t);last=t}
+ frame=requestAnimationFrame(animate)
+}
+function redraw(){
+ ({compare:renderCompare,single:renderSingle,fault:renderFault,free:renderFree,record:renderRecord,quiz:renderQuiz})[mode]();
+ if(!frame&&current&&painters[mode])frame=requestAnimationFrame(animate);
+}
+function resize(){redraw();fitTools()}
+function switchTab(tab){
+ mode=tab;teacher.active='';teacher.hidden=false;teacher.focus=false;deselect();$('#msg').hidden=true;
+ $$('[data-tab]').forEach(b=>{if(b.dataset.tab===mode)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');reIcon(b)});
+ $$('.view').forEach(s=>s.hidden=s.id!==tab);syncTools();redraw();fitTools();
+}
+function resetAll(){
+ single=initial();cmp=initial(true);fault=initial(true,true);fAnswer=answers=current=checked=false;singleKey='one';record={};
+ teacher.labels=true;teacher.ink.clear();qIndex=0;choices=[];reveals=[];free=emptyBoard();past=[];future=[];fOn=false;switchTab('compare')
+}
+function init(){
+ catLogo();buildPanels();buildRecord();$$('[data-icon]').forEach(reIcon);initTools();initFree();
+ $$('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+ $$('[data-case]').forEach(b=>b.onclick=()=>{singleKey=b.dataset.case;teacher.hidden=false;syncTools();redraw();fitTools()});
+ $('#powerAll').onclick=()=>setComparePower(!keys.every(k=>cmp[k].on));
+ $('#cAnswer').onclick=()=>{answers=!answers;if(answers)setComparePower(true);else renderCompare()};
+ $('#cRepair').onclick=()=>{keys.forEach(k=>cmp[k].bad=0);renderCompare()};
+ $('#sAnswer').onclick=()=>{const b=single[singleKey];b.answer=!b.answer;renderSingle()};
+ $('#sPower').onclick=()=>{const b=single[singleKey];b.on=!b.on;renderSingle()};
+ $('#step').onclick=()=>stepBy(1);$('#back').onclick=()=>stepBy(-1);$('#wireAll').onclick=()=>stepBy(10);
+ $('#restartS').onclick=()=>{single[singleKey]=initial()[singleKey];teacher.hidden=false;clearInk();syncTools();renderSingle()};
+ $('#failBoth').onclick=()=>setFault(1);$('#repair').onclick=()=>setFault(0);
+ $('#fAnswer').onclick=()=>{fAnswer=!fAnswer;renderFault()};
+ $('#rLab').onclick=()=>switchTab('compare');$('#rCheck').onclick=()=>{checked=true;renderRecord()};
+ $('#eraseRecord').onclick=()=>modal('重設實驗紀錄表？','<p>只會清除表格中的預測和實驗結果。</p>','重設表格',()=>{record={};checked=false;renderRecord()});
+ $('#qPrev').onclick=()=>goQuiz(qIndex-1);$('#qNext').onclick=()=>goQuiz(qIndex+1);
+ $('#qReveal').onclick=()=>{reveals[qIndex]=!reveals[qIndex];renderQuiz()};
+ $('#qLab').onclick=()=>switchTab(questions[qIndex].fault?'fault':'compare');
+ $('#dialog').addEventListener('close',redraw);
+ $('#content').onclick=e=>{if(e.target.id==='offline'){
+ const u=URL.createObjectURL(new Blob([originalHTML],{type:'text/html;charset=utf-8'}));
+ const a=document.createElement('a');a.href=u;a.download='燈泡的串聯和並聯_教師模式.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+ }};
+ document.addEventListener('keydown',e=>{
+  if($('#dialog').open||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'){teacher.active='';deselect();syncTools();teacher.paint();if(mode==='free')renderFree();return}
+  if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||e.target.matches('[data-tab],[data-case]'))){e.preventDefault();$({compare:'#powerAll',fault:$('#failBoth').disabled?'#repair':'#failBoth',free:'#fPower',single:'#sPower',quiz:'#qReveal',record:'#rCheck'}[mode]).click()}
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   const d=e.key==='ArrowRight'?1:-1;
+   if(mode==='quiz')goQuiz(qIndex+d);else if(mode==='single')stepBy(d);
+  }
+ });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)redraw()});
+ window.addEventListener('resize',resize);
+ const obs=new ResizeObserver(()=>{if(!gesture){if(mode!=='quiz'&&mode!=='record')redraw();fitTools()}});
+ $$('main,.paper,#question').forEach(b=>obs.observe(b));
+ switchTab('compare');
+}
+init();
 
-      if (!pred || !res) {
-        cell.textContent = '待填寫';
-        cell.className = 'border border-slate-200 p-2 text-center text-xs text-slate-400 font-bold';
-        return;
-      }
-
-      if (pred === res) {
-        cell.textContent = '相同 ✓';
-        cell.className = 'border border-slate-200 p-2 text-center text-xs text-emerald-600 bg-emerald-50 font-bold';
-      } else {
-        cell.textContent = '不同 ✗';
-        cell.className = 'border border-slate-200 p-2 text-center text-xs text-amber-600 bg-amber-50 font-bold';
-      }
-    }
-
-    function checkRecord() {
-      const resSeries = getRadioValue('res-series');
-      const resParallel = getRadioValue('res-parallel');
-      const card = document.getElementById('conclusion-card');
-
-      if (!resSeries || !resParallel) {
-        showToast('請先完成「燈泡串聯」與「燈泡並聯」的實驗結果勾選喔！', 'warn');
-        return;
-      }
-
-      const seriesOk = resSeries === 'dimmer';
-      const parallelOk = resParallel === 'same';
-
-      card.classList.remove('hidden');
-
-      if (seriesOk && parallelOk) {
-        card.className = 'rounded-xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900';
-        card.innerHTML = `
-          <div class="font-bold text-emerald-700 mb-1 flex items-center gap-1.5">
-            <span>🎉 太棒了！實驗紀錄完全正確！</span>
-          </div>
-          <p class="leading-relaxed">
-            <strong>【實驗結論】</strong><br>
-            燈泡<span class="text-sky-700 font-bold">串聯</span>時，燈泡亮度會<span class="underline font-bold">減弱（變暗）</span>；
-            燈泡<span class="text-amber-700 font-bold">並聯</span>時，燈泡會<span class="underline font-bold">維持原來的亮度（不變）</span>。
-          </p>
-        `;
-        showToast('實驗紀錄完全正確！已解鎖課本結論。', 'success');
-      } else {
-        let hints = [];
-        if (!seriesOk) hints.push('「燈泡串聯」的亮度請再切換到小恩的接法觀察看看喔！');
-        if (!parallelOk) hints.push('「燈泡並聯」的亮度請再與 1 個燈泡的對照組比較看看喔！');
-
-        card.className = 'rounded-xl p-4 text-sm border bg-amber-50 border-amber-200 text-amber-900';
-        card.innerHTML = `
-          <div class="font-bold text-amber-800 mb-1">💡 再觀察看看喔！</div>
-          <ul class="list-disc list-inside space-y-1 text-xs leading-relaxed">
-            ${hints.map(h => `<li>${h}</li>`).join('')}
-          </ul>
-        `;
-      }
-    }
-
-    function resetRecord() {
-      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
-      updateComparison('series');
-      updateComparison('parallel');
-      document.getElementById('conclusion-card').classList.add('hidden');
-      showToast('已清除實驗紀錄表。', 'info');
-    }
-
-    // ==========================================
-    // 延伸探究測驗邏輯
-    // ==========================================
-    function answerQuiz(qNum, choice, btnEl) {
-      const fb = document.getElementById(`quiz-fb-${qNum}`);
-      const btns = document.querySelectorAll(`.quiz-btn-${qNum}`);
-
-      // 重設按鈕樣式
-      btns.forEach(b => {
-        b.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-700', 'border-rose-400', 'bg-rose-50', 'text-rose-700');
-        b.classList.add('border-slate-200', 'bg-white');
-      });
-
-      const isCorrect = (qNum === 1 && choice === 'off') || (qNum === 2 && choice === 'on');
-      fb.classList.remove('hidden');
-
-      if (isCorrect) {
-        btnEl.classList.remove('border-slate-200', 'bg-white');
-        btnEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
-        fb.className = 'mt-2 text-xs font-medium rounded-lg p-2.5 bg-emerald-100/80 text-emerald-800';
-        fb.textContent = qNum === 1
-          ? '✓ 答對了！串聯時兩個燈泡在同一條通路上，一個壞掉就會變成斷路，全部都不會亮。'
-          : '✓ 答對了！並聯時兩個燈泡各有獨立的通路，一個壞掉時，另一個依然能形成完整通路繼續發亮！';
-      } else {
-        btnEl.classList.remove('border-slate-200', 'bg-white');
-        btnEl.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-700');
-        fb.className = 'mt-2 text-xs font-medium rounded-lg p-2.5 bg-rose-100/80 text-rose-800';
-        fb.textContent = qNum === 1
-          ? '✗ 再試試看！請切換到「燈泡串聯」，並點擊其中一顆燈泡讓它故障觀察看看。'
-          : '✗ 再試試看！請切換到「燈泡並聯」，並點擊其中一顆燈泡讓它故障觀察看看。';
-      }
-    }
-  </script>
-</body>
-</html>
+})();
+</script></body></html>
